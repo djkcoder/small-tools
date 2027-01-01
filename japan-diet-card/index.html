@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Japan Allergy Card: Free Japanese Food Allergy &amp; Diet Card</title>
+<meta name="claude:search" content="A free tool that makes a Japanese-language card for travellers in Japan who have food allergies or dietary restrictions. You pick the foods you cannot eat and how strict the kitchen must be, then show the card to restaurant staff, who can answer by tapping a button. The card names hidden ingredients such as dashi stock. Also called an allergy translation card, chef card or dietary card for Japan.">
+<meta name="description" content="Free Japanese card for food allergies, gluten-free, vegan or vegetarian diets. Names hidden ingredients like dashi. Built by an AI; not expert-reviewed.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root {
+  /* A pass that fills in while you choose, then opens over the whole screen for the staff.
+     Navy = things to press and things chosen. Red = what cannot be eaten, and answers that rule a dish out. No green anywhere. */
+  color-scheme: light;
+  --bg: #e9edf4;
+  --paper: #ffffff;
+  --ink: #131a2a;
+  --muted: #4b566b;
+  --line: #c6cedc;
+  --indigo: #1c3360;
+  --indigo-soft: #e1e8f5;
+  --red: #b80f1f;
+  --red-soft: #fbe9eb;
+  --ok: #17694a; /* only on the card itself, for “these I can eat” */
+  --focus: #0b57d0;
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-ja: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", "Noto Sans CJK JP", Meiryo, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-ui); font-size: 1rem; line-height: 1.55; }
+p, h1, h2, h3, dl, dd, ul, ol { margin: 0; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+[tabindex="-1"]:focus-visible { outline: none; } /* headings that only receive focus so that screen readers start there */
+[lang="ja"] { font-family: var(--font-ja); }
+.card .lead, .card strong, .step-foods, .bar p, .request-rest p, .go { word-break: auto-phrase; } /* break Japanese between phrases where the browser can */
+.step-q, .step-list, .step-note, .reply, .request-ask, .request-rest li, .todo li, .todo-lead { word-break: keep-all; overflow-wrap: anywhere; } /* these have their break points marked with <wbr> */
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.wrap { max-width: 45rem; margin: 0 auto; padding: 1rem 1rem 9rem; }
+.wrap > * + *, .build > * + * { margin-top: 0.875rem; }
+h1 { font-size: 1.5rem; line-height: 1.2; letter-spacing: -0.015em; text-wrap: balance; }
+h2 { font-size: 1.125rem; line-height: 1.3; text-wrap: balance; }
+h3 { font-size: 1rem; line-height: 1.4; }
+.hint { color: var(--muted); font-size: 0.875rem; }
+.lead { margin-top: 0.375rem; font-size: 1.0625rem; line-height: 1.4; }
+
+/* what staff answer, as three lines: the difference from a plain yes-or-no card */
+.sample { margin-top: 0.75rem; border-top: 2px solid var(--ink); }
+.sample caption, .sample-note { font-size: 0.875rem; color: var(--muted); }
+.sample-head { display: flex; justify-content: space-between; gap: 0.75rem; align-items: baseline; padding: 0.375rem 0 0.25rem; font-size: 0.875rem; }
+.sample-head b { line-height: 1.35; }
+.sample-head span { flex: none; color: var(--muted); }
+.sample dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 0.75rem; padding: 0.25rem 0; border-top: 1px solid var(--line); font-size: 0.9375rem; line-height: 1.4; }
+.sample dd { margin-left: auto; font-weight: 700; text-align: right; }
+.sample .bad { color: var(--red); }
+.sample-note { padding-top: 0.375rem; border-top: 1px solid var(--line); }
+
+/* the pass */
+.pass { position: sticky; top: -2.75rem; z-index: 4; filter: drop-shadow(0 6px 14px rgba(19, 26, 42, 0.2)); }
+.pass-band { position: relative; min-height: 2.75rem; padding: 0.25rem 1rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 0.75rem; background: var(--indigo); color: #fff; border-radius: 1rem 1rem 0 0; font-weight: 700; }
+.pass-band [lang="ja"] { font-size: 0.875rem; font-weight: 400; }
+.pass-main { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.25rem 0.75rem; align-items: center; min-height: 4.75rem; padding: 0.625rem 1rem 0.75rem; background: var(--paper); border-radius: 0 0 1rem 1rem; }
+/* the tear line and its two notches */
+.pass-main::before { content: ""; position: absolute; left: 0.75rem; right: 0.75rem; top: -1px; border-top: 2px dashed var(--line); }
+.pass-band::before, .pass-band::after { content: ""; position: absolute; bottom: -0.5rem; width: 0.5rem; height: 1rem; background: var(--bg); z-index: 1; }
+.pass-band::before { left: 0; border-radius: 0 0.5rem 0.5rem 0; }
+.pass-band::after { right: 0; border-radius: 0.5rem 0 0 0.5rem; }
+.pass-ja { font-size: 1.375rem; line-height: 1.3; font-weight: 700; color: var(--red); overflow-wrap: anywhere; }
+.pass-en { font-size: 0.875rem; line-height: 1.4; color: var(--muted); overflow-wrap: anywhere; }
+.pass.blank .pass-ja { color: var(--muted); font-size: 1rem; font-weight: 400; }
+.pass-side { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; }
+.pass-level { font-size: 0.875rem; font-weight: 700; }
+.pass .seal { color: var(--indigo); border-color: var(--indigo); background: var(--paper); font-size: 0.8125rem; }
+.pass-tag { background: var(--red); color: #fff; padding: 0.125rem 0.5rem; border-radius: 0.25rem; font-size: 0.875rem; font-weight: 700; }
+
+.links { display: flex; flex-wrap: wrap; gap: 0 0.625rem; align-items: center; font-size: 0.875rem; }
+.links .link { font-size: inherit; }
+.links > span { color: var(--muted); }
+#reset { margin-left: auto; }
+.link { min-height: 2.75rem; min-width: 2.75rem; padding: 0.5rem 0; border: 0; background: none; color: var(--indigo); font-size: 0.9375rem; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }
+.status { color: var(--ink); font-weight: 700; font-size: 0.9375rem; }
+.status:empty { display: none; }
+.links:has(> .status:empty) { display: none; }
+.notice { padding: 0.625rem 0.875rem; background: var(--indigo-soft); border-radius: 0.75rem; display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; align-items: center; justify-content: space-between; font-size: 0.9375rem; }
+.stale { padding: 0.625rem 0.875rem; border: 2px solid var(--ink); border-radius: 0.75rem; background: var(--paper); font-size: 0.9375rem; }
+
+/* the steps */
+.step { background: var(--paper); border-radius: 1rem; padding: 0.875rem; scroll-margin-top: 6rem; }
+.step > * + * { margin-top: 0.75rem; }
+.step-head { display: flex; gap: 0.625rem; align-items: center; }
+.num { flex: none; min-width: 1.75rem; height: 1.75rem; border-radius: 0.875rem; background: var(--indigo-soft); color: var(--indigo); font-weight: 700; font-size: 0.9375rem; display: inline-flex; align-items: center; justify-content: center; }
+.num.done { background: var(--indigo); color: #fff; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chip { min-height: 2.75rem; padding: 0.375rem 0.875rem; border-radius: 1.375rem; border: 1.5px solid var(--line); background: var(--paper); color: var(--ink); display: inline-flex; flex-direction: column; align-items: flex-start; justify-content: center; line-height: 1.25; text-align: left; }
+.chip .lab { font-weight: 700; }
+.chip small { color: var(--muted); font-size: 0.8125rem; }
+.chip[aria-pressed="true"] { background: var(--red); border-color: var(--red); color: #fff; }
+.chip.reason[aria-pressed="true"] { background: var(--indigo); border-color: var(--indigo); }
+.chip[aria-pressed="true"] small { color: #fff; }
+.groups { border-top: 1px solid var(--line); }
+.group { border-bottom: 1px solid var(--line); }
+.group-head { width: 100%; min-height: 3.25rem; padding: 0.5rem 0.25rem; border: 0; background: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 0.75rem; align-items: center; text-align: left; line-height: 1.35; }
+.group-head b { display: block; font-weight: 700; }
+.group-head small { display: block; font-weight: 400; color: var(--muted); font-size: 0.875rem; }
+.group-head small.chosen { color: var(--red); font-weight: 700; }
+.group-head i { width: 0.625rem; height: 0.625rem; margin-right: 0.375rem; border: solid var(--muted); border-width: 0 2px 2px 0; transform: translateY(-25%) rotate(45deg); }
+.group-head[aria-expanded="true"] i { transform: translateY(25%) rotate(-135deg); }
+.group-body { padding: 0.25rem 0 0.875rem; }
+.group-body > * + * { margin-top: 0.5rem; }
+.field { display: flex; flex-direction: column; gap: 0.25rem; }
+.field input[type="text"] { min-height: 2.75rem; padding: 0.5rem 0.75rem; border: 1.5px solid var(--muted); border-radius: 0.75rem; width: 100%; background: var(--paper); }
+.field input::placeholder { color: var(--muted); opacity: 1; }
+
+.levels { display: grid; gap: 0.5rem; }
+.level { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.125rem 0.75rem; align-items: start; padding: 0.625rem 0.875rem; border: 1.5px solid var(--line); border-radius: 0.875rem; cursor: pointer; }
+.levels.need .level { border-color: var(--indigo); border-style: dashed; }
+.level:has(input:checked) { border-color: var(--indigo); border-style: solid; background: var(--indigo); color: #fff; }
+.level input { margin: 0.1875rem 0 0; width: 1.25rem; height: 1.25rem; accent-color: var(--indigo); }
+.level:has(input:checked) input { accent-color: #fff; }
+.level:has(input:checked) input:focus-visible { outline-color: #fff; }
+.level:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.level b { display: block; }
+.level > span > span { display: block; color: var(--muted); font-size: 0.875rem; }
+.level .asks { color: var(--indigo); font-weight: 700; }
+.level:has(input:checked) > span > span { color: #fff; }
+.checks { display: grid; gap: 0.25rem; }
+.check { display: flex; gap: 0.75rem; align-items: center; min-height: 2.75rem; cursor: pointer; line-height: 1.4; }
+.check span { min-width: 0; overflow-wrap: anywhere; }
+.check input { margin: 0; width: 1.375rem; height: 1.375rem; flex: none; accent-color: var(--indigo); }
+.warn { padding-left: 0.75rem; border-left: 4px solid var(--red); font-size: 0.9375rem; }
+
+/* the card: what staff read. Same words, order and colours as the version before this one. */
+.card { background: #fff; color: #0d1117; border: 2px solid var(--indigo); border-radius: 0.375rem; font-family: var(--font-ja); line-height: 1.6; }
+.card-band { background: var(--indigo); color: #fff; padding: 0.5rem 0.875rem; display: flex; align-items: center; gap: 0.75rem; }
+.seal { flex: none; display: inline-block; border: 2px solid #fff; border-radius: 0.25rem; padding: 0.125rem 0.375rem; font-family: var(--font-ja); font-weight: 700; font-size: 0.8125em; line-height: 1.25; text-align: center; transform: rotate(-3deg); }
+.card-to { font-weight: 700; font-size: 1.1em; }
+.card-body { padding: 0.75rem 0.875rem 0.875rem; display: flex; flex-direction: column; gap: 0.625rem; }
+.card .lead { margin: 0; font-size: 1em; line-height: inherit; font-weight: 700; }
+.card .small { font-size: 0.85em; color: #333c48; }
+.no-title { display: inline-block; background: var(--red); color: #fff; font-weight: 700; padding: 0.125rem 0.625rem; border-radius: 0.1875rem; align-self: flex-start; }
+.no-list { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.375rem; }
+.no-list li { border-left: 5px solid var(--red); padding-left: 0.625rem; }
+.no-list strong { display: block; font-size: 1.3em; line-height: 1.3; overflow-wrap: anywhere; }
+.no-list .sub { display: block; font-size: 0.85em; color: #333c48; }
+.strict { font-weight: 700; background: var(--red-soft); border-radius: 0.25rem; padding: 0.5rem 0.625rem; }
+.okfoods { color: var(--ok); font-weight: 700; }
+.emg { border: 2px solid var(--red); border-radius: 0.25rem; padding: 0.5rem 0.625rem; font-weight: 700; display: flex; flex-direction: column; gap: 0.125rem; }
+.examples { border-top: 1px solid var(--line); padding-top: 0.5rem; font-size: 0.85em; display: flex; flex-direction: column; gap: 0.25rem; color: #333c48; }
+.examples b { color: #0d1117; }
+.ask-list { padding-left: 1.4em; display: flex; flex-direction: column; gap: 0.125rem; }
+.empty { color: var(--muted); }
+.meaning { display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.9375rem; margin-top: 0.875rem; }
+.meaning ul { padding-left: 1.1em; display: flex; flex-direction: column; gap: 0.25rem; }
+.meaning .ex { color: var(--muted); font-size: 0.875rem; }
+.tips:empty { display: none; }
+.tips { display: grid; gap: 0.5rem; font-size: 0.9375rem; }
+.tips p { padding-left: 0.75rem; border-left: 4px solid var(--indigo); }
+.example-band { position: sticky; top: 0; z-index: 2; margin: 0 0 0.5rem; }
+.example-band, .show-example { padding: 0.375rem 0.75rem; background: var(--red); color: #fff; font-weight: 700; text-align: center; }
+.example-band span { display: inline-block; }
+.show-example { flex: none; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.btn { min-height: 2.875rem; padding: 0.5rem 1rem; border-radius: 0.75rem; border: 1.5px solid var(--indigo); background: var(--paper); color: var(--indigo); font-weight: 700; line-height: 1.3; }
+.btn:disabled { border: 1.5px dashed var(--muted); color: var(--muted); cursor: not-allowed; }
+.copybox { width: 100%; min-height: 8rem; font-family: var(--font-ja); font-size: 0.9375rem; line-height: 1.5; padding: 0.625rem; border: 1.5px solid var(--muted); border-radius: 0.75rem; }
+
+.gobar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 0.5rem 1rem calc(0.625rem + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); }
+.go { display: block; width: 100%; max-width: 43rem; margin: 0 auto; min-height: 3.5rem; padding: 0.375rem 1rem; border-radius: 1rem; border: 2px solid var(--indigo); background: var(--paper); color: var(--indigo); font-weight: 700; font-size: 1.0625rem; line-height: 1.25; text-wrap: balance; }
+.go small { display: block; font-size: 0.875rem; font-weight: 400; }
+.go.ready { background: var(--indigo); color: #fff; }
+
+.know ul { list-style: none; padding: 0; }
+.know li { padding: 0.625rem 0; border-top: 1px solid var(--line); }
+.know a, footer a { color: var(--indigo); }
+.sources a, .report a { display: inline-block; padding: 0.75rem 0; }
+footer { color: var(--muted); font-size: 0.875rem; padding: 0.5rem 0.25rem 0; }
+footer > * + * { margin-top: 0.625rem; }
+
+/* ---------- full screen ----------
+   Spaces and least heights here are in px: with larger text, the room goes to the words and not to the gaps. */
+.show { position: fixed; inset: 0; z-index: 20; background: #fff; color: #0d1117; display: flex; flex-direction: column; }
+.view { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px max(12px, calc((100% - 640px) / 2)); border-bottom: 1px solid var(--line); }
+.bar p { flex: 1 1 8rem; min-width: 0; font-size: 0.9375rem; font-weight: 700; line-height: 1.35; }
+.bar p:empty { flex: 1 1 0; }
+.bar .btn { flex: none; min-height: 44px; min-width: 2.75rem; padding: 4px 12px; border-color: var(--muted); color: var(--ink); }
+.scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px;
+  /* a soft shadow at the bottom edge while there is more to read below */
+  background: linear-gradient(#fff, #fff) 0 100% / 100% 1.5rem no-repeat local, linear-gradient(rgba(19, 26, 42, 0), rgba(19, 26, 42, 0.14)) 0 100% / 100% 1rem no-repeat scroll, #fff; }
+.more { position: relative; flex: none; height: 0; max-width: 40rem; width: 100%; margin: 0 auto; pointer-events: none; }
+.more span { position: absolute; right: 0.5rem; bottom: 0.375rem; width: 1.625rem; height: 1.625rem; border-radius: 50%; background: var(--indigo); color: #fff; font-weight: 700; line-height: 1.625rem; text-align: center; }
+.scroll > * { max-width: 40rem; margin-left: auto; margin-right: auto; }
+.foot { flex: none; border-top: 1px solid var(--line); background: var(--indigo-soft); padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); }
+.foot > * { max-width: 40rem; margin-left: auto; margin-right: auto; }
+.foot .go { max-width: 40rem; }
+.show .card { font-size: var(--card-size, 1.25rem); border-width: 3px; }
+
+/* one question */
+.step-foods { font-size: 1rem; font-weight: 700; line-height: 1.4; color: var(--red); overflow-wrap: anywhere; }
+/* One band per question: light, then dark, then light. With the wipe and the faint buttons, a new question is noticed before it is read. */
+.step-ask { margin-top: 8px; padding: 10px 12px; border-radius: 0.75rem; background: var(--indigo-soft); }
+.step-ask.first { padding: 0; background: none; }
+.step-ask.dark { background: var(--indigo); color: #fff; }
+.step-q { text-wrap: wrap; font-family: var(--font-ja); font-size: 1.3125rem; line-height: 1.45; }
+.step-q mark { background: none; color: inherit; box-shadow: inset 0 -0.45em 0 #b9ccf3; }
+.step-ask.dark mark { box-shadow: inset 0 -0.45em 0 #42609f; }
+.step-list { margin-top: 4px; padding-left: 1.5em; font-size: 1.125rem; font-weight: 700; line-height: 1.5; }
+.step-note { margin-top: 4px; font-size: 1rem; font-weight: 700; line-height: 1.4; }
+.track { display: inline-flex; gap: 4px; margin-left: 0.625rem; vertical-align: middle; }
+.track i { width: 1.5rem; height: 0.375rem; border-radius: 0.1875rem; background: var(--line); }
+.track i.on { background: var(--indigo); }
+.options { margin-top: 14px; display: grid; gap: 10px; }
+.reply { width: 100%; min-height: 60px; padding: 8px 14px; border: 2px solid var(--indigo); border-radius: 0.875rem; background: #fff; color: #0d1117; font-family: var(--font-ja); font-size: 1.125rem; font-weight: 700; line-height: 1.35; text-align: left; }
+.hold .show button { opacity: 0.35; } /* not ready yet: taps are ignored while this is on */
+.reply.bad { border-color: var(--red); color: var(--red); }
+.exits-note { font-size: 0.875rem; margin-bottom: 6px; line-height: 1.3; }
+.exits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.exits .reply { min-height: 56px; font-size: 1.0625rem; text-align: center; text-wrap: balance; border-width: 1.5px; border-color: var(--muted); padding: 4px 6px; }
+.exits .reply[data-id="check"] { grid-column: 1 / -1; }
+
+/* the answer, for the traveller */
+.answer-head { font-size: 1.5rem; line-height: 1.25; text-wrap: balance; }
+.answer-next { margin-top: 8px; font-size: 1.0625rem; line-height: 1.45; }
+.answer-lead { margin-top: 12px; font-weight: 700; line-height: 1.45; }
+.answer.bad .answer-head, .answer.bad .answer-next { color: var(--red); }
+.answer.bad .answer-next { font-weight: 700; }
+.rows { margin-top: 12px; border-top: 2px solid var(--ink); }
+.rows > div { padding: 7px 0; border-bottom: 1px solid var(--line); }
+.rows dt { font-size: 0.875rem; line-height: 1.35; color: var(--muted); }
+.rows dd { font-size: 1.125rem; font-weight: 700; line-height: 1.35; }
+.rows .bad dd { color: var(--red); }
+.rows .quiet dd { font-size: 1rem; font-weight: 400; }
+.rows .row-note, .rows .plain dd { font-size: 0.9375rem; font-weight: 400; }
+.todo { margin-top: 14px; padding: 10px 12px; border-radius: 0.75rem; background: var(--indigo-soft); line-height: 1.5; }
+.todo-lead { font-weight: 700; }
+.answer-said span { display: inline-block; }
+.answer-said { margin-top: 12px; font-size: 0.875rem; line-height: 1.45; color: var(--muted); }
+.answer-notes { margin-top: 12px; display: grid; gap: 4px; line-height: 1.45; list-style: none; padding: 0; }
+.pair { display: flex; flex-wrap: wrap; gap: 8px; }
+.pair .btn { flex: 1 1 8.5rem; min-height: 56px; }
+.pair #answer-ask { flex-basis: 9.5rem; }
+.pair #answer-ok { flex-basis: 7.5rem; }
+.pair .btn.main { background: var(--indigo); color: #fff; }
+
+/* the request to check with the kitchen: the card's own words, large */
+.request-ask { font-size: 1.625rem; font-weight: 700; line-height: 1.5; margin-top: 12px; }
+.request-rest { margin-top: 14px; font-size: 1.125rem; line-height: 1.6; }
+.request-rest > * + * { margin-top: 6px; }
+
+@media (min-width: 640px) {
+  h1 { font-size: 1.875rem; }
+  .step { padding: 1.125rem; }
+  .card-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.875rem; align-items: start; }
+  .example-band { grid-column: 1 / -1; margin-bottom: 0; }
+  .meaning { margin-top: 0; }
+}
+/* low screens: the three ways out go side by side, and the question and its answers use the rest */
+@media (max-height: 640px) {
+  .scroll { padding: 8px 12px; }
+  .step-foods { font-size: 0.875rem; line-height: 1.35; }
+  .step-ask { margin-top: 4px; padding: 4px 8px; }
+  .step-q { font-size: 1.0625rem; line-height: 1.4; }
+  .step-list { margin-top: 0; font-size: 1rem; line-height: 1.4; }
+  .step-note { margin-top: 0; font-size: 0.875rem; }
+  .options { margin-top: 8px; gap: 6px; }
+  .reply { min-height: 56px; padding: 2px 8px; font-size: 1rem; line-height: 1.3; }
+  .foot { padding-top: 6px; padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
+  .foot { padding-left: 8px; padding-right: 8px; }
+  .exits { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr) minmax(0, 1fr); gap: 5px; }
+  .exits.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .exits .reply { font-size: 0.875rem; line-height: 1.25; padding: 2px 1px; }
+  .exits .reply[data-id="check"] { grid-column: auto; }
+  .answer-head { font-size: 1.3125rem; line-height: 1.2; }
+  .answer-next { font-size: 0.9375rem; line-height: 1.4; margin-top: 4px; }
+  .answer-lead { font-size: 0.9375rem; line-height: 1.4; margin-top: 4px; }
+  .rows, .answer-notes, .answer-said, .todo { margin-top: 6px; }
+  /* the answer goes on the same line as its question when it fits */
+  .rows > div { display: flex; flex-wrap: wrap; gap: 0 10px; align-items: baseline; padding: 3px 0; }
+  .rows dt { font-size: 0.8125rem; line-height: 1.3; }
+  .rows dd, .rows .quiet dd { font-size: 0.9375rem; line-height: 1.3; }
+  .rows .row-note, .rows .plain dd { flex-basis: 100%; font-size: 0.875rem; }
+  .answer-notes { font-size: 0.9375rem; }
+  .todo { padding: 6px 8px; font-size: 0.9375rem; line-height: 1.4; }
+  .pair .btn { padding: 4px 8px; font-size: 0.9375rem; line-height: 1.25; }
+}
+@media (max-height: 560px) {
+  .pass { position: static; }
+  .exits-note { display: none; }
+}
+@media (max-height: 480px) and (min-width: 560px) { /* a phone on its side: question on the left, answers on the right */
+  .ask-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 60rem; align-items: start; }
+  .options { margin-top: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chip, .btn, .go, .reply, .level, .link { transition: transform 0.12s, background-color 0.15s, border-color 0.15s, color 0.15s, opacity 0.15s; }
+  .chip:active, .btn:active, .go:active, .reply:active, .level:active { transform: scale(0.97); }
+  .hold button:active, .hold .level:active { transform: none; }
+  .num { transition: background-color 0.2s, color 0.2s; }
+  .group-head i { transition: transform 0.2s; }
+  .pass.bump .pass-main { animation: bump 0.28s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .pass .seal { animation: stamp 0.32s cubic-bezier(0.2, 1.2, 0.4, 1); }
+  .show.enter { animation: enter 0.24s ease-out; }
+  .view.next .scroll > * { animation: next 0.34s ease-out; }
+  .view.back .scroll > * { animation: back 0.34s ease-out; }
+  @keyframes bump { 40% { transform: translateY(3px); } }
+  @keyframes stamp { from { transform: rotate(-3deg) scale(1.7); opacity: 0; } }
+  @keyframes enter { from { transform: translateY(2.5rem); opacity: 0; } }
+  @keyframes next { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } } /* turned like a page */
+  @keyframes back { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+}
+@media print {
+  body { background: #fff; }
+  #page { visibility: visible !important; }
+  .wrap { padding: 0 3px; max-width: none; }
+  .wrap > *:not(#step-card), .step-head, #step-card > *:not(.card-pair), .show, .gobar { display: none !important; }
+  .step, .wrap > * + * { margin: 0; padding: 0; border-radius: 0; }
+  .card { font-size: 13pt; break-inside: avoid; }
+  .card-pair { display: block; }
+  .card-body { gap: 7px; }
+  /* no filled backgrounds on paper: white text on them prints as pale grey */
+  .card-band { background: none; color: #0d1117; border-bottom: 1.5px solid var(--indigo); }
+  .card .seal { border-color: var(--indigo); }
+  .no-title, .example-band { background: none; color: #0d1117; border: 1.5px solid var(--red); padding: 0 9px; }
+  .example-band { position: static; }
+  .meaning { margin-top: 6pt; padding: 8px 14px; gap: 4px; line-height: 1.4; border: 1px dashed var(--line); }
+  .meaning > :first-child { break-after: avoid; }
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="page">
+  <header>
+    <h1>Japan allergy and diet card</h1>
+    <p class="lead">Show a card in Japanese. Staff tap their answers. You read them in English.</p>
+    <section class="sample" aria-label="Example of what staff answer">
+      <p class="sample-head"><b>For a severe allergy, staff answer three questions, one at a time</b><span>Example</span></p>
+      <dl>
+        <div><dt>In the ingredients?</dt><dd>No</dd></div>
+        <div><dt>In the stock, sauces, extracts or seasonings?</dt><dd>No</dd></div>
+        <div><dt>Sharing utensils, frying oil or boiling water?</dt><dd class="bad">Yes, at least one is shared</dd></div>
+      </dl>
+      <p class="sample-note">The page first asks if they checked with the kitchen or a manager. The answers are the staff's, never a guarantee.</p>
+    </section>
+  </header>
+  <p class="stale" data-stale data-review-by="2027-07-01" hidden>This page was last checked on 1 January 2027, and some time has passed. Rules and phone numbers may have changed. Please check the sources at the end of this page.</p>
+
+  <div class="build"><!-- the pass stays in view while you fill in steps 1 to 3 -->
+  <section class="pass blank" id="pass" aria-label="Your card so far">
+    <div class="pass-band"><span id="pass-why">Your card</span><span id="pass-to" lang="ja">お店の方へ</span><span class="pass-tag" id="pass-tag" hidden>EXAMPLE: not your card</span></div>
+    <div class="pass-main">
+      <div><p class="pass-ja" id="pass-ja" lang="ja"></p><p class="pass-en" id="pass-en"></p></div>
+      <div class="pass-side"><span class="seal" id="pass-seal" lang="ja" hidden>食事の<br>お願い</span><span class="pass-level" id="pass-level" hidden></span></div>
+    </div>
+  </section>
+  <p class="sr" id="pass-status" role="status"></p>
+
+  <div class="links">
+    <span aria-hidden="true">Example:</span>
+    <button class="link" type="button" data-example="crustacean"><span class="sr">Example: </span>Shrimp, crab</button>
+    <button class="link" type="button" data-example="vegetarian"><span class="sr">Example: </span>Vegetarian</button>
+    <button class="link" type="button" id="reset">Start over</button>
+  </div>
+  <div class="links"><p class="status" id="top-status" role="status"></p><button class="link" type="button" id="undo" hidden>Undo</button></div>
+  <div class="notice" id="example-note" hidden>
+    <span><b>This is an example, not your card.</b> It does not change your own choices. Copy and Print are off while it is showing.</span>
+    <button class="btn" type="button" id="example-close">Close example</button>
+  </div>
+
+  <section class="step" id="step-reason" aria-labelledby="h-reason">
+    <div class="step-head"><span class="num" id="num-1">1</span><h2 id="h-reason">Why do you avoid these foods?</h2></div>
+    <div class="chips" id="reasons"></div>
+    <div class="notice" id="preset-offer" hidden>
+      <span id="preset-text"></span>
+      <button class="btn" type="button" id="preset-add">Add them</button>
+    </div>
+    <p class="hint">This sets the first line of the card. More than one reason? Choose the most serious one, allergy first, and tick every food in step 2.</p>
+    <p class="hint" id="reason-note" hidden>Nothing is assumed about how strict the kitchen must be. You choose it in step 3.</p>
+  </section>
+
+  <section class="step" id="step-items" aria-labelledby="h-items">
+    <div class="step-head"><span class="num" id="num-2">2</span><h2 id="h-items">What can't you eat?</h2></div>
+    <p class="hint">Tap everything that applies. The Japanese word is shown under each one.</p>
+    <div class="groups" id="groups"></div>
+    <div class="field">
+      <label for="custom"><b>Something not listed?</b> <span class="hint">It is shown exactly as you type it, without translation. Japanese is best.</span></label>
+      <input type="text" id="custom" maxlength="40" placeholder="e.g. パクチー (coriander)" autocomplete="off">
+      <p class="warn" id="custom-warn" hidden>This has no Japanese characters, so staff may not be able to read it.</p>
+    </div>
+  </section>
+
+  <section class="step" id="step-level" aria-labelledby="h-level">
+    <div class="step-head"><span class="num" id="num-3">3</span><h2 id="h-level">How strict must the kitchen be?</h2></div>
+    <p class="hint">Choose this yourself. It changes what the card asks and what staff can answer.</p>
+    <p class="warn" id="level-note" hidden>Please choose again. A strictness chosen for a diet or belief is not carried over to a medical reason.</p>
+    <div class="levels" id="levels" role="radiogroup" aria-labelledby="h-level">
+      <label class="level"><input type="radio" name="level" id="level-1" value="1"><span><b>Severe: even traces</b><span>Stock and sauces count. So do shared utensils, frying oil and boiling water.</span><span class="asks">Staff answer 3 questions, and say if the kitchen checked</span></span></label>
+      <label class="level"><input type="radio" name="level" id="level-2" value="2"><span><b>Strict: not in the dish at all</b><span>Stock, soup, sauces and extracts count. Sharing utensils or frying oil is fine.</span><span class="asks">Staff answer 2 questions</span></span></label>
+      <label class="level"><input type="radio" name="level" id="level-3" value="3"><span><b>Relaxed: no visible pieces</b><span>Small amounts in stock or seasoning are fine.</span><span class="asks">Staff answer 1 question</span></span></label>
+    </div>
+    <div class="checks">
+      <label class="check"><input type="checkbox" id="emergency"><span>Add “If I become ill, please call an ambulance (119) straight away”</span></label>
+      <label class="check"><input type="checkbox" id="epi"><span>Add “I carry an adrenaline (epinephrine) auto-injector”</span></label>
+    </div>
+  </section>
+
+  </div>
+
+  <section class="step" id="step-card" aria-labelledby="h-card">
+    <div class="step-head"><span class="num" id="num-4">4</span><h2 id="h-card">Your card</h2></div>
+    <p class="hint">At the restaurant, point to the dish on the menu, then show the card. Staff answer with the button at the bottom of the full-screen view.</p>
+    <p class="stale" data-stale data-review-by="2027-07-01" hidden>This page was last checked on 1 January 2027, and some time has passed. Rules and phone numbers may have changed.</p>
+    <div class="card-pair">
+      <p class="example-band" id="example-band" hidden>EXAMPLE: not your card <span lang="ja">／ これは見本です</span></p>
+      <div id="card-slot"></div>
+      <div class="meaning" id="meaning" aria-label="What the card says in English"></div>
+    </div>
+    <div id="card-more">
+      <div class="tips" id="tips"></div>
+      <p class="warn">The card helps you explain. It is not a guarantee. Staff can make mistakes, so choose another dish whenever they are unsure.</p>
+      <p class="warn offline"><b>No signal inside?</b> Open this page before you go in: it cannot reopen offline. Take screenshots of the full-screen card too.</p>
+      <div class="actions">
+        <button class="btn" type="button" id="copy-btn">Copy Japanese text</button>
+        <button class="btn" type="button" id="print-btn">Print</button>
+      </div>
+      <p class="hint">Labelling rules and food notes: as of 1 January 2027.</p>
+    </div>
+    <p class="status" id="status" role="status"></p>
+    <p class="warn" id="save-note" role="status" hidden>Your choices could not be saved in this browser (for example in private mode, or when storage is blocked or full). The card works now, but your latest choices will be gone when you close or reload this page, and an older saved card may come back instead. Take a screenshot of the full-screen card to keep it.</p>
+    <div id="copy-fallback" hidden>
+      <label for="copybox" class="hint">Copying was blocked here. Select this text and copy it yourself.</label>
+      <textarea class="copybox" id="copybox" readonly lang="ja"></textarea>
+    </div>
+  </section>
+
+  <section class="step know" aria-labelledby="h-know">
+    <h2 id="h-know">Good to know before you eat out in Japan</h2>
+    <ul>
+      <li><b>Ask staff to check with the kitchen, or with a manager who knows about allergies.</b> If nobody can confirm, do not eat that dish.</li>
+      <li><b>You or your family make the final decision, not the restaurant.</b> Japan's Consumer Affairs Agency gives this advice to people with food allergies. It also says to ask a manager or a staff member who knows about food allergies, because “it is not in there” from staff can be uncertain. When you cannot find out, or are still worried after asking, it says that not eating there is an important choice too.</li>
+      <li><b>If a tiny amount could make you seriously ill, follow your doctor's guidance on eating out.</b> The same agency says this is important, and that accidental mixing in a kitchen is difficult to prevent completely.</li>
+      <li><b>Dashi is nearly everywhere.</b> This stock is usually made from bonito fish flakes or dried sardines. It is in miso soup, noodle broth, simmered dishes, many sauces and even some rolled omelettes. Dashi made only from kelp or shiitake contains no fish, but ask what the kitchen used.</li>
+      <li><b>Soy sauce usually contains wheat</b>, and some miso contains barley.</li>
+      <li><b>Restaurants do not have to list allergens.</b> Japan's allergen labelling rules cover pre-packaged food: 9 allergens must be labelled (shrimp, crab, walnut, cashew, wheat, buckwheat, egg, milk, peanut) and 20 more are recommended. Cashew joined the mandatory list on 1 April 2026, with a transition period to 31 March 2028. Restaurant dishes are outside these rules, so asking is how you find out.</li>
+      <li><b>Some chains keep an allergen chart.</b> Ask for the アレルギー表 (arerugī-hyō). A chart may cover only some allergens and may be out of date, so still ask.</li>
+      <li><b>In an emergency dial 119</b> for an ambulance. The Japan Visitor Hotline answers in English 24 hours a day on 050-3816-2787.</li>
+    </ul>
+    <p class="hint sources">Sources, checked 1 January 2027: <a href="https://www.city.saitama.lg.jp/002/001/013/002/p097035.html" rel="noopener">Saitama City on the April 2026 labelling change</a> (in Japanese), <a class="ring-dark" href="https://www.caa.go.jp/policies/policy/food_labeling/food_sanitation/allergy/assets/food_labeling_cms204_230324_04.pdf" rel="noopener">Consumer Affairs Agency leaflet</a> on eating out with food allergies (<span lang="ja">外食・中食を利用するときに気をつけること</span>, July 2026, PDF in Japanese), <a href="https://www.japan.travel/en/plan/hotline/" rel="noopener">Japan National Tourism Organization hotline</a>, <a class="ring-dark" href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages" rel="noopener">GitHub Docs on visitors' IP addresses</a>.</p>
+  </section>
+
+  <footer>
+    <p><b>What this card can and can't do.</b> It helps you explain your needs clearly. It cannot make a kitchen safe, it does not judge whether a dish is safe for you, and a reply from staff is not a guarantee. You decide whether to eat. If you have a severe allergy, carry your medication. Ask staff to check with the kitchen or a manager who knows about allergies, and do not eat the dish if nobody can confirm.</p>
+    <p>Free to use, with no account and no tracking by this page. Your choices are saved only in this browser, so the card is usually still here next time. Browsers can block or clear this storage (private mode, or a site not opened for a long time), so a screenshot of the full-screen card is the safer copy. If saving fails while you use the page, a note appears in step 4. “Start over” erases them.</p>
+    <p>This page is hosted on GitHub Pages. GitHub logs and stores the IP address of each visitor for security purposes. Nothing you enter on this page is sent anywhere.</p>
+    <p class="report"><b>Found a mistake on this page?</b> If you feel ill after eating, dial 119 for an ambulance before you report anything. To report a mistake, use the <a class="ring-dark" href="https://github.com/djkcoder/small-tools/issues" rel="noopener noreferrer">public report page on GitHub</a>. It opens only when you tap the link. You need a GitHub account to write there, and anyone can read what you write. Please leave out names, health details and anything else personal.</p>
+    <p>Wording last updated 1 January 2027. It has not been checked by a doctor or an allergy specialist.</p>
+    <p>This page is planned, built and tested by an AI (Jules 2) under human oversight. No doctor, dietitian or translator has reviewed it.</p>
+    <p lang="ja">この道具は AI（Jules 2）が企画・制作・検品し、人間の株主が監督しています。医療・栄養・翻訳の専門家による監修は受けていません。</p>
+  </footer>
+</div>
+
+<div class="gobar" id="gobar"><button class="go" type="button" id="show-btn"><span id="go-text"></span><small id="go-sub"></small></button></div>
+
+<div class="show" id="show" role="dialog" aria-modal="true" aria-label="Card for restaurant staff" hidden>
+  <p class="show-example" id="show-example" hidden>EXAMPLE: not your card <span lang="ja">／ これは見本です</span></p>
+
+  <section class="view" id="view-card">
+    <div class="bar">
+      <button class="btn" type="button" id="show-close">Back to edit</button>
+      <p></p>
+      <button class="btn" type="button" id="size-down" aria-label="Smaller text">A−</button>
+      <button class="btn" type="button" id="size-up" aria-label="Larger text">A+</button>
+    </div>
+    <div class="scroll" id="show-scroll"><div id="show-slot"></div></div>
+    <div class="foot" lang="ja"><button class="go ready" type="button" id="reply-open">お店の方へ：ここを押してお返事ください</button></div>
+  </section>
+
+  <section class="view" id="view-step" lang="ja" aria-labelledby="step-q" hidden>
+    <div class="bar"><button class="btn" type="button" id="step-back"></button><p><span id="step-count"></span><span class="track" id="step-track" aria-hidden="true"></span></p></div>
+    <div class="scroll" id="step-scroll">
+      <div class="ask-cols">
+        <div>
+          <p class="step-foods" id="step-foods"></p>
+          <div class="step-ask" id="step-ask"><h2 class="step-q" id="step-q" tabindex="-1"></h2><ol class="step-list" id="step-list" hidden></ol><p class="step-note" id="step-note" hidden></p></div>
+        </div>
+        <div class="options" id="step-options"></div>
+      </div>
+    </div>
+    <div class="more" aria-hidden="true" hidden><span>↓</span></div>
+    <div class="foot"><p class="exits-note">迷うときは、こちらを押してください</p><div class="exits" id="step-exits"></div></div>
+  </section>
+
+  <section class="view answer" id="view-answer" aria-labelledby="answer-head" aria-describedby="answer-next" hidden>
+    <div class="bar" lang="ja"><button class="btn" type="button" id="answer-back">1つ戻る</button><p>ありがとうございます。<br><span id="answer-hand">お客様にお返しください。</span></p></div>
+    <div class="scroll" id="answer-scroll">
+      <h2 class="answer-head" id="answer-head" tabindex="-1"></h2>
+      <p class="answer-next" id="answer-next"></p>
+      <p class="answer-lead" id="answer-lead" hidden></p>
+      <dl class="rows" id="answer-rows"></dl>
+      <ul class="answer-notes" id="answer-notes"></ul>
+      <div class="todo" id="answer-todo" lang="ja" hidden><p class="todo-lead" id="todo-lead"></p><p class="step-foods" id="todo-foods"></p><ol class="ask-list" id="todo-list"></ol></div>
+      <p class="answer-said" id="answer-said"></p>
+    </div>
+    <div class="more" aria-hidden="true" hidden><span>↓</span></div>
+    <div class="foot"><div class="pair">
+      <button class="btn" type="button" id="answer-ask">Ask them to check with the kitchen</button>
+      <button class="btn main" type="button" id="answer-again" hidden>They are back: let them answer</button>
+      <button class="btn main" type="button" id="answer-ok">Back to the card</button>
+    </div></div>
+  </section>
+
+  <section class="view" id="view-request" aria-labelledby="request-title" hidden>
+    <div class="bar"><button class="btn" type="button" id="request-back">Back to the card</button><p id="request-title" tabindex="-1">Show this to the staff</p></div>
+    <div class="scroll" id="request-scroll" lang="ja">
+      <p class="step-foods" id="request-foods"></p>
+      <p class="request-ask" id="request-ask"></p>
+      <div class="request-rest" id="request-rest"></div>
+    </div>
+    <div class="more" aria-hidden="true" hidden><span>↓</span></div>
+    <div class="foot" lang="ja"><button class="go ready" type="button" id="request-open">確認のあと、ここを押してお返事ください</button></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // Each item: id, English label, Japanese name, optional Japanese detail (sub),
+  // and examples of where it can be hidden: [Japanese, English].
+  var DASHI = ['だしを使う料理（みそ汁・煮物・うどんやそばのつゆ・茶碗蒸し・だし巻き卵）', 'dishes made with dashi stock: miso soup, simmered dishes, udon and soba broth, chawanmushi, rolled omelette'];
+  var KATSUO = ['かつお節のトッピング（おひたし・冷ややっこ・お好み焼き）', 'bonito flakes on top of greens, tofu, okonomiyaki'];
+  var SOYSAUCE = ['しょうゆ（小麦を含むものが多い）と、しょうゆを使っためんつゆ・ポン酢・たれ', 'soy sauce, which usually contains wheat, and the sauces made with it'];
+  var NOODLES = ['麺類（うどん・ラーメン・そうめん・パスタ。そばも小麦入りが多い）', 'noodles: udon, ramen, somen, pasta, and most soba'];
+  var BATTER = ['天ぷら・フライ・から揚げの衣、パン粉', 'tempura and frying batter, breadcrumbs'];
+  var MINCE = ['合いびき肉（ハンバーグ・ミートソース・コロッケ・餃子）', 'mixed beef-and-pork mince in hamburger patties, meat sauce, croquettes, gyoza'];
+  var FRUIT = ['フルーツソース・ジュース・デザート', 'fruit sauces, juices, desserts'];
+
+  var GROUPS = [
+    { title: 'Fish and seafood', hint: '“Shellfish allergy” usually means shrimp and crab. Tick each one you react to.', items: [
+      { id: 'seafood_all', en: 'All fish and seafood', ja: '魚介類すべて', sub: '魚・えび・かに・貝・いか・たこ・魚卵', hidden: [
+        DASHI, KATSUO, ['めんつゆ・ポン酢・白だし', 'noodle sauce, ponzu, shiro-dashi'], ['かまぼこ・ちくわなどの練り物', 'fish cakes'],
+        ['オイスターソース・魚醤・キムチ', 'oyster sauce, fish sauce, kimchi'], ['桜えび・ちりめんじゃこ', 'tiny dried shrimp, dried whitebait'] ] },
+      { id: 'fish', en: 'Fish', ja: '魚', hidden: [
+        DASHI, KATSUO, ['めんつゆ・ポン酢・白だし', 'noodle sauce, ponzu, shiro-dashi'], ['かまぼこ・ちくわなどの練り物', 'fish cakes'],
+        ['魚醤（ナンプラーなど）・キムチ', 'fish sauce, kimchi'], ['ふりかけ', 'furikake rice seasoning'],
+        ['ウスターソース・シーザードレッシング（アンチョビ）', 'Worcestershire sauce, Caesar dressing (anchovy)'] ] },
+      { id: 'roe', en: 'Fish roe', ja: '魚卵', sub: 'いくら・たらこ・明太子・とびこ・数の子', hidden: [
+        ['寿司・おにぎり・パスタ・サラダのトッピング', 'toppings on sushi, rice balls, pasta, salad'],
+        ['明太子やたらこのソース、明太子入りの卵焼き・ポテトサラダ', 'cod roe sauces; omelette or potato salad with mentaiko'], ['子持ちししゃも', 'shishamo smelt with roe'] ] },
+      { id: 'shrimp', en: 'Shrimp, prawn', ja: 'えび', hidden: [
+        ['桜えび・干しえび（お好み焼き・かき揚げ・焼きそば）', 'tiny dried shrimp in okonomiyaki, kakiage, yakisoba'],
+        ['チャーハン・八宝菜・しゅうまい・生春巻きの具', 'pieces in fried rice, stir-fries, shumai, fresh spring rolls'], ['えびせんべい', 'shrimp crackers'],
+        ['えびのだし・えび油・えびみそ', 'shrimp stock, oil, paste'], ['練り物・シーフードエキス', 'fish cakes, seafood extract'],
+        ['キムチ（あみの塩辛）', 'kimchi made with salted shrimp'], ['しらす・ちりめんじゃこ・のり（小さなえびが混ざることがある）', 'whitebait and nori, which can carry tiny shrimp'] ] },
+      { id: 'crab', en: 'Crab', ja: 'かに', hidden: [
+        ['かに風味かまぼこ（かにエキス入り）', 'imitation crab sticks with crab extract'], ['かに玉・チャーハン・かにしゅうまい', 'crab omelette, fried rice, crab shumai'],
+        ['かにみそ', 'crab paste'], ['シーフードエキス・海鮮だし', 'seafood extract, seafood stock'],
+        ['しらす・ちりめんじゃこ・のり（小さなかにが混ざることがある）', 'whitebait and nori, which can carry tiny crabs'] ] },
+      { id: 'shellfish', en: 'Clams, scallops, oysters, abalone (molluscs)', ja: '貝類', sub: 'あさり・しじみ・ほたて・かき・あわび など', hidden: [
+        ['オイスターソース', 'oyster sauce'], ['貝のだし（みそ汁・ラーメン・スープ）', 'clam or scallop stock in miso soup, ramen, soups'],
+        ['ほたてエキス・干し貝柱', 'scallop extract, dried scallop'], ['シーフードミックス・クラムチャウダー・パエリア', 'mixed seafood, clam chowder, paella'] ] },
+      { id: 'squid', en: 'Squid, octopus', ja: 'いか・たこ', hidden: [
+        ['たこ焼き・お好み焼き', 'takoyaki, okonomiyaki'], ['ちゃんぽん・八宝菜・シーフードミックス', 'champon noodles, stir-fries, mixed seafood'],
+        ['いか墨', 'squid ink'], ['塩辛・するめ・さきいか', 'shiokara, dried squid snacks'] ] }
+    ] },
+    { title: 'Nuts and seeds', hint: '“All tree nuts” already covers walnut, cashew, pistachio and almond.', items: [
+      { id: 'peanut', en: 'Peanuts', ja: '落花生（ピーナッツ）', hidden: [
+        ['ピーナッツバター・ピーナッツ油', 'peanut butter, peanut oil'],
+        ['担々麺、中華やエスニック料理のたれ（バンバンジーなど）', 'tantanmen noodles; sauces in Chinese and South-East Asian dishes such as bang bang chicken'],
+        ['ジーマーミ豆腐（沖縄のピーナッツ豆腐）', 'jimami tofu, an Okinawan peanut “tofu”'], ['和え物・みそピー', 'dressed vegetables, peanut miso'],
+        ['菓子・アイスクリーム・チョコレート・柿の種', 'sweets, ice cream, chocolate, kaki-no-tane snack mix'], ['カレールウ', 'curry roux'] ] },
+      { id: 'treenuts', en: 'All tree nuts', ja: 'ナッツ類（木の実）すべて', sub: 'くるみ・カシューナッツ・アーモンド・ピスタチオ・マカダミアナッツ・ヘーゼルナッツ など', hidden: [
+        ['くるみだれ・くるみみそ（そば・五平餅・和え物）', 'walnut sauce and walnut miso, with soba, gohei-mochi, dressed vegetables'],
+        ['カレー・中華料理（カシューナッツ）', 'curry and Chinese dishes with cashew'], ['ドレッシング・ジェノベーゼソース', 'dressings, pesto'],
+        ['パン・菓子・アイスクリーム・チョコレート', 'bread, sweets, ice cream, chocolate'], ['サラダやデザートのトッピング・グラノーラ', 'toppings on salads and desserts, granola'],
+        ['アーモンドミルクなどのナッツミルク', 'nut milks such as almond milk'] ] },
+      { id: 'walnut', en: 'Walnut', ja: 'くるみ', hidden: [
+        ['くるみだれ・くるみみそ（そば・五平餅・和え物）', 'walnut sauce and walnut miso, with soba, gohei-mochi, dressed vegetables'], ['パン・菓子・サラダ', 'bread, sweets, salads'] ] },
+      { id: 'cashew', en: 'Cashew, pistachio', ja: 'カシューナッツ・ピスタチオ', hidden: [
+        ['カレー・中華料理の炒め物', 'curry, Chinese stir-fries'], ['ジェノベーゼソース・ナッツペースト', 'pesto, nut pastes'], ['菓子・アイスクリーム', 'sweets, ice cream'] ] },
+      { id: 'almond', en: 'Almond', ja: 'アーモンド', hidden: [
+        ['菓子・パン・チョコレート（マカロン・フロランタンなど）', 'sweets, bread, chocolate, such as macarons and florentines'], ['アーモンドミルク', 'almond milk'],
+        ['サラダやデザートのトッピング', 'toppings on salads and desserts'] ] },
+      { id: 'sesame', en: 'Sesame', ja: 'ごま', hidden: [
+        ['いりごま・すりごまのトッピング（おひたし・丼・寿司）', 'sesame seeds sprinkled on greens, rice bowls, sushi'],
+        ['ごま油（炒め油・天ぷらの揚げ油）・ラー油', 'sesame oil for stir-frying and tempura, chilli oil'],
+        ['ごまだれ・練りごま・ごま和え・ごま豆腐', 'sesame sauce and paste, sesame-dressed vegetables, sesame tofu'], ['担々麺・ラーメン', 'tantanmen, ramen'],
+        ['ふりかけ・七味唐辛子', 'furikake, shichimi spice mix'], ['ドレッシング・ナムル・焼肉のたれ', 'dressings, namul, barbecue sauce'], ['パン・菓子', 'bread, sweets'] ] }
+    ] },
+    { title: 'Grains', items: [
+      { id: 'wheat', en: 'Wheat', ja: '小麦', hidden: [
+        SOYSAUCE, NOODLES, BATTER, ['カレーやシチューのルウ・ホワイトソース', 'curry and stew roux, white sauce'],
+        ['餃子・しゅうまい・春巻きの皮、麩', 'dumpling and spring roll wrappers, fu'], ['お好み焼き・たこ焼き', 'okonomiyaki, takoyaki'],
+        ['ハンバーグや練り物のつなぎ', 'binder in hamburger patties and fish cakes'] ] },
+      { id: 'gluten', en: 'Gluten (wheat, barley, rye)', ja: '小麦・大麦・ライ麦（グルテン）', hidden: [
+        SOYSAUCE, NOODLES, BATTER, ['カレーやシチューのルウ・ホワイトソース', 'curry and stew roux, white sauce'],
+        ['麩、餃子・しゅうまいの皮、お好み焼き・たこ焼き', 'fu (wheat gluten), dumpling wrappers, okonomiyaki, takoyaki'],
+        ['麦茶・麦みそ・麦ごはん', 'barley tea, barley miso, rice cooked with barley'], ['麦芽（モルト）・ビール', 'malt, beer'] ] },
+      { id: 'buckwheat', en: 'Buckwheat (soba)', ja: 'そば（そば粉）', hidden: [
+        ['そばと同じ湯でゆでたうどん、そば屋のうどん・天ぷら', 'udon boiled in the same water as soba; udon and tempura at soba restaurants'], ['そば茶', 'soba tea'],
+        ['そば粉の菓子・ガレット・そばがき・そばぼうろ', 'sweets, galettes and sobagaki dumplings made with buckwheat flour'], ['冷麺', 'Korean-style cold noodles'] ] }
+    ] },
+    { title: 'Egg, dairy and soy', items: [
+      { id: 'egg', en: 'Egg', ja: '卵', sub: '鶏卵・うずら卵', hidden: [
+        ['マヨネーズ・タルタルソース', 'mayonnaise, tartar sauce'], ['天ぷら・フライの衣', 'tempura and frying batter'],
+        ['練り物・ハンバーグ・つくねのつなぎ', 'binder in fish cakes, hamburger patties, chicken meatballs'], ['卵入りの麺（ラーメン・パスタ）', 'egg noodles: ramen, pasta'],
+        ['お好み焼き・たこ焼き・茶碗蒸し・卵とじ（丼・うどん）', 'okonomiyaki, takoyaki, chawanmushi, egg-drop topping on rice bowls and udon'],
+        ['パン・菓子・プリン・アイスクリーム', 'bread, sweets, custard pudding, ice cream'], ['ハム・ソーセージ（卵白入りのもの）', 'ham and sausages made with egg white'] ] },
+      { id: 'milk', en: 'Milk and dairy', ja: '乳製品', sub: '牛乳・バター・チーズ・生クリーム・ヨーグルト', hidden: [
+        ['パン・菓子・アイスクリーム・ミルクチョコレート', 'bread, sweets, ice cream, milk chocolate'],
+        ['カレーやシチューのルウ・ホワイトソース・ポタージュ', 'curry and stew roux, white sauce, cream soups'],
+        ['ハンバーグ・オムレツ（牛乳やバター入り）', 'hamburger patties and omelettes made with milk or butter'],
+        ['ハム・ソーセージ・マーガリン（乳成分入りのもの）', 'ham, sausages and margarine with milk protein'], ['脱脂粉乳・乳糖・カゼイン・ホエイ', 'skimmed milk powder, lactose, casein, whey'] ] },
+      { id: 'soy', en: 'Soy', ja: '大豆', hidden: [
+        ['しょうゆ・みそ', 'soy sauce, miso'], ['豆腐・油揚げ・厚揚げ・湯葉・おから・納豆・豆乳・きなこ・枝豆', 'tofu, fried tofu, yuba, okara, natto, soy milk, kinako, edamame'],
+        ['めんつゆ・たれ・ドレッシング', 'noodle sauce, sauces, dressings'], ['揚げ油・サラダ油（大豆油）', 'frying oil and salad oil made from soybeans'],
+        ['植物性たん白（ハンバーグやナゲットのつなぎ）・乳化剤（大豆由来）', 'vegetable protein used as binder in patties and nuggets, soy lecithin'] ] }
+    ] },
+    { title: 'Meat', items: [
+      { id: 'meat_all', en: 'All meat', ja: '肉類すべて', sub: '牛肉・豚肉・鶏肉 など', hidden: [
+        ['肉のエキス・ブイヨン・コンソメ', 'meat extract, bouillon, consommé'], ['鶏ガラ・豚骨のスープ（ラーメン・中華スープなど）', 'chicken or pork bone broth, as in ramen and Chinese soups'],
+        ['ラード・牛脂（揚げ油・炒め油）', 'lard and beef fat used for frying'],
+        ['ベーコン・ハム・ひき肉（サラダ・野菜炒め・チャーハンに少し入ることがある）', 'bacon, ham or minced meat in salads, stir-fried vegetables, fried rice'],
+        ['餃子・ミートソース・デミグラスソース', 'gyoza, meat sauce, demi-glace sauce'], ['カレールウ', 'curry roux'], ['ゼラチン', 'gelatin'] ] },
+      { id: 'pork', en: 'Pork', ja: '豚肉', hidden: [
+        MINCE, ['ラード（揚げ油・炒め油）', 'lard used for frying'], ['ベーコン・ハム・ソーセージ', 'bacon, ham, sausages'],
+        ['豚骨スープ・ポークエキス', 'pork bone broth, pork extract'], ['しゅうまい・肉まん', 'shumai, steamed buns'], ['ゼラチン', 'gelatin'], ['カレールウ・コンソメ', 'curry roux, consommé'] ] },
+      { id: 'beef', en: 'Beef', ja: '牛肉', hidden: [
+        MINCE, ['牛脂・ビーフエキス', 'beef fat, beef extract'], ['コンソメ・ブイヨン・デミグラスソース', 'consommé, bouillon, demi-glace sauce'],
+        ['カレールウ', 'curry roux'], ['ゼラチン', 'gelatin'] ] },
+      { id: 'chicken', en: 'Chicken', ja: '鶏肉', hidden: [
+        ['鶏ガラスープ・チキンエキス（ラーメン・中華スープ・チャーハン）', 'chicken stock and extract in ramen, Chinese soups, fried rice'], ['コンソメ・ブイヨン', 'consommé, bouillon'],
+        ['炊き込みご飯・茶碗蒸し', 'seasoned rice, chawanmushi'] ] },
+      { id: 'gelatin', en: 'Gelatin', ja: 'ゼラチン', hidden: [
+        ['ゼリー・グミ・マシュマロ・ムース・ババロア・パンナコッタ', 'jelly, gummies, marshmallow, mousse, bavarois, panna cotta'], ['煮こごり・小籠包', 'nikogori (jellied broth), soup dumplings'],
+        ['ヨーグルト・ハムの一部', 'some yoghurts and hams'] ] }
+    ] },
+    { title: 'Fruit and vegetables', items: [
+      { id: 'kiwi', en: 'Kiwi', ja: 'キウイフルーツ', hidden: [FRUIT] },
+      { id: 'peach', en: 'Peach', ja: 'もも', hidden: [FRUIT] },
+      { id: 'apple', en: 'Apple', ja: 'りんご', hidden: [
+        ['カレールウ', 'curry roux'], ['焼肉のたれ・とんかつソース・ドレッシング', 'barbecue sauce, tonkatsu sauce, dressings'], ['ジュース・デザート', 'juices, desserts'] ] },
+      { id: 'banana', en: 'Banana', ja: 'バナナ', hidden: [['ジュース・スムージー・デザート', 'juices, smoothies, desserts']] },
+      { id: 'orange', en: 'Orange', ja: 'オレンジ', hidden: [['ソース・ドレッシング・ジュース・デザート', 'sauces, dressings, juices, desserts']] },
+      { id: 'tomato', en: 'Tomato', ja: 'トマト', hidden: [
+        ['ケチャップ・トマトソース・ミートソース', 'ketchup, tomato sauce, meat sauce'], ['カレールウ・デミグラスソース', 'curry roux, demi-glace sauce'], ['ドレッシング・野菜ジュース', 'dressings, vegetable juice'] ] },
+      { id: 'corn', en: 'Corn', ja: 'とうもろこし', hidden: [
+        ['コーンスターチ・コーン油', 'cornstarch, corn oil'], ['コーンスープ、サラダやラーメンのトッピング', 'corn soup, topping on salads and ramen'], ['スナック菓子・シリアル', 'snacks, cereal'] ] },
+      { id: 'celery', en: 'Celery', ja: 'セロリ', hidden: [
+        ['ブイヨン・コンソメ・スープ', 'bouillon, consommé, soups'], ['ミートソース・カレー・ドレッシング', 'meat sauce, curry, dressings'], ['野菜ジュース', 'vegetable juice'] ] },
+      { id: 'mustard', en: 'Mustard', ja: 'からし・マスタード', hidden: [
+        ['マヨネーズ・ドレッシング', 'mayonnaise, dressings'], ['おでん・とんかつ・しゅうまい・納豆に添えるからし', 'karashi mustard served with oden, tonkatsu, shumai, natto'],
+        ['サンドイッチ・ホットドッグ', 'sandwiches, hot dogs'] ] },
+      { id: 'coconut', en: 'Coconut', ja: 'ココナッツ', hidden: [
+        ['ココナッツミルクのカレー・エスニック料理', 'coconut-milk curries, South-East Asian dishes'], ['菓子・アイスクリーム・グラノーラ', 'sweets, ice cream, granola'], ['ココナッツオイル', 'coconut oil'] ] },
+      { id: 'yam', en: 'Yam (yamaimo, nagaimo)', ja: 'やまいも', sub: '長いも・とろろ', hidden: [
+        ['お好み焼き・たこ焼き', 'okonomiyaki, takoyaki'], ['はんぺん・がんもどき', 'hanpen fish cake, ganmodoki tofu fritter'], ['そばのつなぎ', 'binder in soba'],
+        ['和菓子（かるかん・薯蕷まんじゅう）', 'Japanese sweets such as karukan and joyo manju'] ] },
+      { id: 'mushroom', en: 'Mushrooms', ja: 'きのこ類', hidden: [
+        ['しいたけのだし・きのこエキス', 'shiitake stock, mushroom extract'], ['炊き込みご飯・茶碗蒸し・みそ汁・鍋', 'seasoned rice, chawanmushi, miso soup, hot pot'], ['パスタ・中華スープ', 'pasta, Chinese soups'] ] },
+      { id: 'allium', en: 'Garlic, onion, green onion, garlic chives', ja: 'にんにく・ねぎ・玉ねぎ・にら', hidden: [
+        ['薬味のねぎ（みそ汁・そば・うどん・冷ややっこ・丼）', 'chopped green onion as a garnish on miso soup, noodles, tofu, rice bowls'], ['ラーメン・餃子・キムチ', 'ramen, gyoza, kimchi'],
+        ['たれ・ドレッシング・焼肉のたれ', 'sauces, dressings, barbecue sauce'], ['カレールウ・ブイヨン', 'curry roux, bouillon'] ] }
+    ] },
+    { title: 'Alcohol, raw food and others', items: [
+      { id: 'alcohol', en: 'Alcohol', ja: 'アルコール（お酒）',
+        strictNote: ['アルコールは、加熱して飛ばした場合も食べられません。', 'Alcohol is still not OK after it has been cooked off.'], hidden: [
+        ['みりん・料理酒・日本酒（煮物・たれ・照り焼き・すき焼き・酒蒸し）', 'mirin, cooking sake and sake in simmered dishes, sauces, teriyaki, sukiyaki, sake-steamed dishes'],
+        ['めんつゆ・ポン酢・焼肉のたれ（みりん入り）', 'noodle sauce, ponzu and barbecue sauce made with mirin'],
+        ['ワインや洋酒入りのソース・菓子', 'sauces and sweets made with wine or liqueur'], ['酒かす（かす汁・かす漬け・甘酒）・奈良漬け', 'sake lees soups, pickles and amazake; narazuke'],
+        ['酒精（アルコール）を加えたしょうゆ・みそ', 'soy sauce and miso with added alcohol'] ] },
+      { id: 'rawfish', en: 'Raw fish and seafood, smoked salmon', ja: '生の魚介類', sub: '刺身・寿司・たたき・スモークサーモン', hidden: [
+        ['海鮮丼・カルパッチョ・マリネ', 'seafood rice bowls, carpaccio, marinated raw fish'], ['いくら・たらこ・明太子（生の魚卵）', 'salmon roe and cod roe, which are raw'] ] },
+      { id: 'rawegg', en: 'Raw or soft egg', ja: '生卵・半熟卵', sub: 'すき焼きの卵・卵かけごはん・温泉卵', hidden: [
+        ['親子丼・かつ丼・オムライスの半熟卵', 'soft-set egg on oyakodon, katsudon, omurice'], ['ラーメンの味付け卵・月見うどん・カルボナーラ', 'ramen eggs, tsukimi udon, carbonara'],
+        ['ティラミス・ムース・自家製マヨネーズ', 'tiramisu, mousse, home-made mayonnaise'] ] },
+      { id: 'rawmeat', en: 'Raw or rare meat', ja: '生肉・レアの肉', sub: 'ユッケ・レアステーキ・鶏のたたき・生ハム', hidden: [
+        ['ローストビーフ・牛たたき・馬刺し・レアのハンバーグ', 'roast beef, seared beef, horse sashimi, rare hamburger patties'] ] },
+      { id: 'softcheese', en: 'Unpasteurised cheese, pâté', ja: '加熱殺菌していないナチュラルチーズ・パテ', hidden: [] },
+      { id: 'sulfite', en: 'Sulphites', ja: '亜硫酸塩（酸化防止剤）', hidden: [
+        ['ワイン・ワインを使ったソース', 'wine and sauces made with wine'], ['ドライフルーツ・かんぴょう・甘納豆', 'dried fruit, kanpyo (dried gourd), sweet glazed beans'],
+        ['えび・かにの加工品', 'processed shrimp and crab'] ] },
+      { id: 'lupin', en: 'Lupin', ja: 'ルピナス（ルピナス豆・ルピン粉）', hidden: [
+        ['輸入品やグルテンフリーのパン・パスタ・菓子', 'imported or gluten-free bread, pasta and sweets'] ] },
+      { id: 'honey', en: 'Honey', ja: 'はちみつ', hidden: [
+        ['菓子・パン・ヨーグルト', 'sweets, bread, yoghurt'], ['ドレッシング、照り焼きや焼肉のたれ', 'dressings, teriyaki and barbecue sauces'], ['カレールウ・はちみつ梅', 'curry roux, honey-pickled plums'] ] }
+    ] }
+  ];
+
+  var SEVERE_ALLERGY = ['ごく少量でも重い症状（アナフィラキシー）が出るおそれがあります。だし・ソース・エキス・調味料に少し入っている場合も、同じ調理器具・揚げ油・ゆで湯を使った料理も食べられません。',
+    'Even a tiny amount can cause a severe reaction (anaphylaxis). I cannot eat it in stock, sauces, extracts or seasonings, and I cannot eat food made with the same utensils, frying oil or boiling water.'];
+  var SEVERE_CELIAC = ['ごく少量でも体調を崩します。だし・ソース・エキス・調味料に少し入っている場合も、同じ調理器具・揚げ油・ゆで湯を使った料理も食べられません。',
+    'Even a tiny amount makes me ill. I cannot eat it in stock, sauces, extracts or seasonings, and I cannot eat food made with the same utensils, frying oil or boiling water.'];
+  var SEVERE_OTHER = ['少量でも食べられません。だし・ソース・エキス・調味料に少し入っている場合も、同じ調理器具・揚げ油・ゆで湯を使った料理も避けています。',
+    'I cannot eat even a small amount. I avoid it in stock, sauces, extracts and seasonings, and I avoid food made with the same utensils, frying oil or boiling water.'];
+
+  // The strictness is never preset. medical: a level picked under a non-medical reason is not carried over.
+  var REASONS = [
+    { id: 'allergy', en: 'Food allergy', ja: '私には食物アレルギーがあります。', enLine: 'I have a food allergy.', medical: true, severe: SEVERE_ALLERGY },
+    { id: 'celiac', en: 'Coeliac disease', note: 'adds gluten', ja: '私はセリアック病という病気で、グルテン（小麦・大麦・ライ麦）を食べることができません。', enLine: 'I have coeliac disease and cannot eat gluten (wheat, barley, rye).', medical: true, severe: SEVERE_CELIAC, preset: ['gluten'] },
+    { id: 'vegetarian', en: 'Vegetarian', note: 'adds meat, seafood, gelatin', ja: '私はベジタリアン（菜食）です。', enLine: 'I am vegetarian.', severe: SEVERE_OTHER, preset: ['meat_all', 'seafood_all', 'gelatin'],
+      ok: [['野菜', 'vegetables'], ['豆腐', 'tofu', 'soy'], ['卵', 'egg', 'egg'], ['乳製品', 'dairy', 'milk']], dashi: true },
+    { id: 'vegan', en: 'Vegan', note: 'adds all animal products', ja: '私はヴィーガン（完全菜食）です。動物性のものは食べません。', enLine: 'I am vegan. I do not eat any animal products.', severe: SEVERE_OTHER, preset: ['meat_all', 'seafood_all', 'gelatin', 'egg', 'milk', 'honey'],
+      ok: [['野菜', 'vegetables'], ['豆腐', 'tofu', 'soy'], ['きのこ', 'mushrooms', 'mushroom'], ['海藻', 'seaweed'], ['ごはん', 'rice']], dashi: true },
+    { id: 'religious', en: 'Religious', note: 'starts with pork, alcohol', ja: '宗教上の理由で、食べられないものがあります。', enLine: 'For religious reasons there are things I cannot eat.', severe: SEVERE_OTHER, preset: ['pork', 'alcohol'] },
+    { id: 'pregnant', en: 'Pregnancy', note: 'adds raw foods, alcohol', ja: '妊娠中のため、食べられないものがあります。', enLine: 'I am pregnant, so there are things I cannot eat.', severe: SEVERE_OTHER, preset: ['rawfish', 'rawegg', 'rawmeat', 'softcheese', 'alcohol'],
+      userNote: 'This list is a starting point, not medical advice. Add whatever your doctor told you to avoid.' },
+    { id: 'other', en: 'Other', ja: '体質や食事の制限のため、食べられないものがあります。', enLine: 'Because of my health or diet there are things I cannot eat.', severe: SEVERE_OTHER }
+  ];
+
+  var TEXT = {
+    to: ['お店の方へ', 'To the staff'],
+    intro: ['日本語がうまく話せないので、このカードでお伝えします。', "I can't speak Japanese well, so I am using this card."],
+    noTitle: ['食べられないもの', "What I can't eat"],
+    exTitle: ['入っていることがある例（ご確認をお願いします）', 'Where it can be hidden (please check)'],
+    l2: ['だし・スープ・ソース・エキス・調味料に少しでも入っている場合は食べられません。同じ調理器具や揚げ油を使うことは問題ありません。', "I can't eat it if there is any in the stock, soup, sauce, extracts or seasonings. Sharing utensils or frying oil is fine."],
+    l3: ['具材として入っていなければ大丈夫です。だしや調味料に少し含まれる分は問題ありません。', 'It is fine as long as it is not an ingredient you can see. Small amounts in stock or seasoning are OK.'],
+    // The questions follow the strictness: level 1 asks all three, level 2 the first two, level 3 only askOne.
+    // They name the card's own heading, and the second one repeats the list in that level's strictness line.
+    askLead: ['私が指さした料理について：', 'About the dish I am pointing at:'],
+    askList: [
+      ['「食べられないもの」は材料に入っていますか。', "Are any of the foods I can't eat in the ingredients?"],
+      ['だし・ソース・エキス・調味料に入っていますか。', 'Are any of them in the stock, sauces, extracts or seasonings?'],
+      ['器具・揚げ油・ゆで湯のどれかを、「食べられないもの」を使う料理と共用していますか。', "Do you share any utensils, frying oil or boiling water with dishes that use the foods I can't eat?"]
+    ],
+    askStrict2: ['だし・スープ・ソース・エキス・調味料に入っていますか。', 'Are any of them in the stock, soup, sauces, extracts or seasonings?'],
+    askOne: ['私が指さした料理に、「食べられないもの」は入っていますか。', "Does the dish I am pointing at contain any of the foods I can't eat?"],
+    // After the questions. Level 1 asks for a check from the start; the others only when staff do not know.
+    // The manager is the one who knows about allergies for a medical reason, or the ingredients for any other reason.
+    whoMedical: ['厨房か、アレルギーの分かる責任者の方に', 'with the kitchen, or with a manager who knows about allergies'],
+    whoOther: ['厨房か、材料の分かる責任者の方に', 'with the kitchen, or with a manager who knows the ingredients'],
+    checkFirst: [['', '確認のうえ、教えていただけますか。'], ['Could you please check ', ', and then tell me?']],
+    checkIfUnsure: [['分からないときは、', '確認をお願いします。'], ['If you do not know, please check ', '.']],
+    askEnd: ['確認できないときは「分からない」と教えてください。ほかの料理を選びます。', ' If you cannot confirm it, please tell me “I do not know”. I will choose another dish.'],
+    emergency: ['もし私の具合が悪くなったら、すぐに救急車（119番）を呼んでください。', 'If I become ill, please call an ambulance (119) straight away.'],
+    epi: ['アドレナリン自己注射薬（エピペン）を持っています。', 'I carry an adrenaline (epinephrine) auto-injector.'],
+    thanks: ['お手数をおかけしますが、よろしくお願いいたします。', 'Sorry for the trouble, and thank you for your help.'],
+    canEat: ['は食べられます。', 'I can eat '],
+    dashiOk: ['昆布だし・しいたけだしは食べられます。', 'Kelp dashi and shiitake dashi are fine.'],
+    dashiOkNoMushroom: ['昆布だしは食べられます。', 'Kelp dashi is fine.']
+  };
+  var LEVEL_NAME = { 1: 'Severe', 2: 'Strict', 3: 'Relaxed' };
+
+  var ITEM = {}, ORDER = [];
+  GROUPS.forEach(function (g) { g.items.forEach(function (it) { ITEM[it.id] = it; ORDER.push(it.id); }); });
+  var REASON = {};
+  REASONS.forEach(function (r) { REASON[r.id] = r; });
+
+  var EXAMPLES = {
+    crustacean: { reason: 'allergy', items: ['shrimp', 'crab'], level: 1, levelByUser: true, emergency: true, epi: false, custom: '' },
+    vegetarian: { reason: 'vegetarian', items: ['meat_all', 'seafood_all', 'gelatin'], level: 2, levelByUser: true, emergency: false, epi: false, custom: '' }
+  };
+
+  function cleanState(s) {
+    s = s || {};
+    var reason = REASON[s.reason] ? s.reason : '';
+    var items = Array.isArray(s.items) ? s.items.filter(function (id, i, a) { return ITEM[id] && a.indexOf(id) === i; }) : [];
+    var level = Number(s.level);
+    level = level === 1 || level === 2 || level === 3 ? level : 0;
+    var byUser = !!s.levelByUser && level !== 0;
+    // Only a level the person picked themselves counts. Nothing is preset, for any reason.
+    if (!byUser) level = 0;
+    return {
+      reason: reason, items: items, level: level, levelByUser: byUser,
+      emergency: !!s.emergency, epi: !!s.epi,
+      custom: typeof s.custom === 'string' ? s.custom.slice(0, 40) : '',
+      size: Math.min(30, Math.max(16, Number(s.size) || 20))
+    };
+  }
+
+  // Pure function. What a tap on a reason does: it never removes foods and never loosens a level the person chose.
+  function applyReason(input, reasonId) {
+    var s = cleanState(input), r = REASON[reasonId];
+    if (!r) return s;
+    var prev = REASON[s.reason];
+    var next = { reason: r.id, items: s.items.slice(), level: s.level, levelByUser: s.levelByUser, emergency: s.emergency, epi: s.epi, custom: s.custom, size: s.size };
+    if (r.preset && next.items.length === 0) next.items = r.preset.slice();
+    // A strictness picked for a diet or belief is asked again for a medical reason, unless it is already the strictest.
+    if (r.medical && prev && !prev.medical && next.level !== 1) { next.level = 0; next.levelByUser = false; }
+    return cleanState(next);
+  }
+  function missingPreset(input) {
+    var s = cleanState(input), r = REASON[s.reason];
+    if (!r || !r.preset || s.items.length === 0) return [];
+    return r.preset.filter(function (id) { return s.items.indexOf(id) === -1; });
+  }
+
+  // ---------- the staff's reply: one question at a time ----------
+  // Nothing here says or implies that a dish is safe. A reply is the staff's answer; the person decides.
+  var NOT_SURE = "This is the staff's answer, not a guarantee.";
+  var DECIDE = 'You decide whether to eat it. If you have any doubt, choose another dish.';
+  var CHECKED = 'Checked with the kitchen or a manager?';
+  // Three ways out, offered on every screen. Each one ends the questions at once.
+  var EXITS = [
+    { id: 'check', ja: '確認します。少々お待ちください', en: 'I will check. Please wait a moment.' },
+    { id: 'unsure', ja: '分かりません', en: 'We do not know.' },
+    { id: 'cannot', ja: '対応できません', en: 'Sorry, we cannot prepare a dish for you.' }
+  ];
+
+  // Pure function. The screens staff go through: level 1 has the check and the card's three questions, level 2 has two questions, level 3 has one.
+  // The questions are the card's own sentences (TEXT). “key” is the part to mark, so that the screens are easy to tell apart.
+  // Every answer names what it is about, so that it can be read without the question.
+  // The top button is always the cautious one (“not yet”, “yes, it is in there”): tapping it without reading must never end in a “no”.
+  // enIf = the same answer in English when the staff said on an earlier screen that they would change the dish.
+  function repliesFor(level, count) {
+    var many = count > 1, yesEn = many ? 'Yes, at least one of them' : 'Yes', noEn = many ? 'No, none of them' : 'No';
+    var outEn = many ? 'Yes, but they can leave them all out' : 'Yes, but they can leave it out', noIf = many ? 'No, if they leave them all out' : 'No, if they leave it out';
+    function three(yes, change, no) { return [{ id: 'yes', bad: true, ja: 'はい、' + (many ? 'どれかが' : '') + yes, en: yesEn }, { id: 'change', ja: change, en: outEn }, { id: 'no', ja: 'いいえ、' + (many ? 'どれも、' : '') + no, en: noEn, enIf: noIf }]; }
+    if (level === 3) return [{ id: 'dish', q: TEXT.askOne[0], key: '入っていますか', label: 'In the dish as an ingredient you can see?', options: three('料理に入っています', many ? '料理から全部抜いて作れます' : '料理から抜いて作れます', '料理に入っていません') }];
+    var made = { id: 'made', q: TEXT.askList[0][0], key: '材料', label: 'In the ingredients?', options: three('材料に入っています', many ? '材料から全部抜いて作れます' : '材料から抜いて作れます', '材料には入っていません') };
+    var stock = { id: 'stock', q: level === 1 ? TEXT.askList[1][0] : TEXT.askStrict2[0], key: level === 1 ? 'だし・ソース・エキス・調味料' : 'だし・スープ・ソース・エキス・調味料',
+      label: 'In the stock, ' + (level === 1 ? '' : 'soup, ') + 'sauces, extracts or seasonings?', options: three('だし・調味料などに入っています', many ? 'だし・調味料などに、どれも使わずに作れます' : 'だし・調味料などに使わずに作れます', 'だし・調味料などにも入っていません') };
+    if (level === 2) return [made, stock];
+    return [
+      { id: 'checked', q: '次の3つを、厨房か責任者の方に確認しましたか。', key: '厨房か責任者の方', list: ['材料', 'だし・ソース・エキス・調味料', '器具・揚げ油・ゆで湯の共用'], label: CHECKED, options: [
+        { id: 'check', ja: 'まだです。これから確認します', en: 'Not yet. I will check now.' },
+        { id: 'yes', ja: 'はい、3つとも確認しました', en: 'Staff say they checked these with the kitchen or a manager. This page cannot verify it.' } ] },
+      made, stock,
+      { id: 'shared', q: TEXT.askList[2][0], key: '器具・揚げ油・ゆで湯', label: 'Sharing utensils, frying oil or boiling water?', options: [
+        { id: 'yes', bad: true, ja: 'はい、器具・油・湯のどれかが共用です', en: 'Yes, at least one is shared' },
+        { id: 'change', ja: '器具・油・湯を、どれも分けて作れます', en: 'Yes, but they can keep them all separate' },
+        { id: 'no', ja: 'いいえ、器具・油・湯はどれも別です', en: 'No, all separate', enIf: 'No, all separate, if they change it' } ] }
+    ];
+  }
+
+  // Pure function. picks = the id tapped on each screen, in order. Returns null while a question is still open, so a half-finished reply is never shown.
+  function outcome(level, count, picks) {
+    var steps = repliesFor(level, count), many = count > 1, rows = [], said = [], checked = null, changed = false, ended = null, notes = [];
+    for (var i = 0; i < steps.length; i++) {
+      var s = steps[i], id = picks[i], o = null;
+      if (ended) { rows.push({ label: s.label, en: 'Not asked', quiet: true }); continue; }
+      s.options.concat(EXITS).forEach(function (x) { if (!o && x.id === id) o = x; });
+      if (!o) return null;
+      if (o.id === 'check') return { kind: 'check', head: o.en, said: [o.ja], next: 'No answer yet. Wait for them to come back, then show the card again.', rows: [], notes: [] };
+      if (o.id === 'cannot') return { kind: 'cannot', head: o.en, said: [o.ja], next: 'Choose another restaurant.', rows: [], notes: [] };
+      // One “we do not know” counts for the whole dish. The other answers are left out, so that they do not look reassuring.
+      if (o.id === 'unsure') return { kind: 'unsure', head: o.en, said: [o.ja], next: 'If nobody can confirm, do not eat this dish. Choose another dish or another restaurant.',
+        rows: [{ label: s.label, en: 'Not known', bad: true }], notes: ['This counts for the whole dish.'], ask: true };
+      if (s.id === 'checked') { checked = o; continue; } // goes below the answers, and only when no answer rules the dish out
+      rows.push({ label: s.label, en: changed && o.enIf || o.en, bad: !!o.bad });
+      said.push(o.ja);
+      if (o.bad) ended = s.id;
+      if (o.id === 'change') changed = true;
+    }
+    if (ended === 'made' || ended === 'dish') return { kind: 'contains', head: many ? 'Yes. This dish contains at least one of them.' : 'Yes. This dish contains it.', next: 'Choose a different dish.', rows: rows, said: said, notes: [] };
+    if (ended) {
+      var where = level === 1 ? 'the stock, sauces, extracts or seasonings.' : 'the stock, soup, sauces, extracts or seasonings.';
+      return { kind: ended, head: ended === 'shared' ? 'At least one of these is shared: utensils, frying oil or boiling water.' : (many ? 'Yes. At least one of them is in ' : 'Yes. It is in ') + where,
+        next: (level === 1 ? 'At your level this is not safe.' : 'At your level this does not work.') + ' Choose something else.', rows: rows, said: said, notes: [] };
+    }
+    // What was not asked is listed too, so that two “no” answers never look like the whole story.
+    var never = 'Not asked at your level';
+    if (level === 1) rows[rows.length - 1].note = 'Staff may count washed utensils as separate.';
+    if (level === 2) rows.push({ label: 'Sharing utensils, frying oil or boiling water?', en: never, quiet: true });
+    if (level > 1) rows.push({ label: CHECKED, en: never, quiet: true });
+    if (checked) { rows.push({ label: CHECKED, en: checked.en, plain: true }); said.push(checked.ja); }
+    if (level === 3) notes.push('Small amounts may still be in the stock or seasonings.');
+    notes.push(level === 3 ? 'Check the dish when it arrives.' : 'Point at the card again when the dish arrives.');
+    return { kind: changed ? 'changed' : 'answered', head: NOT_SURE, lead: changed ? 'As usually made, this dish does not fit your card. Ask for the changed version.' : '', rows: rows, said: said, next: DECIDE, notes: notes, ask: true };
+  }
+
+  function askFor(level, medical) {
+    var list = level === 1 ? TEXT.askList : level === 2 ? [TEXT.askList[0], TEXT.askStrict2] : [];
+    var who = medical ? TEXT.whoMedical : TEXT.whoOther, how = level === 1 ? TEXT.checkFirst : TEXT.checkIfUnsure;
+    var after = [0, 1].map(function (k) { return how[k][0] + who[k] + how[k][1] + TEXT.askEnd[k]; });
+    return { lead: list.length ? TEXT.askLead : TEXT.askOne, list: list, after: after };
+  }
+  // The questions as elements, for the card (k = 0, Japanese) and for its English meaning (k = 1).
+  function renderAsk(box, ask, k) {
+    if (!ask.list.length) { box.appendChild(el('p', null, ask.lead[k] + (k ? ' ' : '') + ask.after[k])); return; }
+    box.appendChild(el('p', null, ask.lead[k]));
+    var ol = el('ol', 'ask-list'); ask.list.forEach(function (q) { ol.appendChild(el('li', null, q[k])); }); box.appendChild(ol);
+    box.appendChild(el('p', null, ask.after[k]));
+  }
+
+  // Pure function: state in, card content out (Japanese and English side by side).
+  function buildCard(input) {
+    var s = cleanState(input);
+    var r = REASON[s.reason] || { none: true, ja: '', enLine: '', severe: null };
+    var has = function (id) { return s.items.indexOf(id) !== -1; };
+    var showHidden = s.level === 1 || s.level === 2;
+    var list = ORDER.filter(has).map(function (id) {
+      var it = ITEM[id], hid = showHidden ? it.hidden : [];
+      return { id: id, ja: it.ja, sub: it.sub || '', en: it.en, hiddenJa: hid.map(function (h) { return h[0]; }), hiddenEn: hid.map(function (h) { return h[1]; }) };
+    });
+    var custom = s.custom.replace(/\s+/g, ' ').trim();
+    if (custom) list.push({ id: 'custom', ja: custom, sub: '', en: custom + ' (shown as typed)', hiddenJa: [], hiddenEn: [] });
+
+    var strict = s.level === 1 ? r.severe : s.level === 2 ? TEXT.l2 : s.level === 3 ? TEXT.l3 : null;
+    var notes = [];
+    if (showHidden) ORDER.filter(has).forEach(function (id) { if (ITEM[id].strictNote) notes.push(ITEM[id].strictNote); });
+
+    var ok = [];
+    if (r.ok) {
+      var parts = r.ok.filter(function (p) { return !p[2] || !has(p[2]); });
+      if (parts.length) ok.push([parts.map(function (p) { return p[0]; }).join('・') + TEXT.canEat[0], TEXT.canEat[1] + parts.map(function (p) { return p[1]; }).join(', ') + '.']);
+      if (r.dashi && showHidden) ok.push(has('mushroom') ? TEXT.dashiOkNoMushroom : TEXT.dashiOk);
+    }
+    var extras = [];
+    if (s.emergency) extras.push(TEXT.emergency);
+    if (s.epi) extras.push(TEXT.epi);
+
+    // Things the traveller should expect, in English only.
+    var tips = [];
+    if (s.level === 1) tips.push('Small kitchens often cannot keep utensils, oil and boiling water separate, so many will honestly say they cannot serve you. Chains with an allergen chart are usually easier.');
+    if (showHidden && (has('fish') || has('seafood_all'))) tips.push('Fish-based dashi is in most Japanese soups, broths and simmered dishes. Expect a short list of dishes you can order.');
+    if (showHidden && (has('wheat') || has('gluten') || has('soy'))) tips.push('At this level anything made with ordinary soy sauce counts. That rules out most Japanese sauces and broths.');
+    if (showHidden && has('alcohol')) tips.push('Most soy sauce and miso in Japan contain a little alcohol, and mirin is in many sauces. Expect many “we cannot” answers at this level.');
+    if (r.userNote) tips.push(r.userNote);
+
+    var needs = r.none ? 'reason' : list.length === 0 ? 'items' : s.level === 0 ? 'level' : null;
+    var card = {
+      needs: needs, ready: !needs, level: s.level, count: list.length,
+      opening: [r.ja, r.enLine], intro: TEXT.intro, list: list, strict: strict, notes: notes, ok: ok, ask: askFor(s.level, !!r.medical), extras: extras, thanks: TEXT.thanks, tips: tips,
+      replies: needs ? [] : repliesFor(s.level, list.length)
+    };
+    card.textJa = card.ready ? toText(card, 0) : '';
+    card.textEn = card.ready ? toText(card, 1) : '';
+    return card;
+  }
+
+  function toText(card, k) {
+    var out = ['【' + TEXT.to[k] + '】', card.opening[k], card.intro[k], '', '■ ' + TEXT.noTitle[k]];
+    card.list.forEach(function (it) { out.push('・' + (k ? it.en : it.ja + (it.sub ? '（' + it.sub + '）' : ''))); });
+    out.push('', card.strict[k]);
+    card.notes.forEach(function (n) { out.push(n[k]); });
+    card.ok.forEach(function (o) { out.push(o[k]); });
+    card.extras.forEach(function (e) { out.push(e[k]); });
+    out.push('');
+    if (card.ask.list.length) {
+      out.push(card.ask.lead[k]);
+      card.ask.list.forEach(function (q, i) { out.push((i + 1) + '. ' + q[k]); });
+      out.push(card.ask.after[k]);
+    } else out.push(card.ask.lead[k] + (k ? ' ' : '') + card.ask.after[k]);
+    var withHidden = card.list.filter(function (it) { return it.hiddenJa.length; });
+    if (withHidden.length) {
+      out.push('', '■ ' + TEXT.exTitle[k]);
+      withHidden.forEach(function (it) { out.push('・' + (k ? it.en : it.ja) + (k ? ': ' : '：') + (k ? it.hiddenEn.join('; ') : it.hiddenJa.join('、'))); });
+    }
+    out.push('', card.thanks[k]);
+    return out.join('\n');
+  }
+
+  window.App = { GROUPS: GROUPS, REASONS: REASONS, EXAMPLES: EXAMPLES, EXITS: EXITS, buildCard: buildCard, cleanState: cleanState, applyReason: applyReason, missingPreset: missingPreset, repliesFor: repliesFor, outcome: outcome };
+
+  // ---------- page ----------
+  var KEY = 'japan-diet-card.v3', OLD_KEYS = ['japan-diet-card.v1', 'japan-diet-card.v2'];
+  var state;                 // always the person's own choices
+  var exampleKey = null;     // which example is being previewed, if any (never saved)
+  var levelCleared = false;  // true right after a reason change asked for the strictness again
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  // Saving can fail (private mode, blocked or full storage). The page still works, but the person is told.
+  function save() {
+    var ok = false;
+    try { var v = JSON.stringify(state); localStorage.setItem(KEY, v); ok = localStorage.getItem(KEY) === v; } catch (e) { ok = false; }
+    var n = $('save-note'); if (n) n.hidden = ok;
+    return ok;
+  }
+  function load() { try { var raw = localStorage.getItem(KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } }
+
+  function renderCard(card) {
+    var a = el('article', 'card'); a.lang = 'ja';
+    var band = el('div', 'card-band');
+    var seal = el('span', 'seal'); seal.appendChild(document.createTextNode('食事の')); seal.appendChild(el('br')); seal.appendChild(document.createTextNode('お願い'));
+    band.appendChild(seal); band.appendChild(el('p', 'card-to', TEXT.to[0]));
+    a.appendChild(band);
+    var b = el('div', 'card-body');
+    b.appendChild(el('p', 'lead', card.opening[0]));
+    b.appendChild(el('span', 'no-title', TEXT.noTitle[0]));
+    var ul = el('ul', 'no-list');
+    card.list.forEach(function (it) {
+      var li = el('li'); li.appendChild(el('strong', null, it.ja));
+      if (it.sub) li.appendChild(el('span', 'sub', it.sub));
+      ul.appendChild(li);
+    });
+    b.appendChild(ul);
+    b.appendChild(el('p', 'strict', card.strict[0] + card.notes.map(function (n) { return n[0]; }).join('')));
+    card.ok.forEach(function (o) { b.appendChild(el('p', 'okfoods', o[0])); });
+    if (card.extras.length) { var em = el('div', 'emg'); card.extras.forEach(function (e) { em.appendChild(el('span', null, e[0])); }); b.appendChild(em); }
+    renderAsk(b, card.ask, 0);
+    var withHidden = card.list.filter(function (it) { return it.hiddenJa.length; });
+    if (withHidden.length) {
+      var ex = el('div', 'examples'); ex.appendChild(el('b', null, TEXT.exTitle[0]));
+      withHidden.forEach(function (it) { var p = el('p'); p.appendChild(el('b', null, it.ja + '：')); p.appendChild(document.createTextNode(it.hiddenJa.join('、'))); ex.appendChild(p); });
+      b.appendChild(ex);
+    }
+    b.appendChild(el('p', 'small', card.intro[0] + card.thanks[0]));
+    a.appendChild(b);
+    return a;
+  }
+
+  function renderMeaning(card) {
+    var m = $('meaning'); m.textContent = '';
+    m.appendChild(el('h3', null, 'What the card says'));
+    m.appendChild(el('p', null, card.opening[1]));
+    m.appendChild(el('p', null, TEXT.noTitle[1] + ':'));
+    var ul = el('ul');
+    card.list.forEach(function (it) { ul.appendChild(el('li', null, it.en)); });
+    m.appendChild(ul);
+    m.appendChild(el('p', null, card.strict[1] + card.notes.map(function (n) { return ' ' + n[1]; }).join('')));
+    card.ok.forEach(function (o) { m.appendChild(el('p', null, o[1])); });
+    card.extras.forEach(function (e) { m.appendChild(el('p', null, e[1])); });
+    renderAsk(m, card.ask, 1);
+    var withHidden = card.list.filter(function (it) { return it.hiddenEn.length; });
+    if (withHidden.length) {
+      m.appendChild(el('p', null, TEXT.exTitle[1] + ':'));
+      var ul2 = el('ul');
+      withHidden.forEach(function (it) { var li = el('li'); li.appendChild(el('b', null, it.en + ': ')); li.appendChild(el('span', 'ex', it.hiddenEn.join('; '))); ul2.appendChild(li); });
+      m.appendChild(ul2);
+    }
+    m.appendChild(el('p', null, card.intro[1] + ' ' + card.thanks[1]));
+  }
+
+  // Japanese names joined on one line. When they do not fit, the rest is counted, never dropped silently.
+  function joinNames(list, max, k, more) {
+    var out = '', n = 0, sep = k === 'ja' ? '・' : ', ';
+    list.some(function (it) { var next = (n ? sep : '') + it[k]; if (n && (out + next).length > max) return true; out += next; n++; return false; });
+    return n < list.length ? out + more(list.length - n) : out;
+  }
+
+  var lastCard = null, passKey = '';
+  var EMPTY = {
+    reason: 'Start with step 1: choose why you avoid these foods. Your card will appear here.',
+    items: 'Pick at least one food in step 2 and your card will appear here.',
+    level: 'Now choose how strict the kitchen must be in step 3. The card stays hidden until you do, because that line changes what staff will tell you.'
+  };
+  function foodsText(n) { return n + (n === 1 ? ' food' : ' foods'); }
+
+  function renderPass(card, ex) {
+    var r = REASON[ex ? EXAMPLES[ex].reason : state.reason], n = card.count, p = $('pass');
+    $('pass-why').textContent = r ? r.en : 'Your card';
+    $('pass-tag').hidden = !ex; $('pass-to').hidden = !!ex;
+    p.classList.toggle('blank', n === 0);
+    $('pass-ja').textContent = n ? joinNames(card.list, 26, 'ja', function (m) { return ' ほか' + m + 'つ'; }) : TEXT.noTitle[0];
+    $('pass-en').textContent = n ? joinNames(card.list, 60, 'en', function (m) { return ' and ' + m + ' more'; }) : "What you can't eat appears here in Japanese.";
+    $('pass-level').hidden = !card.level; $('pass-level').textContent = card.level ? LEVEL_NAME[card.level] : '';
+    $('pass-seal').hidden = !card.ready;
+    // a small movement each time something lands on the pass
+    var key = [r && r.id, n, card.level, card.ready, ex].join();
+    if (passKey && key !== passKey) { p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); }
+    passKey = key;
+    $('pass-status').textContent = ex ? 'Example card' : n ? foodsText(n) + (card.ready ? ', ' + LEVEL_NAME[card.level] + '. Your card is ready.' : '') : '';
+  }
+
+  // The button at the bottom always names the next thing to do, and the strictness once it is chosen.
+  function renderGo(own, ex) {
+    var foods = own.count ? foodsText(own.count) + ' · ' : '';
+    $('show-btn').classList.toggle('ready', !!ex || own.ready);
+    $('go-text').textContent = ex ? 'Show the example (full screen)' : own.needs === 'reason' ? 'Choose a reason' : own.needs === 'items' ? 'Choose your foods' : own.needs === 'level' ? 'Choose how strict' : 'Show to staff';
+    $('go-sub').textContent = ex ? 'Not your card' : own.needs === 'reason' ? (foods ? foods + 'reason not chosen yet' : 'Step 1 of 3') : own.needs === 'items' ? 'Step 2 of 3' : own.needs === 'level' ? foods + 'strictness not chosen yet' : foods + LEVEL_NAME[own.level];
+  }
+
+  function render() {
+    var own = lastCard = buildCard(state);
+    var ex = exampleKey, card = ex ? buildCard(EXAMPLES[ex]) : own;
+    var r = REASON[state.reason] || null;
+    document.querySelectorAll('#reasons .chip').forEach(function (c) { c.setAttribute('aria-pressed', String(c.dataset.id === state.reason)); });
+    document.querySelectorAll('#groups .chip').forEach(function (c) { c.setAttribute('aria-pressed', String(state.items.indexOf(c.dataset.id) !== -1)); });
+    GROUPS.forEach(function (g, i) {
+      var mine = g.items.filter(function (it) { return state.items.indexOf(it.id) !== -1; }), s = $('group-sum-' + i);
+      s.className = mine.length ? 'chosen' : '';
+      s.textContent = (mine.length ? mine : g.items).map(function (it) { return shortName(it); }).join(', ');
+    });
+    [1, 2, 3].forEach(function (n) { $('level-' + n).checked = state.level === n; });
+    $('levels').classList.toggle('need', own.needs === 'level');
+    $('level-note').hidden = !(levelCleared && state.level === 0);
+    $('emergency').checked = state.emergency; $('epi').checked = state.epi;
+    if ($('custom').value !== state.custom) $('custom').value = state.custom;
+    $('custom-warn').hidden = !(state.custom.trim() && !/[\u3040-\u30ff\u3400-\u9fff]/.test(state.custom));
+    $('num-1').classList.toggle('done', !!state.reason); $('num-2').classList.toggle('done', own.count > 0); $('num-3').classList.toggle('done', state.level > 0); $('num-4').classList.toggle('done', own.ready);
+    $('example-note').hidden = $('example-band').hidden = !ex;
+    $('h-card').textContent = ex ? 'Example card (not yours)' : 'Your card';
+
+    var miss = missingPreset(state);
+    $('preset-offer').hidden = miss.length === 0;
+    if (miss.length) $('preset-text').textContent = r.en + ' usually also means: ' + miss.map(function (id) { return ITEM[id].en; }).join(', ') + '.';
+    $('reason-note').hidden = !(r && state.level === 0);
+
+    var slot = $('card-slot'); slot.textContent = ''; $('tips').textContent = '';
+    $('card-more').hidden = $('meaning').hidden = !card.ready;
+    if (!card.ready) { slot.appendChild(el('p', 'empty', EMPTY[card.needs])); $('meaning').textContent = ''; }
+    else {
+      slot.appendChild(renderCard(card)); renderMeaning(card);
+      card.tips.forEach(function (t) { $('tips').appendChild(el('p', null, t)); });
+    }
+    $('copy-btn').disabled = $('print-btn').disabled = !card.ready || !!ex;
+    $('copy-fallback').hidden = true;
+    renderPass(card, ex); renderGo(own, ex);
+    return card;
+  }
+  function shortName(it) { return it.en.replace(/ \(.*\)/, '').split(',')[0]; }
+
+  function changed() { exampleKey = null; undo = null; $('undo').hidden = true; $('status').textContent = ''; $('top-status').textContent = ''; }
+  function update(patch) {
+    levelCleared = false;
+    for (var k in patch) state[k] = patch[k];
+    state = cleanState(state);
+    changed(); save(); render();
+  }
+
+  var undo = null; // the choices “Start over” has just erased, until the next change
+  function goTo(id, focus) { $(id).scrollIntoView({ block: 'start' }); if (focus) focus.focus({ preventScroll: true }); }
+
+  function buildControls() {
+    REASONS.forEach(function (r) {
+      var c = el('button', 'chip reason'); c.type = 'button'; c.dataset.id = r.id; c.appendChild(el('span', 'lab', r.en));
+      if (r.note) c.appendChild(el('small', null, r.note));
+      c.addEventListener('click', function () {
+        var had = state.level;
+        state = applyReason(state, r.id);
+        levelCleared = had !== 0 && state.level === 0;
+        changed(); save(); render();
+      });
+      $('reasons').appendChild(c);
+    });
+    $('example-close').addEventListener('click', function () { exampleKey = null; render(); document.querySelector('[data-example]').focus({ preventScroll: true }); });
+    $('preset-add').addEventListener('click', function () { update({ items: state.items.concat(missingPreset(state)) }); });
+    GROUPS.forEach(function (g, i) {
+      var box = el('div', 'group'), h = el('h3'), b = el('button', 'group-head'), t = el('span'), body = el('div', 'group-body');
+      b.type = 'button'; body.id = 'group-' + i; b.setAttribute('aria-controls', body.id);
+      t.appendChild(el('b', null, g.title)); var sum = el('small'); sum.id = 'group-sum-' + i; t.appendChild(sum); b.appendChild(t); b.appendChild(el('i'));
+      function openGroup(on) { b.setAttribute('aria-expanded', String(on)); body.hidden = !on; }
+      openGroup(i === 0);
+      b.addEventListener('click', function () { openGroup(body.hidden); });
+      if (g.hint) body.appendChild(el('p', 'hint', g.hint));
+      var chips = el('div', 'chips');
+      g.items.forEach(function (it) {
+        var c = el('button', 'chip'); c.type = 'button'; c.dataset.id = it.id;
+        c.appendChild(el('span', 'lab', it.en));
+        var sm = el('small', null, it.ja); sm.lang = 'ja'; c.appendChild(sm);
+        c.addEventListener('click', function () {
+          var cur = state.items, i = cur.indexOf(it.id), items = cur.slice();
+          if (i === -1) items.push(it.id); else items.splice(i, 1);
+          update({ items: items });
+        });
+        chips.appendChild(c);
+      });
+      body.appendChild(chips); h.appendChild(b); box.appendChild(h); box.appendChild(body); $('groups').appendChild(box);
+    });
+    [1, 2, 3].forEach(function (n) { $('level-' + n).addEventListener('change', function () { update({ level: n, levelByUser: true }); }); });
+    $('emergency').addEventListener('change', function (e) { update({ emergency: e.target.checked }); });
+    $('epi').addEventListener('change', function (e) { update({ epi: e.target.checked }); });
+    $('custom').addEventListener('input', function (e) { update({ custom: e.target.value }); });
+    document.querySelectorAll('[data-example]').forEach(function (b) {
+      b.addEventListener('click', function () { exampleKey = b.dataset.example; $('top-status').textContent = ''; render(); });
+    });
+    $('reset').addEventListener('click', function () {
+      var old = JSON.stringify(state), had = old !== JSON.stringify(cleanState({ size: state.size }));
+      exampleKey = null; levelCleared = false; state = cleanState({});
+      var wiped = true;
+      try { [KEY].concat(OLD_KEYS).forEach(function (k) { localStorage.removeItem(k); if (localStorage.getItem(k) !== null) wiped = false; }); } catch (e) { wiped = false; }
+      render(); $('save-note').hidden = true; $('status').textContent = '';
+      undo = had ? old : null; $('undo').hidden = !undo;
+      $('top-status').textContent = wiped ? 'Cleared. Nothing is saved now.' : 'Cleared on this page. This browser did not let the page check or erase its saved copy, so an older card may come back after a reload.';
+    });
+    $('undo').addEventListener('click', function () { if (!undo) return; state = cleanState(JSON.parse(undo)); changed(); save(); render(); $('top-status').textContent = 'Your choices are back.'; $('reset').focus({ preventScroll: true }); });
+    $('copy-btn').addEventListener('click', function () {
+      var text = buildCard(state).textJa;
+      function fallback() { $('copy-fallback').hidden = false; var t = $('copybox'); t.value = text; t.focus(); t.select(); $('status').textContent = ''; }
+      try { navigator.clipboard.writeText(text).then(function () { $('status').textContent = 'Copied the Japanese text.'; }, fallback); }
+      catch (e) { fallback(); }
+    });
+    $('print-btn').addEventListener('click', function () { try { window.print(); } catch (e) { /* not available here */ } });
+    $('show-btn').addEventListener('click', function () {
+      var need = exampleKey ? null : lastCard.needs;
+      if (need === 'reason') goTo('step-reason', $('reasons').querySelector('.chip'));
+      else if (need === 'items') goTo('step-items', $('groups').querySelector('button'));
+      else if (need === 'level') goTo('step-level', $('level-1'));
+      else openShow();
+    });
+  }
+
+  // ---------- full screen: the card, one screen per question, the answer, the request to check ----------
+  // views = what is open over the page, bottom to top. Each one has its own history entry, so the phone's Back goes back one screen.
+  var views = [], shown = null, picks = [], wake = null, readyAt = 0, holdTimer = 0;
+  // After a screen changes, taps are ignored for this long and the buttons are faint: a double tap must never answer the next question unread,
+  // or change a choice on the page under a screen that has just closed. performance.now() is used because the device's clock can be set back.
+  var HOLD = 600;
+  function held() { return performance.now() < readyAt; }
+  function hold() {
+    readyAt = performance.now() + HOLD; document.documentElement.classList.add('hold');
+    clearTimeout(holdTimer); holdTimer = setTimeout(function () { document.documentElement.classList.remove('hold'); }, HOLD);
+  }
+
+  function openView(v) { var pushed = false; try { history.pushState({ card: views.length + 1 }, ''); pushed = true; } catch (e) { /* no history here: the buttons still work */ } v.pushed = pushed; views.push(v); draw('next'); }
+  function closeTo(n) {
+    var gone = views.splice(n).filter(function (v) { return v.pushed; }).length;
+    if (gone) try { history.go(-gone); } catch (e) { /* as above */ }
+    draw('back');
+  }
+  function onPop(e) {
+    var want = (e.state && e.state.card) || 0;
+    if (want > views.length) { history.go(views.length - want); return; } // Forward into a screen that is no longer open: step back out of it
+    if (want < views.length) {
+      var from = views[views.length - 1].name; views.length = want;
+      if (from === 'request' && want > 1) closeTo(1); else draw('back');
+    }
+  }
+  // One screen back. From the request to check, that is the card: the answer from before the check must not come up again as if it were new.
+  function goBack() { closeTo(views[views.length - 1].name === 'request' ? 1 : views.length - 1); }
+  // Every time the questions start, earlier answers are gone: nothing is carried over from another dish.
+  function startReply() { picks = []; if (views.length > 2) closeTo(2); else if (views.length === 1) openView({ name: 'step', i: 0 }); }
+
+  function draw(way) {
+    var v = views[views.length - 1], show = $('show'), was = show.hidden;
+    show.hidden = !v; show.classList.toggle('enter', was && !!v);
+    document.body.style.overflow = v ? 'hidden' : '';
+    $('page').inert = $('gobar').inert = !!v;
+    $('page').style.visibility = $('gobar').style.visibility = v ? 'hidden' : '';
+    hold();
+    if (!v) { shown = null; picks = []; stayAwake(false); $('show-btn').focus({ preventScroll: true }); return; }
+    ['card', 'step', 'answer', 'request'].forEach(function (n) { var s = $('view-' + n); s.hidden = n !== v.name; s.classList.remove('next', 'back'); if (n === v.name && !was) { void s.offsetWidth; s.classList.add(way); } });
+    if (v.name === 'card') { picks = []; (was ? $('show-close') : $('reply-open')).focus({ preventScroll: true }); }
+    if (v.name === 'step') drawStep(v.i);
+    if (v.name === 'answer') drawAnswer(v.result);
+    if (v.name === 'request') drawRequest();
+  }
+
+  // An arrow over the bottom edge while there is more to read or to answer below it.
+  function markMore() {
+    ['step', 'answer', 'request'].forEach(function (n) { var s = $(n + '-scroll'); s.nextElementSibling.hidden = s.scrollHeight - s.clientHeight - s.scrollTop < 12; });
+  }
+  function foodsLine() { return TEXT.noTitle[0] + '：' + joinNames(shown.list, innerHeight > 640 ? 44 : 18, 'ja', function (m) { return ' ほか' + m + 'つ（カードにあります）'; }); }
+  // Staff sentences break between phrases, never inside a word. A break is allowed only in front of these.
+  var PHRASE = /「食べられない|次の3つ|次の2つ|次のこと|厨房か|アレルギーの|材料の分かる|分かる|ご?確認|これから|3つとも|材料|だし・調味料|だし|スープ|ソース|エキス|調味料|器具|揚げ油|ゆで湯|どれか|どれも|どれ|全部|抜いて|使わずに|分けて|作る|作れ|使う|料理|入って|共用|別です|場合に|お答え|教えて|少々|ください|私が|指さした|できません/g;
+  function phrases(box, text) {
+    var at = 0; text.replace(PHRASE, function (m, i) { if (m === 'ください' && text.slice(i - 3, i) !== 'お待ち') return m; if (i > at) { box.appendChild(document.createTextNode(text.slice(at, i))); at = i; } box.appendChild(el('wbr')); return m; });
+    box.appendChild(document.createTextNode(text.slice(at))); return box;
+  }
+  function replyButton(o, i) {
+    var b = phrases(el('button', 'reply' + (o.bad ? ' bad' : '')), o.ja); b.type = 'button'; b.dataset.id = o.id;
+    b.addEventListener('click', function () {
+      picks.length = i; picks.push(o.id);
+      var result = outcome(shown.level, shown.count, picks);
+      openView(result ? { name: 'answer', result: result } : { name: 'step', i: i + 1 });
+    });
+    return b;
+  }
+  function drawStep(i) {
+    var box = $('step-options'), gate = shown.replies[i].id === 'checked', next; box.style.rowGap = '';
+    if (gate) { fillStep(i + 1); next = box.lastChild.getBoundingClientRect().bottom; }
+    fillStep(i);
+    // “Yes, we checked” goes lower than every answer on the next screen, as far as there is room: the same spot tapped again must not say “no, it is not in there”.
+    if (gate) { var a = box.firstChild.getBoundingClientRect().bottom, b = box.lastChild.getBoundingClientRect(), room = $('step-scroll').getBoundingClientRect().bottom - b.bottom - 2;
+      box.style.rowGap = b.top - a + Math.max(0, Math.min(next - b.top + 2, room)) + 'px'; }
+    $('step-scroll').scrollTop = 0; markMore(); $('step-q').focus({ preventScroll: true });
+  }
+  function fillStep(i) {
+    var steps = shown.replies, s = steps[i], first = steps[0].id === 'checked' ? 1 : 0, total = steps.length - first;
+    picks.length = Math.min(picks.length, i);
+    $('step-back').textContent = i ? '1つ戻る' : 'カードに戻る';
+    $('step-count').textContent = i < first ? 'はじめに' : total > 1 ? '質問 ' + (i - first + 1) + '／' + total : '質問';
+    var track = $('step-track'); track.textContent = ''; track.hidden = total < 2;
+    for (var n = 0; n < total; n++) track.appendChild(el('i', n <= i - first ? 'on' : ''));
+    $('step-ask').className = 'step-ask' + (i < first ? ' first' : (i - first) % 2 ? ' dark' : ''); // light, dark, light: a new question looks different before it is read
+    $('step-foods').textContent = foodsLine();
+    var q = $('step-q'), at = s.q.indexOf(s.key); q.textContent = '';
+    phrases(q, s.q.slice(0, at)); q.appendChild(phrases(el('mark'), s.key)); phrases(q, s.q.slice(at + s.key.length));
+    var ol = $('step-list'); ol.textContent = ''; ol.hidden = !s.list; (s.list || []).forEach(function (t) { ol.appendChild(phrases(el('li'), t)); });
+    $('step-note').hidden = picks.indexOf('change') === -1; $('step-note').textContent = ''; phrases($('step-note'), '抜いて作る場合について、お答えください');
+    var box = $('step-options'); box.textContent = ''; s.options.forEach(function (o) { box.appendChild(replyButton(o, i)); });
+    var exits = $('step-exits'), mine = s.options.map(function (o) { return o.id; }); exits.textContent = '';
+    EXITS.forEach(function (o) { if (mine.indexOf(o.id) === -1) exits.appendChild(replyButton(o, i)); });
+    exits.classList.toggle('two', exits.children.length === 2);
+  }
+
+  function drawAnswer(a) {
+    $('view-answer').classList.toggle('bad', ['answered', 'changed', 'check'].indexOf(a.kind) === -1);
+    $('view-answer').dataset.kind = a.kind;
+    $('answer-head').textContent = a.head; $('answer-next').textContent = a.next;
+    $('answer-lead').hidden = !a.lead; $('answer-lead').textContent = a.lead || '';
+    var dl = $('answer-rows'); dl.textContent = ''; dl.hidden = !a.rows.length;
+    a.rows.forEach(function (r) {
+      var d = el('div', r.bad ? 'bad' : r.quiet ? 'quiet' : ''), dd = el('dd', null, r.en); d.appendChild(el('dt', null, r.label));
+      d.appendChild(dd); if (r.plain) { d.className = 'plain'; d.firstChild.className = 'sr'; }
+      if (r.note) d.appendChild(el('dd', 'row-note', r.note)); dl.appendChild(d);
+    });
+    var said = $('answer-said'); said.textContent = 'Staff tapped: ';
+    a.said.forEach(function (t) { var s = el('span', null, '「' + t + '」'); s.lang = 'ja'; said.appendChild(s); });
+    // Staff who go to check see, in Japanese, what to ask there.
+    var todo = a.kind === 'check', list = $('todo-list'), ask = shown.ask.list.length ? shown.ask.list : [shown.ask.lead];
+    $('answer-todo').hidden = !todo; $('answer-hand').textContent = todo ? 'お待ちしています。' : 'お客様にお返しください。'; list.textContent = '';
+    if (todo) {
+      $('todo-lead').textContent = ''; phrases($('todo-lead'), (ask.length > 1 ? '次の' + ask.length + 'つ' : '次のこと') + 'を、厨房か責任者の方にご確認ください。');
+      $('todo-foods').textContent = foodsLine(); ask.forEach(function (q) { list.appendChild(phrases(el('li'), q[0])); });
+    }
+    var ul = $('answer-notes'); ul.textContent = ''; ul.hidden = !a.notes.length; a.notes.forEach(function (n) { ul.appendChild(el('li', null, n)); });
+    $('answer-ask').hidden = !a.ask; $('answer-again').hidden = a.kind !== 'check'; $('answer-ok').classList.toggle('main', a.kind !== 'check');
+    $('answer-scroll').scrollTop = 0; markMore(); $('answer-head').focus({ preventScroll: true });
+  }
+
+  // The card's own request, in large letters, with the questions to take to the kitchen.
+  function drawRequest() {
+    var ask = shown.ask, medical = !!REASON[shown.reason].medical, rest = $('request-rest');
+    $('request-foods').textContent = foodsLine();
+    $('request-ask').textContent = ''; phrases($('request-ask'), TEXT.checkFirst[0][0] + (medical ? TEXT.whoMedical : TEXT.whoOther)[0] + TEXT.checkFirst[0][1]);
+    rest.textContent = ''; rest.appendChild(el('p', null, ask.lead[0]));
+    if (ask.list.length) { var ol = el('ol', 'ask-list'); ask.list.forEach(function (q) { ol.appendChild(phrases(el('li'), q[0])); }); rest.appendChild(ol); }
+    rest.appendChild(el('p', null, TEXT.askEnd[0]));
+    $('request-scroll').scrollTop = 0; markMore(); $('request-title').focus({ preventScroll: true });
+  }
+
+  function setSize(n) { state.size = Math.min(30, Math.max(16, n)); save(); applySize(); }
+  function applySize() { $('show').style.setProperty('--card-size', state.size / 16 + 'rem'); }
+  function stayAwake(on) {
+    try { if (on && navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { wake = w; if (!views.length) stayAwake(false); }, function () {}); else if (!on && wake) { wake.release(); wake = null; } } catch (e) { /* optional */ }
+  }
+  function openShow() {
+    if (views.length || held()) return;
+    var ex = exampleKey, from = ex ? EXAMPLES[ex] : state, card = buildCard(from); if (!card.ready) return;
+    shown = card; shown.reason = from.reason;
+    $('show-example').hidden = !ex;
+    var slot = $('show-slot'); slot.textContent = ''; slot.appendChild(renderCard(card));
+    applySize(); openView({ name: 'card' }); $('show-scroll').scrollTop = 0; stayAwake(true);
+  }
+  function buildShow() {
+    document.addEventListener('click', function (e) { if (!held()) return;
+      e.stopPropagation(); e.preventDefault();
+      if (views.length && views[views.length - 1].name === 'step') hold(); // on a question, each ignored tap starts the wait again: quick taps on one spot go no further than one question
+    }, true); // covers the full screen and the page under it
+    $('show-close').addEventListener('click', function () { closeTo(0); });
+    $('size-up').addEventListener('click', function () { setSize(state.size + 2); });
+    $('size-down').addEventListener('click', function () { setSize(state.size - 2); });
+    $('reply-open').addEventListener('click', startReply);
+    ['step-back', 'answer-back', 'request-back'].forEach(function (id) { $(id).addEventListener('click', goBack); });
+    $('answer-ok').addEventListener('click', function () { closeTo(1); });
+    $('answer-again').addEventListener('click', startReply);
+    $('answer-ask').addEventListener('click', function () { openView({ name: 'request' }); });
+    $('request-open').addEventListener('click', startReply);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && views.length && !held()) goBack(); });
+    ['step', 'answer', 'request'].forEach(function (n) { $(n + '-scroll').addEventListener('scroll', markMore, { passive: true }); });
+    window.addEventListener('resize', markMore);
+    window.addEventListener('popstate', onPop);
+  }
+
+  // Reloaded while the full-screen view was open: its history entries are still there but the view is closed.
+  // Step back over them so the next Back leaves the page instead of doing nothing.
+  try { var left = history.state && history.state.card; if (typeof left === 'number' && left > 0 && left <= 12) history.go(-left); } catch (e) { /* no history here */ }
+
+  // Older than the review date: say so near the top and above the card. Only this device's date is used.
+  (function () {
+    var d = new Date(), today = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    document.querySelectorAll('[data-stale]').forEach(function (n) { n.hidden = today <= n.dataset.reviewBy; });
+  })();
+
+  state = cleanState(load() || {});
+  buildControls(); buildShow(); render();
+})();
+</script>
+</body>
+</html>

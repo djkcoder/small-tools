@@ -1,0 +1,2292 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<!-- 検索向けの文言 1/4（題。全角35字まで） -->
+<title>賃貸の初期費用 見積書チェック｜任意の項目と確認メールの文面</title>
+<meta name="claude:search" content="賃貸の初期費用の見積書を受け取った人が、各項目の意味と確認ポイントを数分で整理できる日本語の無料ツールです。見積書の形をした画面に家賃と金額を写すと、決まった基準に当たる行に線が引かれ（実線は「金額を確認したい」、破線は「任意のことが多い」）、行を押すと理由・目安・不動産会社に聞くとよい一言の札が出ます。「質問に入れる」を選んだ行で、不動産会社に送る確認メールがその場で組み上がり、コピーできます。登録不要で、入力は端末の外に送りません。法律相談ではなく、AI が作成し専門家の監修は受けていません。">
+<!-- 検索向けの文言 2/4（説明文） -->
+<meta name="description" content="初期費用の見積書の金額を写すと、消毒料や24時間サポートなど任意のことが多い項目と、金額を確認したい項目に線が引かれ、不動産会社に送る確認メールの文面ができます。無料・登録なし・広告なし。AIが制作、専門家の監修はありません。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* 見積書を1枚の紙として見せ、確かめたい行に色鉛筆の線を引く形。
+   色はこの道具のために決めたもの: 机（青みの灰）、紙（白）、墨、赤鉛筆、青鉛筆、付箋の黄。 */
+:root{color-scheme:light;
+  --desk:#d5dce6;--paper:#fff;--ink:#1f2633;--ink2:#4a5366;--rule:#c5ccd9;--box:#7f899c;--soft:#eef2f8;
+  --pen:#bf2c14;--pen-bg:#fdece7;--blue:#1b55ac;--blue-bg:#e8effb;--fusen:#fff0a6;--hl:#ffe476;--err:#a8200c;
+  --pencil:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 8' preserveAspectRatio='none'%3E%3Cpath d='M2 5.2C28 3.2 58 6 96 4.4S166 3 198 5' fill='none' stroke='%23bf2c14' stroke-width='3' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  --dash:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='8' viewBox='0 0 15 8'%3E%3Cpath d='M1.6 4.9C4 3.8 6.6 5 9.6 4.2' fill='none' stroke='%231b55ac' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E")}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{scroll-padding-top:calc(var(--barh,5.5rem) + 1rem);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--desk);color:var(--ink);font:1rem/1.65 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;overflow-wrap:anywhere}
+.wrap{max-width:38rem;margin:0 auto;padding:0 .75rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* 題と一言 */
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.35rem .75rem;align-items:center;padding:.7rem .1rem .7rem}
+.head h1{font-size:1.1875rem;line-height:1.35;margin:0;text-wrap:balance;word-break:auto-phrase}
+.head .lead{grid-column:1/-1;margin:0;font-size:.875rem;line-height:1.6;text-wrap:pretty}
+.head .facts{grid-column:1/-1;margin:0;font-size:.75rem;line-height:1.5;color:var(--ink2)}
+
+/* ボタン */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4em;min-height:2.75rem;min-width:2.75rem;padding:.35rem .95rem;border:1.5px solid var(--ink);border-radius:.45rem;background:var(--paper);color:var(--ink);font:inherit;font-size:.9375rem;font-weight:700;line-height:1.3;cursor:pointer;box-shadow:0 2px 0 var(--ink);transition:transform .07s,box-shadow .07s}
+.btn:active{transform:translateY(2px);box-shadow:0 0 0 var(--ink)}
+.btn.primary{background:var(--ink);color:#fff;box-shadow:0 2px 0 #7f899c}
+.btn.quiet{border-color:var(--box);box-shadow:0 2px 0 var(--box);font-weight:600}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.btnrow{display:flex;flex-wrap:wrap;gap:.6rem;margin:.8rem 0 .4rem}
+.note{font-size:.8125rem;line-height:1.6;color:var(--ink2);margin:.4rem 0}
+.status{font-size:.875rem;font-weight:700;margin:.2rem .1rem .6rem;display:flex;flex-wrap:wrap;gap:.4rem .7rem;align-items:center}
+.status:empty{display:none}
+
+/* 拾った数（赤鉛筆の丸）と合計。紙を見ている間は上に残る */
+.bar{display:flex;flex-wrap:wrap;gap:.25rem .5rem;align-items:center;min-height:4.6rem;background:var(--paper);border:1.5px solid var(--ink);border-radius:.45rem;padding:.35rem .6rem;margin:0 0 .75rem;z-index:5}
+@media (max-width:23.99em){.bar{min-height:5.85rem}}@media (max-width:22em){.bar{min-height:7rem}}   /* 結果が出て文が増えても、下の紙を動かさない */
+@media (min-height:38em){.bar{position:sticky;top:.4rem;box-shadow:0 6px 14px -6px rgba(30,40,60,.45)}}
+.ring{flex:none;position:relative;display:grid;place-content:center;min-width:3.5rem;min-height:3.1rem;text-align:center;font-weight:800;font-size:1.375rem;line-height:1;font-variant-numeric:tabular-nums}
+.ring small{font-size:.6875rem;font-weight:700;margin-left:.05em}
+.ring svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ring path{fill:none;stroke:var(--pen);stroke-width:2.6;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.ring.off path{stroke:var(--box);stroke-width:1.6;stroke-dasharray:4 5}
+.ring.draw path{stroke-dasharray:180;animation:ring .5s ease-out both}
+@keyframes ring{from{stroke-dashoffset:180}to{stroke-dashoffset:0}}
+#bar-text{flex:1 1 9em;margin:0;min-width:0;font-size:.8125rem;line-height:1.45;color:var(--ink2)}
+#bar-text b{display:block;color:var(--ink);font-size:.9375rem;line-height:1.4;font-variant-numeric:tabular-nums}
+.bar .btn{flex:none;padding:.3rem .55rem;font-size:.875rem}
+.bar.is-ex{background:var(--fusen)}
+
+/* 例の知らせ */
+.banner-ex{background:var(--fusen);color:#2b2300;border-left:.4rem solid var(--ink);padding:.6rem .8rem;margin:0 0 .75rem;font-size:.875rem;line-height:1.6}
+.banner-ex strong{display:block;font-size:.9375rem}
+
+/* 見積書の紙 */
+.paper{position:relative;background:var(--paper);box-shadow:0 1px 2px rgba(20,30,50,.25),0 14px 30px -12px rgba(20,30,50,.45);padding:1rem .8rem 1.1rem}
+.paper-title{font-size:1.25rem;line-height:1.4;text-align:center;letter-spacing:.45em;text-indent:.45em;font-weight:700;margin:0 0 .7rem}
+.paper-title span{border-bottom:3px double var(--ink);padding:0 .2em .1em}
+.stamp{position:absolute;top:.8rem;right:.8rem;border:2.5px solid var(--pen);color:var(--pen);font-weight:800;font-size:1rem;line-height:1.4;padding:0 .5em;border-radius:.2rem;transform:rotate(8deg)}
+.legend{display:flex;flex-wrap:wrap;gap:0 .9rem;font-size:.75rem;line-height:1.7;color:var(--ink2);margin:0 0 .45rem;padding:0;list-style:none}
+.legend i{display:inline-block;width:1.75rem;height:.5rem;margin-right:.35rem;background-repeat:no-repeat;background-size:100% 100%}
+.lg-check{background-image:var(--pencil)}
+.lg-opt{background-image:var(--dash);background-repeat:repeat-x !important;background-size:15px 8px !important}
+.legend .wide{flex:1 1 100%}
+form{margin:0}
+.tbl{border:1.5px solid var(--ink)}
+.tbl+.tbl{margin-top:.6rem}
+.th{display:flex;flex-wrap:wrap;font-size:.75rem;font-weight:700;line-height:1.6;background:var(--soft);border-bottom:1.5px solid var(--ink)}
+.th span{flex:1 1 9em;padding:.1rem .55rem}
+.th span+span{flex:none;width:8rem;margin-left:auto;text-align:center;border-left:1px solid var(--rule)}
+.th.oth{border-top:1.5px solid var(--ink)}
+.ln{border-bottom:1px solid var(--rule)}
+.tbl>.ln:last-child{border-bottom:0}
+.l1{display:flex;flex-wrap:wrap;align-items:stretch}   /* 文字を大きくしたときは、名前の下に金額を折り返す */
+.lb{display:block;flex:1 1 7em;min-width:0;min-height:3.35rem;border:0;background:none;font:inherit;color:inherit;text-align:left;padding:.3rem .3rem .25rem .55rem;cursor:pointer}
+label.lb .sub:empty{min-height:1.5em}   /* 区分の言葉が出る場所を先に空けておく（下の行を動かさない） */
+.lb.flat{min-height:2.9rem;padding-top:.55rem;cursor:default}
+button.lb:hover .u{color:var(--blue)}
+.lb:focus-visible{outline-offset:-3px}
+.u{position:relative;display:inline-block;font-weight:600;line-height:1.4;padding-bottom:.3rem}
+.u::after{content:"";position:absolute;left:-.15rem;right:-.35rem;bottom:-.05rem;height:.5rem;background-repeat:no-repeat;background-size:100% 100%;pointer-events:none}
+.check .j::after{background-image:var(--pencil);animation:draw .45s ease-out both}
+.optional .j::after{background-image:var(--dash);background-repeat:repeat-x;background-size:15px 8px;animation:draw .45s linear both}
+@keyframes draw{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.sub{display:block;font-size:.75rem;line-height:1.5;color:var(--ink2);font-weight:400}
+.mk{font-weight:700}
+.check .mk{color:var(--pen)}.optional .mk{color:var(--blue)}
+.in{display:inline-block;font-weight:700;line-height:1.45;color:#fff;background:var(--ink);border-radius:.2rem;padding:0 .35em;margin-left:.45em}
+.chev{display:inline-block;margin-left:.35em;transition:transform .2s}
+.on .chev{transform:rotate(180deg)}
+.ln.check.on{background:var(--pen-bg)}
+.ln.optional.on{background:var(--blue-bg)}
+.ln.required.on{background:var(--soft)}
+.amt{flex:none;width:8rem;margin-left:auto;display:flex;align-items:center;gap:.2rem;border-left:1px solid var(--rule);padding:.2rem .4rem .2rem .3rem}
+.amt input{flex:1 1 auto;width:100%;min-width:0;min-height:2.75rem;border:1.5px solid transparent;border-bottom-color:var(--box);background:none;font:inherit;font-size:1.0625rem;font-weight:700;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums;padding:.2rem .2rem;border-radius:.2rem}
+.amt input:not(.has){background:var(--soft)}
+.amt input:focus{background:#fffbe0;border-color:var(--ink)}
+.amt input[aria-invalid=true]{border-color:var(--err)}
+.amt .v{flex:1 1 auto;text-align:right;font-size:1.0625rem;font-weight:700;font-variant-numeric:tabular-nums}
+.yen{flex:none;font-size:.875rem}
+.other .amt{flex:1 1 6rem;max-width:8rem}
+.nmbox{position:relative;flex:1 1 7rem;min-width:0;padding:.3rem .3rem .3rem .4rem}
+.nmbox::after{left:.4rem;right:.3rem;bottom:.1rem}
+.nm{display:block;width:100%;min-width:0;min-height:2.75rem;border:1.5px solid transparent;border-bottom-color:var(--box);background:none;font:inherit;font-weight:600;color:var(--ink);padding:.2rem .15rem;border-radius:.2rem}
+.nm:placeholder-shown{background:var(--soft)}
+.nm:focus{background:#fffbe0;border-color:var(--ink)}
+.nm::placeholder{color:var(--ink2);opacity:1;font-weight:400;font-size:.875rem}
+.other.check .nm:not(:focus),.other.optional .nm:not(:focus){border-bottom-color:transparent}
+.del{flex:none;width:2.75rem;min-height:2.75rem;border:0;border-left:1px solid var(--rule);background:none;color:var(--ink);font:inherit;font-size:1.25rem;line-height:1;cursor:pointer}
+.del:focus-visible{outline-offset:-3px}
+.lb.more{width:100%;min-height:2.75rem;display:flex;align-items:center;padding:.1rem .55rem}
+.subtxt{margin:0;padding:.1rem .55rem .4rem}
+.taxrow{display:flex;flex-wrap:wrap;align-items:center;gap:0 .15rem;font-size:.875rem;padding:0 .55rem;border-top:1px dashed var(--rule);background:var(--soft)}
+.taxrow .lg{color:var(--ink2);font-size:.8125rem;margin-right:.3rem}
+.taxnote{flex:1 1 100%;font-size:.75rem;line-height:1.5;color:var(--ink2);margin:0 0 .4rem;text-wrap:balance}
+.radio{display:inline-flex;align-items:center;gap:.3rem;min-height:2.75rem;min-width:2.75rem;padding:0 .45rem 0 .15rem;cursor:pointer}
+.radio input{width:1.15rem;height:1.15rem;margin:0;accent-color:var(--ink)}
+.err{color:var(--err);font-size:.875rem;font-weight:700;line-height:1.5;margin:0;padding:.15rem .55rem .45rem}
+.err.soft{color:var(--ink2);font-weight:400}
+.fieldwarn{font-size:.8125rem;line-height:1.6;margin:0;padding:.3rem .55rem .45rem;background:var(--fusen)}
+.rowbtn{margin:0 .55rem .6rem}
+.addbtn{display:block;width:100%;min-height:2.9rem;border:0;background:none;color:var(--ink);font:inherit;font-size:.9375rem;font-weight:700;text-align:left;padding:.3rem .55rem;cursor:pointer}
+.addbtn:hover{color:var(--blue)}
+.addbtn:focus-visible{outline-offset:-3px}
+#row-status{margin:0;padding:0 .55rem .5rem}
+#other-note{margin:0;padding:0 .55rem .5rem}
+
+/* その場に出る札 */
+.tip{position:relative;margin:.1rem .4rem .7rem;border:1.5px solid var(--ink);border-radius:.45rem;padding:.7rem .8rem .75rem;background:#fff;box-shadow:0 8px 18px -8px rgba(20,30,50,.5);animation:pop .2s cubic-bezier(.3,1.35,.5,1) both;transform-origin:1.6rem 0}
+.tip::before{content:"";position:absolute;top:-.52rem;left:1.3rem;width:.85rem;height:.85rem;background:#fff;border:1.5px solid var(--ink);border-right:0;border-bottom:0;transform:rotate(45deg)}
+@keyframes pop{from{opacity:0;transform:scale(.95) translateY(-.3rem)}}
+.tip p,.tip ul{margin:0 0 .6rem;font-size:.9375rem;line-height:1.65}
+.tip .k{font-size:.875rem;font-weight:800}
+.check .tip .k{color:var(--pen)}.optional .tip .k{color:var(--blue)}
+.tip .t{display:block;font-size:.75rem;line-height:1.6;font-weight:700;color:var(--ink2)}
+.tip .flags{list-style:none;padding:0;font-weight:700}
+.tip .matched,.tip .premise{font-size:.8125rem;border-left:3px solid var(--box);padding-left:.55rem}
+.tip .q{background:var(--soft);border-radius:.7rem .7rem .7rem .15rem;padding:.5rem .7rem .6rem;margin-bottom:.65rem}
+.tip .q p{margin:0;font-weight:700}
+.tip .act{margin-bottom:.8rem}
+.tip .more{font-size:.8125rem;color:var(--ink2);line-height:1.7}
+.tip .src{font-size:.8125rem;color:var(--ink2);line-height:1.7}
+.tip .src{display:flex;flex-wrap:wrap;align-items:center;margin:-.2rem 0 -.4rem}
+.tip .aside{display:block;margin:.2rem 0 .1rem}
+.tip .aside a{margin:-.75rem 0;vertical-align:middle}
+.tip .src a{display:inline-flex;align-items:center;justify-content:center;min-width:2.75rem;min-height:2.75rem;color:var(--blue)}
+.tg{width:100%}
+.tg[data-on="1"]{background:var(--ink);color:#fff;box-shadow:0 2px 0 var(--box)}
+.tgmsg{font-size:.8125rem !important;color:var(--ink2);margin:.45rem 0 0 !important}
+
+/* 合計と、合計のそばの注意 */
+.sumln{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 .5rem;border:1.5px solid var(--ink);border-top:0;padding:.35rem .6rem .3rem .55rem;font-weight:800;background:var(--soft)}
+.sumln b{font-size:1.625rem;line-height:1.3;font-variant-numeric:tabular-nums;margin-left:auto}
+.notes p{margin:.45rem 0 0;font-size:.8125rem;line-height:1.6}
+.notes .s{color:var(--ink2);text-align:right}
+.notes .warn{color:var(--err);font-weight:700;font-size:.875rem}
+.bundle-note{margin:.8rem 0 0;padding:.6rem .7rem .15rem;border:2px solid var(--pen)}
+.bundle-note p{margin:0 0 .3rem;font-size:.875rem}
+.inc{display:flex;align-items:center;gap:.55rem;min-height:2.75rem;font-size:.875rem;font-weight:600;cursor:pointer}
+.inc input{flex:none;width:1.25rem;height:1.25rem;margin:0;accent-color:var(--ink)}
+.premises{margin:.6rem 0 0;padding:.5rem .7rem .5rem 1.7rem;background:var(--fusen);font-size:.8125rem;line-height:1.65}
+.asof{font-size:.75rem;line-height:1.6;color:var(--ink2);margin:.8rem 0 0;border-top:1px solid var(--rule);padding-top:.5rem}
+.stale{background:#fff;border:2px solid var(--ink);padding:.6rem .8rem;margin:.7rem 0;font-weight:600;font-size:.875rem;line-height:1.6}
+.tools{display:flex;gap:.7rem;align-items:center;margin:1rem .1rem .3rem}
+.tools .btn{flex:none}
+.tools .note{margin:0}
+
+/* 要点は付箋、文面は便箋 */
+.digest{margin-top:1.3rem;background:var(--fusen);padding:.8rem .95rem .9rem;box-shadow:0 10px 18px -12px rgba(20,30,50,.6)}
+.digest h2,.letter h2{font-size:1.0625rem;line-height:1.4;margin:0 0 .3rem}
+.digest h3{font-size:.8125rem;margin:.8rem 0 .1rem}
+.easy{font-size:.9375rem;line-height:2.15;word-break:keep-all}
+.easy rt{font-size:.6em}
+.easy p{margin:0}
+.easy .ttl{font-size:.75rem;line-height:1.6;color:var(--ink2)}
+.digest .chknote{font-size:.8125rem;line-height:1.65;margin:.75rem 0 0}
+.top3{list-style:none;margin:0;padding:0}
+.top3 li{border-bottom:1px dashed #8a7a2a}
+.jump{display:flex;flex-wrap:wrap;width:100%;align-items:center;gap:.3rem .6rem;min-height:2.75rem;border:0;background:none;font:inherit;font-size:.9375rem;color:var(--ink);text-align:left;padding:.25rem 0;cursor:pointer}
+.jump .nm2{flex:1 1 6em;min-width:0}
+.jump .u{padding-bottom:.25rem;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;margin:.35rem 0 0;padding:0}
+.chips .jump{width:auto;border:1.5px solid #8a7a2a;border-radius:.45rem;padding:.2rem .65rem;background:#fff8d2;font-size:.875rem}
+.chips .u{padding:0}
+.jump .am{flex:none;margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
+.letter{margin-top:1.3rem;background:#fff;padding:1rem .95rem 1.1rem;border-top:.5rem solid var(--ink);box-shadow:0 14px 30px -12px rgba(20,30,50,.45)}
+.letter h2{display:flex;align-items:baseline;gap:.5rem;flex-wrap:wrap}
+.cnt{font-size:.8125rem;font-weight:700;color:var(--ink2)}
+.msg{white-space:pre-wrap;font-size:.9375rem;line-height:2;padding:0 .1rem;margin:.6rem 0 .8rem;background-image:repeating-linear-gradient(transparent 0 calc(2em - 1px),var(--rule) calc(2em - 1px) 2em)}
+.msg .new{animation:mark 1.8s both}
+@keyframes mark{from{background:var(--hl)}40%{background:var(--hl)}to{background:rgba(255,228,118,0)}}
+textarea{display:block;width:100%;min-height:9rem;font:inherit;font-size:.9375rem;color:var(--ink);background:#fff;border:1.5px solid var(--ink);border-radius:.3rem;padding:.5rem}
+
+/* 基準の一覧、この道具について */
+.fold-btn{width:100%;justify-content:space-between;text-align:left;margin-top:1.3rem}
+.fold{background:#fff;padding:.7rem .95rem;margin-top:.5rem}
+.fold[data-closed]{display:none}
+.crit,#criteria-static{padding-left:1.15rem;margin:0 0 .5rem;font-size:.875rem;line-height:1.65}
+.crit li,#criteria-static li{margin:.3rem 0}
+.crit li.hit{font-weight:700}
+.print-only{display:none}
+.read{margin-top:2rem;border-top:3px double var(--ink);padding-top:.9rem;font-size:.9375rem;max-width:46rem}
+.read h2{font-size:1.125rem;margin:0 0 .3rem}
+.read details{border-bottom:1px solid #aab4c4}
+.read summary{display:flex;align-items:center;justify-content:space-between;gap:.75rem;min-height:3rem;padding:.45rem .1rem;cursor:pointer;list-style:none}
+.read summary::-webkit-details-marker{display:none}
+.read summary::after{content:"開く";flex:none;font-size:.8125rem;color:var(--ink2);border-bottom:1.5px solid var(--box)}
+.read [open]>summary::after{content:"閉じる"}
+.read h3{font-size:.9375rem;line-height:1.5;margin:0;word-break:auto-phrase}
+.read p,.read ul{margin:.2rem .1rem .7rem}
+.read ul{padding-left:1.15rem}
+.read li{margin:.3rem 0}
+.read a,footer a{color:#134689}
+.read a[href^="#"]{display:inline-flex;align-items:center;justify-content:center;min-width:2.75rem;min-height:2.75rem;margin:-.75rem -.4rem;vertical-align:middle}   /* 押せる所を44pxに。行の間は広げない */
+.read a+a[href^="#"]{margin-left:.4rem}   /* 続いた番号は重ねない */
+.sample{background-color:#fff;padding:.4rem .8rem;font-size:.875rem}
+.back a{display:inline-flex;align-items:center;min-height:2.75rem}
+.about{margin-top:2rem;border-top:3px double var(--ink);padding-top:.9rem;font-size:.9375rem}
+.about h2{font-size:1.125rem;margin:0 0 .5rem}
+.about h3{font-size:.9375rem;margin:1.2rem 0 .2rem}
+.about h2+h3{margin-top:.4rem}
+.about p{margin:.2rem 0 .5rem}
+.about h2{word-break:auto-phrase}
+.about .srcs{margin-top:2rem}
+.sources{padding:0;margin:.3rem 0;list-style:none}
+.sources li{font-size:.8125rem;line-height:1.65;margin:0;padding:.55rem .1rem;border-top:1px solid #aab4c4}
+.sources ul{padding-left:1.1rem;margin:.2rem 0}
+.sources ul li{border:0;padding:.1rem 0}
+.sources li:target{background:var(--hl)}
+.sources a{line-height:1.9}
+.about a{color:#134689}
+footer{font-size:.8125rem;line-height:1.65;color:#3c4557;padding:1.2rem .1rem 2.2rem}
+
+@media (min-width:26em){.th span+span,.amt{width:9rem}}
+/* 文字を大きくしたとき（150%から上、または画面の拡大）。横に並べず、縦に積む */
+@media (max-width:17em){
+  .head{grid-template-columns:minmax(0,1fr)}
+  .head .btn{justify-self:start}
+  #bar-text{order:1;flex-basis:100%}
+  .bar .btn{margin-left:auto}
+  .amt,.th span+span{border-left:0}
+}
+@media (max-width:22em){.th span+span,.amt{width:7rem}.in{margin-left:.2em;padding:0 .2em}.chev{margin-left:.1em}}
+@media (min-width:64em){
+  .wrap{max-width:70rem;padding:0 1.5rem}
+  .head .lead{max-width:52rem;font-size:.9375rem}
+  .cols{display:grid;grid-template-columns:minmax(0,34rem) minmax(0,1fr);gap:2rem;align-items:start}
+  .col-side>:first-child,.col-side>.digest[hidden]+.letter{margin-top:0}
+  .about{column-gap:2.5rem}
+  .about .two{columns:2;column-gap:2.5rem}
+  .about .two>div{break-inside:avoid}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
+@media print{
+  @page{margin:14mm}
+  html{font-size:13.5px}
+  body{background:#fff}
+  :focus-visible{outline:none}
+  .wrap{max-width:none;padding:0}
+  .no-print,.btn,.del,.tgmsg,.chev,.act,#form-status,#tool-status,#copy-fallback,#copy-status,#lock-note{display:none !important}
+  .ln.blank{display:none}
+  .l1,.taxrow,.err,.fieldwarn,.tip p,.tip li,.tip .q{break-inside:avoid}
+  .l1,.taxrow,.tip .k{break-after:avoid}   /* 札は途中で次のページへ続けてよい。行の名前と札の頭は離さない */
+  .sumln{break-before:avoid;break-after:avoid;break-inside:avoid}
+  .bar{position:static;box-shadow:none;min-height:0}
+  .paper,.digest,.letter,.tip,.fold{box-shadow:none;background:#fff}
+  .paper,.letter,.fold{padding-left:0;padding-right:0}
+  .digest,.banner-ex,.premises,.fieldwarn,.bar.is-ex{background:#fff;border:1px solid #777}
+  .cols{display:block}
+  .tip{animation:none;border-width:1px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+  .tip::before{display:none}
+  .tip .src{margin:.2rem 0 0;break-before:avoid}
+  .tip .src a{min-width:0;min-height:0;margin-left:.6em}
+  .tip p,.tip ul,.tip .act{margin-bottom:.4rem}
+  .lb,.lb.flat,label.lb .sub:empty,.taxrow .radio{min-height:0}
+  .tip[hidden]{display:block !important}
+  .tip:empty,.tip.dup{display:none !important}
+  .fold[data-closed]{display:block !important}
+  details::details-content{content-visibility:visible !important;display:block !important;height:auto !important}
+  .read summary::after{display:none}
+  .read{max-width:none}
+  .read details{border:0}
+  .read summary{min-height:0;break-after:avoid;padding:.3rem 0 0}
+  .read a[href^="#"],.read a+a[href^="#"]{display:inline;margin:0}
+  .print-only{display:block !important;font-weight:700;margin:1rem 0 .3rem}
+  .inc:not(.yes){display:none}
+  .u::after{display:none !important}
+  .check .j{border-bottom:3px solid var(--pen)}
+  .optional .j{border-bottom:3px dashed var(--blue)}
+  .legend i{height:0;border-bottom:3px solid var(--pen);background:none !important;vertical-align:middle}
+  .legend .lg-opt{border-bottom:3px dashed var(--blue)}
+  .ln.on{background:none !important}
+  .taxrow,.th,.sumln,.tip .q,.amt input:not(.has),.amt input,.amt input:focus,.nm:focus,.nm,.nm:placeholder-shown,.sources li:target{background:none !important}
+  .taxrow .radio:not(.yes),.taxrow.unset,.taxnote{display:none}
+  .in{background:none;color:var(--ink);border:1px solid var(--ink)}
+  .msg{background:none}
+  .about{break-before:auto}
+  .about .two{columns:1}
+  h2,h3,.print-only{break-after:avoid}
+  a{color:inherit !important;text-decoration:none}
+  .sources a::after{content:" " attr(href);font-size:.8em;overflow-wrap:anywhere}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="stale" data-stale data-review-by="2027-06-30" id="stale-top" hidden>この道具の情報は 2026年12月31日に確かめたものです。それから時間がたっているので、制度が変わっているかもしれません。下の出典で確かめてください。</div>
+<header class="head">
+  <!-- 検索向けの文言 3/4（見出し） -->
+  <h1>賃貸の初期費用 見積書チェック</h1>
+  <button type="button" class="btn no-print" id="btn-example">例を見る</button>
+  <!-- 検索向けの文言 4/4（最初の説明。全角60字×2文まで） -->
+  <p class="lead">見積書の金額を下の紙に写すと、任意のことが多い行と、金額を確認したい行に線が引かれ、不動産会社に送る確認メールの文面ができます。払わなくてよい項目を決める道具ではありません。外せるかどうかは、契約の条件と、不動産会社の返事によります。</p>
+  <p class="facts">無料・登録不要・広告なし。入力は送信されません。AIが制作、専門家の監修なし。法律相談ではありません。</p>
+</header>
+
+<main class="cols">
+<div class="col-paper">
+  <p class="status" id="form-status" role="status"></p>
+  <div class="bar" id="bar">
+    <div class="ring off" id="ring"><svg viewBox="0 0 60 52" preserveAspectRatio="none" aria-hidden="true"><path d="M33 4C15 2 3 12 3.500 26 4 41 15 49 31 48.500 47 48 57.500 39 57 25 56.500 12 44 3.500 25 6"/></svg><span id="out-check-count">－</span></div>
+    <p id="bar-text"></p>
+    <button type="button" class="btn no-print" id="bar-go" hidden></button>
+  </div>
+  <div class="banner-ex" id="example-banner" role="note" hidden>
+    <strong>これは例です。あなたの見積ではありません。</strong>架空の見積です。あなたの入力は書き換えていません。行を押すと、札が出ます。例の表示中は、コピーと印刷はできません。
+  </div>
+
+  <section class="paper" id="paper" aria-labelledby="paper-title">
+    <h2 class="paper-title" id="paper-title"><span>見積書</span></h2>
+    <span class="stamp" id="stamp" hidden>見本</span>
+    <ul class="legend" aria-label="線の見方">
+      <li><i class="lg-check"></i>金額を確認したい</li>
+      <li><i class="lg-opt"></i>任意のことが多い</li>
+      <li>金額を入れて線なし＝必須のことが多い</li>
+      <li class="wide no-print">家賃と金額を入れた項目の行を押すと、説明の札が出ます。</li>
+    </ul>
+    <form id="form" novalidate autocomplete="off">
+      <div class="tbl">
+        <div class="ln" data-row="rent" id="row-rent">
+          <div class="l1">
+            <label class="lb" for="f-rent"><span class="u">家賃（月額）</span><span class="sub" id="sub-rent">必ず入れる。管理費・共益費を含めない額（例: 80000）</span></label>
+            <span class="amt"><input type="text" inputmode="numeric" enterkeyhint="next" id="f-rent" autocomplete="off" aria-describedby="sub-rent err-rent warn-rent"><span class="yen">円</span></span>
+          </div>
+          <p class="err" id="err-rent" hidden></p>
+          <button type="button" class="btn quiet rowbtn" id="btn-lowrent-ok" hidden>この金額で合っています</button>
+          <p class="fieldwarn" id="warn-rent" hidden></p>
+        </div>
+        <div class="ln" data-row="mgmt" id="row-mgmt">
+          <div class="l1">
+            <label class="lb" for="f-mgmt"><span class="u">管理費・共益費（月額）</span><span class="sub" id="sub-mgmt">家賃とは別に。無ければ空欄</span></label>
+            <span class="amt"><input type="text" inputmode="numeric" enterkeyhint="next" id="f-mgmt" autocomplete="off" aria-describedby="sub-mgmt err-mgmt"><span class="yen">円</span></span>
+          </div>
+          <p class="err" id="err-mgmt" hidden></p>
+        </div>
+      </div>
+      <div class="tbl">
+        <div class="th" aria-hidden="true"><span>見積の項目（無い行は空欄）</span><span>金額</span></div>
+        <div id="item-rows"></div>
+        <div class="th oth" id="other-head" hidden><span>「その他」の欄（足した行）</span></div>
+        <div id="other-rows"></div>
+        <div class="ln no-print" id="add-area">
+          <button type="button" class="addbtn" id="btn-add-other">＋ 行を足す（その他の項目・値引き）</button>
+          <p class="note" id="other-note" hidden>「その他」の欄は、名前だけでは種類を決めないので、値引きのほかはすべて線が引かれます。敷金・保証委託料・火災保険など上にある項目は、上の行へ。値引きはマイナスの金額で入れます（例: -10000）。</p>
+          <p class="status" id="row-status" role="status"></p>
+        </div>
+      </div>
+    </form>
+    <div id="rows-ex" hidden></div>
+    <div class="sumln"><span>見積の合計</span><b id="out-total">－</b></div>
+    <div class="notes" id="notes">
+      <p class="s" id="out-months" hidden></p>
+      <p class="s" id="out-discount" hidden></p>
+      <p class="warn" id="result-warn" hidden></p>
+      <div class="bundle-note" id="bundle-note" hidden>
+        <p id="bundle-text"></p>
+        <p class="note" id="bundle-discount" hidden>値引きは、この合計には入れていません。</p>
+        <label class="inc" id="bundle-label"><input type="checkbox" id="bundle-inc" data-include="bundle"><span>この合計について、確認メールで聞く</span></label>
+      </div>
+      <ul class="premises" id="premises" hidden></ul>
+    </div>
+    <p class="asof" id="asof">2026年12月31日時点の制度と資料をもとにした目安です。制度や資料は、その後に変わることがあります。</p>
+    <div class="stale" data-stale data-review-by="2027-06-30" id="stale-result" hidden>この道具の情報は 2026年12月31日に確かめたものです。それから時間がたっているので、制度が変わっているかもしれません。下の出典で確かめてください。</div>
+  </section>
+  <div class="tools no-print" id="paper-tools">
+    <button type="button" class="btn quiet" id="btn-clear">すべて消去</button>
+    <p class="note" id="storage-note">入力は、続きから使えるように、この端末のブラウザの中だけに保存します。</p>
+  </div>
+  <p class="status no-print" id="tool-status" role="status"></p>
+</div>
+
+<div class="col-side">
+  <section class="digest" id="digest" aria-labelledby="digest-title" hidden>
+    <h2 id="digest-title">この見積の要点</h2>
+    <div class="easy" id="easy" lang="ja"></div>
+    <div id="top3-wrap">
+      <h3 id="top3-title"></h3>
+      <ol class="top3" id="digest-top3"></ol>
+    </div>
+    <div id="askable" class="no-print">
+      <h3>金額にかかわらず、聞いてよい項目</h3>
+      <ul class="chips" id="askable-list"></ul>
+    </div>
+    <p class="chknote"><span id="out-check-note"></span><span class="no-print">線のない項目の行も、押すと理由と聞き方が出ます。</span></p>
+  </section>
+  <section class="letter" id="letter" aria-labelledby="msg-title">
+    <h2 id="msg-title" tabindex="-1">不動産会社への確認メール<span class="cnt" id="msg-count"></span></h2>
+    <p class="banner-ex" id="example-msg-banner" hidden><strong>これは例です。あなたの見積ではありません。</strong>この文面は送らないでください。</p>
+    <p class="note" id="msg-note">交渉ではなく、内容を確認するための文面です。<span class="no-print">線が引かれた行は、はじめから質問に入っています。行を押して出る札で、外したり足したりできます。</span></p>
+    <div class="msg" id="msg-text"></div>
+    <div class="btnrow no-print" id="msg-actions">
+      <button type="button" class="btn primary" id="btn-copy-msg" data-copy="msg">文面をコピー</button>
+      <button type="button" class="btn" id="btn-copy-summary" data-copy="summary">判定結果の一覧をコピー</button>
+      <button type="button" class="btn quiet" id="btn-print">印刷する</button>
+    </div>
+    <div class="no-print" id="lock-note" hidden>
+      <p class="note">例の表示中は、コピーと印刷はできません。自分の見積を入れると使えます。</p>
+      <button type="button" class="btn primary" id="btn-example-close">例を閉じて、自分の見積を入れる</button>
+    </div>
+    <p class="status" id="copy-status" role="status"></p>
+    <div id="copy-fallback" hidden>
+      <p class="note">自動でコピーできませんでした。下の文面は選択済みです。長押し、または Ctrl+C（Macは ⌘+C）でコピーしてください。</p>
+      <textarea id="copy-fallback-text" readonly aria-label="コピー用の文面"></textarea>
+    </div>
+    <p class="note">メールやチャットに貼り付けて、宛名と署名を足してお使いください。</p>
+  </section>
+  <div id="crit-wrap" hidden>
+    <button type="button" class="btn quiet fold-btn no-print" id="crit-toggle" aria-expanded="false" aria-controls="crit-body"><span>この道具が項目を拾う基準</span><span class="fold-mark" id="crit-mark">開く</span></button>
+    <p class="print-only">この道具が項目を拾う基準</p>
+    <div class="fold" id="crit-body" data-closed>
+      <ul class="crit" id="crit-list"></ul>
+      <p class="note">これ以外は見ていません。拾わなかった項目の金額が妥当かどうかは判断していません。基準の数字のうち「この道具の目安」と書いたものは、相場を示すものではありません。</p>
+    </div>
+  </div>
+</div>
+</main>
+<p class="sr" id="live" role="status" aria-live="polite"></p>
+
+<section class="read" id="read" aria-labelledby="read-title">
+  <h2 id="read-title">見積書を見て迷ったときに</h2>
+  <details id="read-optional">
+    <summary><h3>初期費用に「払わなくていいもの」はある？</h3></summary>
+    <p>一律には言えません。確認した資料で、はっきり決まりがあるのは、仲介会社が受け取る報酬です。上限を超える仲介手数料や、上限とは別の「案内料」「申込料」は、受け取れないとされています <a href="#src-1">[1]</a><a href="#src-3">[3]</a>（上限の額は、下の「仲介手数料は、家賃の0.55か月分か、1.1か月分か」にあります）。例外は、依頼者が頼んだ広告の料金と、依頼者の特別な頼みでかかった費用のうち、負担を前もって承諾したものです。</p>
+    <p>それ以外の項目で「これは払わなくてよい」と決めた公的な資料は、確認した範囲では見つかりませんでした。国土交通省の相談対応事例集（令和4年3月）は、敷金・礼金は契約の条件になっていれば支払いが必要で、保険も条件になっていれば加入が必要だとしています <a href="#src-13">[13]</a>。</p>
+    <p>この道具が「任意のことが多い」とするのは、室内消毒・24時間サポート・簡易消火器・害虫駆除です。ただし、入居の条件になっている物件もあるので、外せるとは限りません。まず、任意かどうかを不動産会社に聞いてください。</p>
+  </details>
+  <details id="read-ask" open>
+    <summary><h3>任意か、入居の条件かを確かめる聞き方（確認メールの例文）</h3></summary>
+    <p>「外してください」と書き出すのではなく、「任意でしょうか。任意の場合、外していただくことは可能でしょうか」と聞きます。入居の条件だという返事なら、契約書のどこに書かれるかも聞いておくと、契約の前に確かめられます。</p>
+    <p class="note no-print">下は見本です。「例を見る」で出る架空の見積から、この道具が作った文面です。このままは送らず、上の紙にご自分の見積を写して作った文面を使ってください。</p>
+    <div class="msg sample no-print" id="sample-msg">【これは例です。あなたの見積ではありません】
+
+ご担当者様
+
+お世話になっております。
+先日お送りいただいた初期費用のお見積りについて、契約の前に内容を正しく理解しておきたく、下記の点を確認させてください。
+
+・仲介手数料（88,000円）：家賃の0.5か月分＋消費税を超えているようですので、計算の根拠を教えていただけますでしょうか。
+・鍵交換費（22,000円）：契約上、借主の負担と定められている費用でしょうか。交換する鍵の種類もあわせて教えていただけますでしょうか。
+・室内消毒・抗菌・消臭（16,500円）、24時間サポート（16,500円）、簡易消火器・防災グッズ（5,500円）：これらは任意でしょうか。任意の場合、外していただくことは可能でしょうか。サポートについては、契約期間もあわせて教えていただけますでしょうか。
+・書類作成費・事務手数料（5,500円）：どちらからのご請求で、どのような作業の費用にあたるか教えていただけますでしょうか。仲介手数料と合わせると家賃の1か月分＋消費税を超えるようですので、あわせて確認させてください。
+・町会費（1年分）（3,600円）：お支払いは入居の条件でしょうか。また、何か月分の金額にあたるか教えていただけますでしょうか。
+
+お手数をおかけしますが、ご確認のほどよろしくお願いいたします。</div>
+  </details>
+  <details id="read-before">
+    <summary><h3>交渉のメールの前に、確認のメールを送るわけ</h3></summary>
+    <p>その項目が任意なのか、入居の条件なのかで、相談できることが変わるからです。国土交通省の相談対応事例集（令和4年3月）は、礼金は契約の条件として合意すれば原則として支払う必要があるとする一方、すでに入っている保険があるなら、指定の保険に入る必要があるかを不動産仲介会社と相談するのがよい、としています <a href="#src-13">[13]</a>。</p>
+    <p>そこで、先に「何の費用か」「任意か」「どう計算したか」を聞き、返事を見てから、外せるか・下げられるかを相談します。送るのは、契約の前です。国民生活センター（2022年3月）も、契約の前に書類の内容、とくに特約を確認するよう呼びかけています <a href="#src-11">[11]</a>。</p>
+  </details>
+  <details id="read-chukai">
+    <summary><h3>仲介手数料は、家賃の0.55か月分か、1.1か月分か</h3></summary>
+    <p>住むための部屋の仲介で、不動産会社が借主から受け取れるのは、原則として家賃の0.55か月分（税込）までです。仲介を依頼するときに借主が承諾していれば、貸主の分と合わせて1.1か月分（税込）までの範囲で、それを超えて受け取れます。承諾は依頼を受けるときに得ておく必要があり、依頼の後の承諾は、この承諾には当たりません（国土交通省の告示、令和6年改正と、解釈・運用の考え方、令和7年4月1日施行版）<a href="#src-2">[2]</a><a href="#src-3">[3]</a>。</p>
+    <p>家賃80,000円なら、0.55か月分は44,000円、1.1か月分は88,000円です。承諾した覚えがなければ、計算の根拠を聞く価値があります。もとになる「家賃」に管理費・共益費を含めるかどうかは、資料に記述が見当たらず、確認できていません（要確認）。</p>
+  </details>
+  <details id="read-kagi">
+    <summary><h3>鍵交換の費用は、だれが払う？</h3></summary>
+    <p>契約の内容によります。国土交通省の「原状回復をめぐるトラブルとガイドライン（再改訂版）」は、破損や紛失がないときの鍵の取替えを、貸主が負担する例に挙げています。ただし、これは退去するときの原状回復についての考え方で、法的な拘束力はありません <a href="#src-6">[6]</a>。</p>
+    <p>同じガイドラインには、入居時の鍵交換費用12,600円を借主が負担する特約を有効とした裁判例も載っています（東京地方裁判所 平成21年9月18日判決、事例36）。「ガイドラインに書いてあるから払わない」とは言い切れないので、契約の条件になっているか、どんな鍵に替えるのかを聞いてください。</p>
+  </details>
+  <details id="read-stats">
+    <summary><h3>礼金・敷金・保証料の全国の数字</h3></summary>
+    <ul>
+      <li>礼金: 全体の61.1%が徴収し、平均額は月額賃料の1.1か月分。東京は86.0%で1.0か月分、大阪は76.9%で1.3か月分です（国土交通省のアンケート調査、令和3年10月。管理会社217社の回答、典型的な賃料帯の契約）<a href="#src-13">[13]</a>。</li>
+      <li>敷金: 金額は地域の慣習によりさまざま、とされています（相談対応事例集、令和4年3月）<a href="#src-13">[13]</a>。全国の平均の月数は、確認した資料では見つけられませんでした。</li>
+      <li>保証会社の初回の保証料: 月額賃料の50%とする事業者が多い、とされています（国土交通省「家賃債務保証の現状」平成28年10月。もとは日本賃貸住宅管理協会による平成28年6月のアンケート調査）<a href="#src-10">[10]</a>。</li>
+    </ul>
+    <p>どれも調査した年の数字です。これより高いから不当、低いから妥当、という意味ではありません。</p>
+  </details>
+  <details id="read-soudan">
+    <summary><h3>見積書に納得できないときの相談先（電話 188）</h3></summary>
+    <p>まず不動産会社に、内訳と根拠を聞いてください。それでも困ったときは、消費者ホットライン（電話 188）で、身近な消費生活センターや消費生活相談窓口を案内してもらえます。相談は無料で、通話料はかかります <a href="#src-15">[15]</a>。</p>
+    <p>宅地建物取引業法などに違反しているおそれがあるときは、地方自治体の相談窓口に相談することも考えられます（相談対応事例集、令和4年3月）<a href="#src-13">[13]</a>。</p>
+  </details>
+</section>
+
+<section class="about" aria-labelledby="about-title">
+  <h2 id="about-title">この道具について（必ずお読みください）</h2>
+  <div class="two">
+  <div>
+  <h3>線と区分の意味</h3>
+  <p>線は<strong>「確かめる対象」の印</strong>です。値引きできる、払わなくてよい、という意味ではありません。「金額を確認したい」は、根拠や内訳を聞く価値がある項目です。「任意のことが多い」は、外せるか聞く価値がある項目ですが、入居の条件になっている物件もあります。「必須のことが多い」は、契約の条件であることが多い項目です。</p>
+  <p>「拾った項目の合計」は、<strong>節約できる額ではなく、確認の対象になる額</strong>です。確認の結果、そのまま支払うのが妥当な場合も多くあります。</p>
+  </div>
+  <div>
+  <h3>できないこと</h3>
+  <p><strong>法律相談ではありません。</strong>区分や金額は目安で、個別の契約についての判断や保証ではありません。費用の扱いは<strong>物件・地域・契約によって異なります。</strong>見積の内訳、特約の内容、地域の慣行までは読み取れません。</p>
+  <p>この道具は、<strong>決まった基準に当たる項目を機械的に拾うだけ</strong>です。拾わなかった項目の金額が妥当だ、という意味ではありません。最終的には、<strong>重要事項説明書</strong>（契約の前に宅地建物取引士が説明する書面）と<strong>賃貸借契約書</strong>で確認してください。</p>
+  </div>
+  <div>
+  <h3>項目を拾う基準</h3>
+  <ul id="criteria-static">
+    <li>仲介手数料（書類作成費などとの合算を含む）が、税込で家賃の0.55か月分、1.1か月分を超える。</li>
+    <li>敷金・礼金が、それぞれ家賃の2か月分を超える。</li>
+    <li>火災保険料が2万円を超える（2年分を想定）。</li>
+    <li>初回保証料が、家賃＋管理費の1か月分を超える。</li>
+    <li>前家賃・日割り家賃が、それぞれ家賃＋管理費の1か月分を超える。</li>
+    <li>敷金・礼金・保証料・火災保険の合計が家賃の5か月分を超えるときは、項目の区分は変えず、合計のそばに注意を出します。</li>
+    <li>鍵交換費・室内消毒・サポート・消火器・書類作成費・クリーニング費・害虫駆除・町会費・一覧にない項目は、金額にかかわらず拾います。「その他」の欄に足した行は、名前だけでは種類を決めないため、値引きのほかはすべて拾います。</li>
+  </ul>
+  <p>仲介手数料の基準は国土交通省の告示によるもので、ほかの数字は相場ではなく、この道具の目安です。</p>
+  </div>
+  <div>
+  <h3>入力の扱い</h3>
+  <p>金額は、カンマ・全角数字・「円」が入っていても読み取ります。無料・登録不要です。入力した内容は端末の外に送りません。続きから使えるように、この端末のブラウザの中（localStorage）にだけ保存し、「すべて消去」を押すと保存した分も消えます。以前にこの道具を使ったことがあれば、この端末に残っている内容がそのまま出ます（2026年12月に画面を新しくする前に入れた分も同じです）。例の内容は保存しません。</p>
+  <p id="hosting-note">このページの配信には GitHub Pages を使っています。GitHub の説明では、配信元はページを開いた端末の IP アドレスを記録します。入力した内容は、どこにも送られません。</p>
+  </div>
+  <div>
+  <h3>作ったのは誰か、いつの情報か</h3>
+  <p id="maker-note"><strong>作ったのは AI（Jules 2）です。専門家の監修は受けていません。</strong>事実の確認も AI が行いました。法律の専門家など、人による照合はまだ受けていません。</p>
+  <p id="dates-note">最終確認日: 2026年12月31日。見直しの目安日: 2027年6月30日（この日を過ぎて開くと、ページの上と合計の近くに知らせが出ます）。出典の確かめ方: 下の一覧は、AI が原文を開いて読んだ資料と、検索結果の抜粋までの資料に分けてあります。リンクから原文を開いて、いまの内容を確かめられます。</p>
+  </div>
+  </div>
+
+  <div class="srcs">
+  <h2 id="sources-title">判定の根拠にした資料（確認日 2026-12-31）</h2>
+  <p>確認はすべて AI が行いました。人の専門家による照合はまだです。大事な判断の前に、原文をご自身で確認してください。確かめられなかった事項は、札の中で「要確認」と表示しています。</p>
+  <h3>AI が原文を読んで確かめた資料</h3>
+  <ul class="sources">
+    <li id="src-1">[1] 宅地建物取引業法 第46条（報酬）。国土交通省掲載の条文（平成28年改正時点の版）。仲介の報酬は国土交通大臣の定めるところにより、その額を超えて受けてはならないこと<br><a href="https://www.mlit.go.jp/common/001201567.pdf" rel="noopener noreferrer">原文を開く（mlit.go.jp、PDF）</a></li>
+    <li id="src-2">[2] 報酬額の告示（昭和45年建設省告示第1552号）の令和6年改正。貸借の媒介は貸主・借主の合計で借賃1か月分の1.1倍以内。居住用建物で一方から受け取れるのは、媒介の依頼を受けるに当たって承諾を得ている場合を除き0.55倍以内。長期の空家等の特例は、貸主から受け取る分についてのもの<br><a href="https://www.mlit.go.jp/tochi_fudousan_kensetsugyo/const/content/001749923.pdf" rel="noopener noreferrer">原文を開く（mlit.go.jp、PDF）</a>（改正の概要）<br><a href="https://www.mlit.go.jp/totikensangyo/const/content/001750232.pdf" rel="noopener noreferrer">原文を開く（mlit.go.jp、PDF）</a>（令和6年国土交通省告示第949号）</li>
+    <li id="src-3">[3] 国土交通省「宅地建物取引業法の解釈・運用の考え方」（令和7年4月1日施行版）。承諾は媒介の依頼を受けるに当たって得ておく必要があり、依頼後の承諾は承諾といえないこと。告示で定める報酬と、依頼を受けた広告の料金のほかに、案内料・申込料などを受け取れないこと。特別の依頼による費用で、前もって承諾があるものは別であること（「書類作成費」という語は資料にありません）<br><a href="https://www.mlit.go.jp/totikensangyo/const/content/001855526.pdf" rel="noopener noreferrer">原文を開く（mlit.go.jp、PDF）</a></li>
+    <li id="src-6">[6] 国土交通省「原状回復をめぐるトラブルとガイドライン（再改訂版）」。退去時の原状回復についての考え方で、法的な拘束力はないこと。鍵の取替え（破損、鍵紛失のない場合）は貸主負担の例。事例36（東京地方裁判所 平成21年9月18日判決）は、入居時の鍵交換費用を借主負担とする特約を有効とした<br><a href="https://www.mlit.go.jp/jutakukentiku/house/jutakukentiku_house_tk3_000020.html" rel="noopener noreferrer">原文を開く（mlit.go.jp）</a>（掲載ページ）<br><a href="https://www.mlit.go.jp/common/000991390.pdf" rel="noopener noreferrer">原文を開く（mlit.go.jp、PDF）</a>（本体）</li>
+    <li id="src-10">[10] 国土交通省「家賃債務保証の現状」（平成28年10月）4ページ。初回保証料は月額賃料の50%とする事業者が多く、事業者により30〜100%<br><a href="https://www.mlit.go.jp/common/001153371.pdf" rel="noopener noreferrer">原文を開く（mlit.go.jp、PDF）</a></li>
+    <li id="src-13">[13] 国土交通省「民間賃貸住宅に関する相談対応事例集（再改訂版）」（令和4年3月）。敷金は契約条件なら支払いが必要で、金額は地域の慣習によりさまざま。礼金は契約条件で合意すれば原則として支払うもので、全体の61.1%が徴収しており、平均額は全国で月額賃料の1.1か月分（東京1.0、大阪1.3。国土交通省 令和3年10月の管理会社へのアンケート、有効回答217社）。保険への加入は法令で強制されているものではなく、指定の保険に入る必要があるかは不動産仲介会社と相談するのがよいこと。この事例集は、例を示すもので法的な見解を示すものではないと自ら断っています<br><a href="https://www.mlit.go.jp/jutakukentiku/house/content/001493363.pdf" rel="noopener noreferrer">原文を開く（mlit.go.jp、PDF）</a></li>
+    <li id="src-14">[14] 国税庁 タックスアンサー No.6303「消費税および地方消費税の税率」。標準税率10%<br><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6303.htm" rel="noopener noreferrer">原文を開く（nta.go.jp）</a></li>
+    <li id="src-15">[15] 消費者庁「消費者ホットライン」（188）<br><a href="https://www.caa.go.jp/policies/policy/local_cooperation/local_consumer_administration/hotline/" rel="noopener noreferrer">原文を開く（caa.go.jp）</a></li>
+  </ul>
+  <h3>AI が原文を開いて、使った箇所だけを確かめた資料</h3>
+  <ul class="sources">
+    <li id="src-5">[5] 大阪府「大阪府に寄せられた宅地建物取引に関する相談事例 No.12」。貸主が「広告宣伝費」の名目で払ったお金が、実質的に媒介報酬とみなされ、借主からの仲介手数料と合わせて上限を超えると判断された事例（借主が払った費用の事例ではありません）<br><a href="https://www.pref.osaka.lg.jp/o130200/kenshin/sodanjirei/no14.html" rel="noopener noreferrer">原文を開く（pref.osaka.lg.jp）</a></li>
+    <li id="src-7">[7] 東京都「賃貸住宅紛争防止条例＆賃貸住宅トラブル防止ガイドライン」（平成30年3月改訂版）。鍵の取替え（破損、紛失のない場合）は貸主負担の例。法的な拘束力はないこと<br><a href="https://www.juutakuseisaku.metro.tokyo.lg.jp/juutaku_seisaku/tintai/310-23-00-jyuutaku.pdf" rel="noopener noreferrer">原文を開く（juutakuseisaku.metro.tokyo.lg.jp、PDF）</a></li>
+    <li id="src-8">[8] 北海道「【ご参考】賃貸アパートガイドラインポイント」。鍵の取替え（破損、紛失ではない場合）は貸主負担の例<br><a href="https://www.pref.hokkaido.lg.jp/kn/ksd/fudousan/tintai-point.html" rel="noopener noreferrer">原文を開く（pref.hokkaido.lg.jp）</a></li>
+    <li id="src-9">[9] 東京くらしWEB 相談FAQ「賃貸住宅を契約するとき不動産仲介業者に火災保険を勧められたが、必要か。」。保険の内容を理解して加入すること<br><a href="https://www.shouhiseikatu.metro.tokyo.lg.jp/sodan/faq/main/94.html" rel="noopener noreferrer">原文を開く（shouhiseikatu.metro.tokyo.lg.jp）</a></li>
+    <li id="src-11">[11] 国民生活センター「『賃貸借契約』を理解して、トラブルを防ごう！！」。契約前に書類の内容、とくに特約を確認すること<br><a href="https://www.kokusen.go.jp/news/data/n-20220303_1.html" rel="noopener noreferrer">原文を開く（kokusen.go.jp）</a></li>
+    <li id="src-16">[16] 大阪府の掲載ページにある、報酬額の告示の全文（令和6年6月21日 国土交通省告示第949号による改正後）。[2] の内容と同じこと。「借賃」に管理費・共益費を含めるかどうかの記述はありません<br><a href="https://www.pref.osaka.lg.jp/o130200/kenshin/kokuji/index.html" rel="noopener noreferrer">原文を開く（pref.osaka.lg.jp）</a></li>
+    <li id="src-12">[12] 金額の目安で参照した民間の解説記事（公的な統計ではありません）
+      <ul>
+        <li>火災保険料は1年あたり7,000円〜2万円程度、鍵交換費は8,000円〜2万円程度: <a href="https://www.homemate.co.jp/chintai-article/start/001/" rel="noopener noreferrer">原文を開く（homemate.co.jp）</a></li>
+        <li>鍵交換費は種類により1万〜3万円程度: <a href="https://www.chintai.net/news/158344/" rel="noopener noreferrer">原文を開く（chintai.net）</a></li>
+        <li>鍵交換費は1万〜1.2万円程度、ディンプルシリンダー錠は1.5万〜2.5万円程度: <a href="https://meetsmore.com/services/lock-exchange/media/84852" rel="noopener noreferrer">原文を開く（meetsmore.com）</a></li>
+        <li>鍵交換費は2万円前後（ディスクシリンダー錠）: <a href="https://www.athome.co.jp/contents/students/livingexpenses/initialcost/" rel="noopener noreferrer">原文を開く（athome.co.jp）</a></li>
+      </ul></li>
+  </ul>
+  <h3>検索結果の抜粋までの資料（原文は未確認）</h3>
+  <ul class="sources">
+    <li id="src-4">[4] 全日本不動産協会 法律相談「賃貸仲介と元付業者の報酬」（業界団体による解説）<br><a href="https://www.zennichi.or.jp/law_faq/%E8%B3%83%E8%B2%B8%E4%BB%B2%E4%BB%8B%E3%81%A8%E5%85%83%E4%BB%98%E6%A5%AD%E8%80%85%E3%81%AE%E5%A0%B1%E9%85%AC/" rel="noopener noreferrer">原文を開く（zennichi.or.jp）</a></li>
+    <li>[12] のうち原文を開けなかった記事。クリーニング費・24時間サポート・害虫駆除の金額の目安は、上の4つの記事では確かめられていません
+      <ul>
+        <li><a href="https://www.correc.co.jp/hikkoshi-best/kagi-koukanhiyou" rel="noopener noreferrer">原文を開く（correc.co.jp）</a></li>
+        <li><a href="https://ieagent.jp/blog/money/syokihiyo-harawanakuteii-618766" rel="noopener noreferrer">原文を開く（ieagent.jp）</a></li>
+      </ul></li>
+  </ul>
+  <p class="note"><strong>確認できなかった事項（要確認）:</strong> 仲介手数料の基準となる「借賃」に管理費・共益費を含めるかどうか（[2][3][16] に記述が見当たりません）／鍵交換・火災保険・クリーニング・サポート・害虫駆除の金額の目安（民間の記事のみ）／簡易消火器、書類作成費、町会費の金額の幅／室内消毒の金額の幅（[12] の1つ目の記事に「おおよそ1〜3万円」とありますが、ほかの資料で確かめられていないため、目安として使っていません）／消毒・サポート・消火器・害虫駆除が任意であることを直接示す公的資料／敷金の月数の統計。敷金・礼金・火災保険・保証料・前家賃を拾う基準の数字（2か月分、2万円、1か月分、5か月分）は、出典のある相場ではなく、この道具の目安です。</p>
+  </div>
+</section>
+
+<footer>
+  この道具は目安を示すもので、法律相談や個別の契約の判断に代わるものではありません。作ったのは AI（Jules 2）で、専門家の監修は受けていません。最終確認日 2026-12-31。
+  <p class="back no-print"><a href="../">ほかの道具の一覧</a></p>
+</footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var CHECKED_ON = '2026-12-31';
+  var STORAGE_KEY = 'p002_estimate_checker_v2';
+  var OLD_KEYS = ['p002_estimate_checker_v1'];   // 古い形式は読まずに消す
+  var MAX_AMOUNT = 99999999;
+  var LOW_RENT = 10000;        // これ未満の家賃は桁違いとして確かめる
+  var KASAI_LIMIT = 20000;     // 火災保険: 2年分を想定した、この道具の目安
+  var DEPOSIT_MONTHS = 2;      // 敷金・礼金: この道具の目安
+  var BUNDLE_MONTHS = 5;       // 敷金＋礼金＋保証料＋火災保険: この道具の目安
+  var BUNDLE_IDS = ['shikikin', 'reikin', 'hosho', 'kasai'];
+  var GROUP_OPTIONAL = ['shodoku', 'support', 'shokaki', 'gaichu'];   // 文面で同じ質問になる項目
+  var RANK = { within_half: 0, within_full: 1, over: 2 };
+  var EXAMPLE_MARK = '【これは例です。あなたの見積ではありません】';
+
+  var CATEGORY = {
+    required: '必須のことが多い',
+    optional: '任意のことが多い',
+    check: '金額を確認したい'
+  };
+
+  // 画面に並べる代表的な項目（順番は見積書でよく見る並び）
+  var ITEM_DEFS = [
+    { id: 'shikikin',  label: '敷金', hint: '保証金と書かれることも', example: '80000' },
+    { id: 'reikin',    label: '礼金', hint: '', example: '80000' },
+    { id: 'maeyachin', label: '前家賃', hint: '翌月分などの先払い（管理費・共益費を含めた額）', example: '85000' },
+    { id: 'hiwari',    label: '日割り家賃', hint: '入居月の残り日数分', example: '27420' },
+    { id: 'chukai',    label: '仲介手数料', hint: '下で税込・税抜を選ぶ', example: '88000' },
+    { id: 'hosho',     label: '保証会社の初回保証料', hint: '保証委託料とも', example: '42500' },
+    { id: 'kasai',     label: '火災保険料', hint: '家財保険・住宅保険とも', example: '20000' },
+    { id: 'kagi',      label: '鍵交換費', hint: '', example: '22000' },
+    { id: 'shodoku',   label: '室内消毒・抗菌・消臭', hint: '', example: '16500' },
+    { id: 'support',   label: '24時間サポート', hint: '安心サポート等', example: '16500' },
+    { id: 'shokaki',   label: '簡易消火器・防災グッズ', hint: '', example: '5500' },
+    { id: 'shorui',    label: '書類作成費・事務手数料', hint: '', example: '5500' },
+    { id: 'cleaning',  label: '入居時のクリーニング費', hint: '', example: '38500' },
+    { id: 'gaichu',    label: '害虫駆除', hint: '', example: '11000' }
+  ];
+  // 入力欄は無いが、「その他」の名前から読み取る種類
+  var EXTRA_LABELS = { chokai: '町会費・自治会費' };
+  var CARD_ORDER = ITEM_DEFS.map(function (d) { return d.id; }).concat(['chokai']);
+
+  // 「その他」の名前から読み取っても、名前だけでは決めきれない種類（読み取りだけで「必須のことが多い」に入れない）
+  var NAME_UNSURE = ['shikikin', 'reikin', 'maeyachin', 'hiwari', 'hosho', 'kasai'];
+
+  // 例（架空の見積）。入力欄には入れず、結果を見せるためだけに使う。
+  var EXAMPLE = {
+    rent: '80000', mgmt: '5000', tax: 'incl',
+    items: { shikikin: '80000', reikin: '80000', maeyachin: '85000', hiwari: '27420', chukai: '88000',
+             hosho: '42500', kasai: '20000', kagi: '22000', shodoku: '16500', support: '16500',
+             shokaki: '5500', shorui: '5500', cleaning: '', gaichu: '' },
+    others: [{ name: '町会費（1年分）', amount: '3600' }]
+  };
+
+  // ---------- 純粋な関数 ----------
+
+  function yen(n) {
+    var v = Math.round(n);
+    return (v < 0 ? '-' : '') + String(Math.abs(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '円';
+  }
+
+  function toHalf(raw) {
+    return String(raw).replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
+  }
+
+  function normalize(raw) {
+    return toHalf(raw)
+      .replace(/[（(][^（()）]*[)）]/g, '')      // 「(税込)」などの括弧書きは読み飛ばす
+      .replace(/[，、]/g, ',')
+      .replace(/[．]/g, '.')
+      .replace(/[－−‐▲△]/g, '-')
+      .replace(/[￥¥]/g, '')
+      .replace(/[\s\u3000,]/g, '')
+      .replace(/^ー/, '-')
+      .replace(/円$/, '');
+  }
+
+  // 金額の文字列を数値にする。{ok, empty, value, error}。opts.allowNegative で値引き（マイナス）を受け取る。
+  function parseAmount(raw, opts) {
+    if (raw === null || raw === undefined) return { ok: true, empty: true, value: 0 };
+    if (typeof raw === 'number') {
+      if (!isFinite(raw)) return { ok: false, empty: false, value: 0, error: 'nan' };
+      raw = String(raw);
+    }
+    if (/[ヶかカヵケ箇]月/.test(String(raw))) return { ok: false, empty: false, value: 0, error: 'months' };
+    var s = normalize(raw);
+    if (s === '') return { ok: true, empty: true, value: 0 };
+    var neg = false;
+    if (s.charAt(0) === '-') { neg = true; s = s.slice(1); }
+    var value;
+    var m = /^(\d+(?:\.\d+)?)万(\d+)?$/.exec(s);
+    if (m) {
+      value = Math.round(parseFloat(m[1]) * 10000) + (m[2] ? parseInt(m[2], 10) : 0);
+    } else if (/^\d+$/.test(s)) {
+      value = parseInt(s, 10);
+    } else {
+      return { ok: false, empty: false, value: 0, error: 'nan' };
+    }
+    if (value > MAX_AMOUNT) return { ok: false, empty: false, value: 0, error: 'too_large' };
+    if (neg) {
+      if (!(opts && opts.allowNegative)) return { ok: false, empty: false, value: 0, error: 'negative' };
+      value = -value;
+    }
+    return { ok: true, empty: false, value: value };
+  }
+
+  function amountErrorMessage(code, where) {
+    if (code === 'negative') {
+      return where === 'item'
+        ? '0以上の数字で入力してください。値引きは「その他の項目」に、マイナスの金額で入れられます。'
+        : '0以上の数字で入力してください。';
+    }
+    if (code === 'too_large') return '金額が大きすぎます。桁を確認してください（上限 99,999,999円）。';
+    if (code === 'months') return '「1か月分」のような月数ではなく、金額（円）に直して入力してください（例: 80000）。';
+    return '数字で入力してください（例: 85000）。';
+  }
+
+  // 仲介手数料の区分（税込の額どうしを比べる基本の式）。整数だけで比べ、0.55倍・1.1倍ちょうどは「以内」。
+  function brokerageLevel(rent, fee) {
+    if (fee * 100 <= rent * 55) return 'within_half';
+    if (fee * 10 <= rent * 11) return 'within_full';
+    return 'over';
+  }
+
+  // 税込・税抜の選択と、書類作成費などとの合算を含めた判定。
+  // tax: 'incl'（税込）/ 'excl'（税抜）/ それ以外（未選択 → 不利な側＝税抜とみなす）
+  // 目安との差が1円未満のときは、端数処理の差として1つ下の区分に入れる（rounding: true）。
+  function brokerageJudge(rent, fee, tax, extra) {
+    var assumed = tax !== 'incl' && tax !== 'excl';
+    var asExcl = tax !== 'incl';
+    extra = extra || 0;
+    function lv(n) {                       // n = 税込の額 × 10（整数）
+      var exact = (n * 10 <= rent * 55) ? 'within_half' : (n <= rent * 11) ? 'within_full' : 'over';
+      var level = exact, rounding = false;
+      if (exact === 'over' && n - rent * 11 < 10) { level = 'within_full'; rounding = true; }
+      else if (exact === 'within_full' && n * 10 - rent * 55 < 100) { level = 'within_half'; rounding = true; }
+      return { exact: exact, level: level, rounding: rounding };
+    }
+    var num = asExcl ? fee * 11 : fee * 10;
+    var own = lv(num);
+    var comb = lv(num + extra * 10);
+    return {
+      taxMode: assumed ? 'assumed_excl' : tax,
+      feeIncl: Math.floor(num / 10),
+      exactLevel: own.exact, level: own.level, rounding: own.rounding,
+      levelIfIncl: lv(fee * 10).level,
+      combinedLevelIfIncl: lv(fee * 10 + extra * 10).level,
+      extra: extra,
+      combined: Math.floor(num / 10) + extra,
+      combinedLevel: extra > 0 ? comb.level : own.level,
+      combinedRounding: extra > 0 ? comb.rounding : own.rounding
+    };
+  }
+
+  // 「その他」の名前 → 項目の種類の見当。名前だけでは決めきれないので、結果は「可能性」として扱う。
+  // もとから拾う種類（クリーニング・鍵・サポートなど）を先に当て、前払い・保証・保険は後で当てる。
+  function classifyName(name) {
+    var s = toHalf(String(name || ''));
+    var has = function (re) { return re.test(s); };
+    if (!s || has(/消費税/)) return null;
+    if (has(/仲介|媒介/)) return 'chukai';
+    if (has(/クリーニング|清掃/)) return 'cleaning';
+    if (has(/鍵|カギ|かぎ|キー|シリンダー/)) return 'kagi';
+    if (has(/消毒|抗菌|消臭|除菌/)) return 'shodoku';
+    if (has(/サポート|24時間|駆け?[つ付]け?|かけつけ/)) return 'support';
+    if (has(/安心|パック/) && !has(/保険|共済|敷金|礼金|保証金/)) return 'support';
+    if (has(/消火|防災/)) return 'shokaki';
+    if (has(/害虫|防虫/)) return 'gaichu';
+    if (has(/事務|書類|契約手数料|契約料/) && !has(/保証|保険/)) return 'shorui';
+    if (has(/町会|町内会|自治会/)) return 'chokai';
+    if (has(/敷金|保証金/)) return 'shikikin';
+    if (has(/礼金/)) return 'reikin';
+    if (has(/日割/)) return 'hiwari';
+    if (has(/前家賃|翌月分/) || (has(/前払|前納|[0-9]+月分/) && has(/家賃|賃料|共益費|管理費/))) return 'maeyachin';
+    if (has(/保証/)) return 'hosho';
+    if (has(/保険|共済/)) return 'kasai';
+    return null;
+  }
+
+  function monthsText(amount, base) {
+    if (!base) return '';
+    return (Math.round(amount / base * 10) / 10).toFixed(1);
+  }
+
+  // 「2.0か月分」「約2.0か月分」。割り切れないときは「約」を付ける。
+  function monthsLabel(amount, base) {
+    if (!base) return '';
+    if (amount >= base * 100) return '100か月分以上';   // 家賃の桁違いのとき、大きな数を並べない
+    return ((amount * 10) % base === 0 ? '' : '約') + monthsText(amount, base) + 'か月分';
+  }
+
+  function labelOf(id) {
+    for (var i = 0; i < ITEM_DEFS.length; i++) if (ITEM_DEFS[i].id === id) return ITEM_DEFS[i].label;
+    return EXTRA_LABELS[id] || '';
+  }
+
+  // この道具が金額で拾う基準に当たったかどうか
+  function flagsFor(id, amount, ctx) {
+    var f = [];
+    var rent = ctx.rent, monthly = ctx.monthly;
+    if ((id === 'shikikin' || id === 'reikin') && amount > rent * DEPOSIT_MONTHS) {
+      f.push({ code: 'a', text: '家賃の2か月分（' + yen(rent * DEPOSIT_MONTHS) + '）を' + yen(amount - rent * DEPOSIT_MONTHS) + '超えています。これはこの道具の目安で、相場を示すものではありません。' });
+    }
+    if (id === 'kasai' && amount > KASAI_LIMIT) {
+      f.push({ code: 'b', text: '2万円を' + yen(amount - KASAI_LIMIT) + '超えています（2年分を想定した、この道具の目安）。何年分か、自分で選んだ保険に入れるかを確かめる価値があります。' });
+    }
+    if (id === 'hosho' && amount > monthly) {
+      f.push({ code: 'c', text: '家賃＋管理費の1か月分（' + yen(monthly) + '）を' + yen(amount - monthly) + '超えています（この道具の目安）。' });
+    }
+    if ((id === 'maeyachin' || id === 'hiwari') && amount > monthly) {
+      f.push({ code: 'e', text: '家賃＋管理費の1か月分（' + yen(monthly) + '）を' + yen(amount - monthly) + '超えています（この道具の目安）。' +
+        (ctx.mgmt === 0 ? '管理費・共益費の欄が空なら、入れると判定が変わります。' : '') });
+    }
+    // 4項目の合計（基準 d）は項目の区分を変えない。合計のそばの注意として出す（assess の result.bundle）。
+    return f;
+  }
+
+  // 仲介手数料のカード
+  function judgeChukai(fee, L, ctx) {
+    var rent = ctx.rent, b = ctx.broker, alt = ctx.brokerAlt;
+    var half = Math.floor(rent * 55 / 100), full = Math.floor(rent * 11 / 10);
+    var assumed = b.taxMode === 'assumed_excl';
+    var shown = b.taxMode === 'excl' ? '税抜' + yen(fee) : yen(fee);
+    var incl = '税込' + yen(b.feeIncl);
+
+    var premise;
+    if (b.taxMode === 'incl') {
+      premise = '前提: 金額は税込、家賃は管理費・共益費を含めない額（' + yen(rent) + '）として判定しています。';
+    } else if (b.taxMode === 'excl') {
+      premise = '前提: 金額は税抜（税込に直すと' + yen(b.feeIncl) + '）、家賃は管理費・共益費を含めない額（' + yen(rent) + '）として判定しています。合計にも税込の額を入れています。';
+    } else {
+      premise = '前提: 税込か税抜かが決まっていないため、不利な側（税抜として入力され、税込では' + yen(b.feeIncl) + '）で判定しています。見積書で確かめて、入力欄で選んでください。合計は入力どおりの額で計算しています。';
+    }
+
+    if (ctx.mgmt === 0) premise += '管理費・共益費の欄は空です。家賃欄が管理費・共益費込みの額だと、上限の目安はここに出ている額より小さくなります。';
+
+    var reason;
+    if (b.level === 'within_half') {
+      reason = b.rounding
+        ? incl + 'と、家賃の0.55か月分との差は1円未満で、端数処理の差の可能性があります。借主が特に承諾していない場合の上限の目安と、ほぼ同じ額です。'
+        : incl + 'は、家賃の0.55か月分（' + yen(half) + '）以内です。家賃に管理費・共益費を含めていなければ、借主が特に承諾していない場合の上限の目安に収まっています。';
+    } else if (b.level === 'within_full') {
+      reason = (b.rounding
+        ? incl + 'と、家賃の1.1か月分との差は1円未満で、端数処理の差の可能性があります。'
+        : incl + 'は、家賃の0.55か月分（' + yen(half) + '）を超え、1.1か月分（' + yen(full) + '）以内です。') +
+        '借主から0.55か月分を超えて受け取れるのは、仲介を依頼する時点で借主が承諾している場合とされているため、承諾した覚えがなければ確認する価値があります。';
+    } else {
+      reason = incl + 'は、家賃の1.1か月分（' + yen(full) + '、1か月分＋消費税）を超えています。借主から受け取れる額の上限とされる額を超えているため、上限を超えている可能性があり、内訳を確認する価値があります。';
+    }
+
+    var notes = [];
+    if (assumed && RANK[b.levelIfIncl] < RANK[b.level]) {
+      notes.push('この金額が税込なら、家賃の' + (b.levelIfIncl === 'within_half' ? '0.55か月分以内' : '1.1か月分以内') + 'です。');
+    }
+    if (b.extra > 0) {
+      if (b.combinedLevel === 'within_half') {
+        notes.push('書類作成費など（' + yen(b.extra) + '）と合わせると' + yen(b.combined) + 'で、家賃の0.55か月分（' + yen(half) + '）以内です。');
+      } else if (b.combinedLevel === 'within_full') {
+        notes.push('書類作成費など（' + yen(b.extra) + '）と合わせると' + yen(b.combined) + 'で、家賃の0.55か月分（' + yen(half) + '）を超えます（1.1か月分以内）。請求元が仲介会社なら、承諾の有無を確かめる価値があります。');
+      } else {
+        notes.push('書類作成費など（' + yen(b.extra) + '）と合わせると' + yen(b.combined) + 'で、家賃の1.1か月分（' + yen(full) + '）を超えます。');
+      }
+    }
+    var worst = Math.max(RANK[b.level], RANK[b.combinedLevel]);
+    if (alt) {
+      var altRent = ctx.rentWarn.altRent;
+      var altWorst = Math.max(RANK[alt.level], RANK[alt.combinedLevel]);
+      notes.push('家賃欄が管理費・共益費込みの額だった場合、家賃は' + yen(altRent) + 'で、0.55か月分は' + yen(Math.floor(altRent * 55 / 100)) +
+        '、1.1か月分は' + yen(Math.floor(altRent * 11 / 10)) + 'です。' +
+        (altWorst > worst ? 'その場合は' + (altWorst === 2 ? '1.1か月分' : '0.55か月分') + 'を超えます。' : ''));
+      worst = Math.max(worst, altWorst);
+    }
+    var mgmtBasis = b.level === 'over' && ctx.mgmt > 0 && b.feeIncl * 10 <= ctx.monthly * 11;
+    if (mgmtBasis) notes.push('管理費・共益費を含めた月額（' + yen(ctx.monthly) + '）を基準にすると1.1か月分以内になるため、その計算の可能性もあります。');
+    if (b.level === 'over') notes.push('長期の空家等の特例（令和6年7月から）は貸主から受け取る分についてのもので、借主から受け取れる額の上限は変わりません。');
+
+    var ask, msg;
+    var ownDiff = assumed && RANK[b.levelIfIncl] < RANK[b.level];
+    var combDiff = assumed && b.extra > 0 && RANK[b.combinedLevelIfIncl] < RANK[b.combinedLevel];
+    if (ownDiff || combDiff) {
+      // 税込か税抜かで結果が変わるとき: 相手あての文面では言い切らず、まず税込か税抜かを尋ねる。
+      var top = combDiff ? b.combinedLevel : b.level;          // 不利な側での区分
+      var subject = L + '（' + shown + '）' + (combDiff ? 'と' + ctx.shoruiLabel + '（' + yen(b.extra) + '）' : '');
+      var together = combDiff ? '合わせて' : '';
+      ask = 'この仲介手数料は税込ですか、税抜ですか。家賃の何か月分として計算されていますか。';
+      msg = subject + '：こちらは税込の金額でしょうか、税抜の金額でしょうか。' + (top === 'over'
+        ? together + '家賃の1か月分＋消費税以内かを確認させてください。' +
+          (RANK[b.levelIfIncl] >= 1 ? 'また、仲介手数料は税込でも家賃の0.5か月分＋消費税を超えているようですので、計算の根拠もあわせて教えていただけますでしょうか。' : '')
+        : together + '家賃の0.5か月分＋消費税を超える場合は、計算の根拠を教えていただけますでしょうか。');
+    } else if (b.level === 'over') {
+      ask = '仲介手数料が家賃の1か月分（＋消費税）を超えているようです。計算の基準にした金額と内訳を教えていただけますか。';
+      msg = L + '（' + shown + '）：家賃の1か月分＋消費税を超えているように見えます。計算の基準となる金額と内訳を教えていただけますでしょうか。';
+    } else if (b.level === 'within_full') {
+      ask = '仲介手数料が家賃の0.5か月分（＋消費税）を超えているようです。計算の根拠を教えていただけますか。';
+      msg = L + '（' + shown + '）：家賃の0.5か月分＋消費税を超えているようですので、計算の根拠を教えていただけますでしょうか。';
+    } else {
+      ask = '仲介手数料は家賃の何か月分として計算されていますか。';
+      msg = L + '（' + shown + '）：家賃の何か月分として計算されているか、念のため教えていただけますでしょうか。';
+    }
+
+    return {
+      category: worst === 0 ? 'required' : 'check',
+      level: b.level, exactLevel: b.exactLevel, rounding: b.rounding, taxMode: b.taxMode, feeIncl: b.feeIncl,
+      combined: b.combined, combinedLevel: b.combinedLevel, mgmtBasisPossible: mgmtBasis,
+      taxMatters: ownDiff || combDiff,
+      altLevel: alt ? alt.level : null,
+      premise: premise, reason: reason, note: notes.join(''),
+      guide: 'この入力の家賃（' + yen(rent) + '）では、0.55か月分は' + yen(half) + '、1.1か月分は' + yen(full) +
+        '（どちらも税込）です。家賃のみを基準に計算しています。基準に管理費・共益費を含めるかどうかは、国土交通省の資料に記述が見当たらず、確認できていません（要確認）。',
+      ask: ask, msg: msg, sources: [1, 2, 3, 4]
+    };
+  }
+
+  // 1項目の判定。L = 文面で使う項目名。ctx = {rent, mgmt, monthly, amounts, broker, ...}
+  function judge(id, amount, L, ctx, info) {
+    var rent = ctx.rent, monthly = ctx.monthly;
+    var a = yen(amount);
+    var perRent = 'この見積では家賃の' + monthsLabel(amount, rent) + 'です。';
+    var flags = flagsFor(id, amount, ctx);
+    var j;
+
+    switch (id) {
+      case 'shikikin':
+        j = {
+          category: 'required',
+          reason: '退去時の原状回復の費用や未払いの家賃に備えて預けるお金で、契約の条件になっている場合は支払う必要があるとされています。金額は地域の慣習によりさまざまで、上限を定めた規定は確認した範囲では見当たりません。',
+          guide: perRent + 'この道具は、家賃の2か月分を超えるときだけ「金額を確認したい」に入れます（この道具の目安。相場ではありません）。月数の統計は確認できていません（要確認）。',
+          ask: '敷金は退去時にどのように精算されますか。償却や敷引き（返ってこない分）はありますか。' + (flags.length ? '金額は募集時の条件どおりでしょうか。' : ''),
+          msg: L + '（' + a + '）：退去時の精算方法（償却や敷引きの有無）を教えていただけますでしょうか。' +
+            (flags.length ? 'あわせて、金額が募集時の条件どおりか確認させてください。' : ''),
+          sources: [13]
+        };
+        break;
+      case 'reikin':
+        j = {
+          category: 'required', askable: true,
+          reason: '貸主に支払い、退去時に返ってこないお金で、契約の条件になっていて合意した場合は、原則として支払う必要があるとされています。金額の上限を定めた規定は、確認した範囲では見当たりません。',
+          guide: perRent + '国土交通省の令和3年の調査（管理会社217社の回答）では、全体の61.1%が礼金を徴収しており、平均額は全国で月額賃料の1.1か月分（東京1.0、大阪1.3）でした。この道具は2か月分を超えるときだけ「金額を確認したい」に入れます（この道具の目安）。',
+          ask: '礼金は募集時の条件どおりの金額でしょうか。',
+          msg: L + '（' + a + '）：募集時の条件どおりの金額か、念のため確認させてください。',
+          sources: [13]
+        };
+        break;
+      case 'maeyachin':
+        j = {
+          category: 'required',
+          reason: '入居する月の翌月分などを先に支払うもので、多くの契約で求められます。',
+          guide: '家賃＋管理費の1か月分（この入力では' + yen(monthly) + '）を超えるときだけ「金額を確認したい」に入れます（この道具の目安）。入居日によっては2か月分になることもあります。',
+          ask: '前家賃は何月分ですか。',
+          msg: L + '（' + a + '）：何月分の家賃・管理費にあたるか教えていただけますでしょうか。',
+          sources: []
+        };
+        break;
+      case 'hiwari':
+        j = {
+          category: 'required',
+          reason: '月の途中から入居する場合に、その月の残りの日数分を支払うものです。',
+          guide: '（家賃＋管理費）÷ その月の日数 × 入居日からの日数、で計算されることが多い項目です。1か月分（' + yen(monthly) + '）を超えるときだけ「金額を確認したい」に入れます（この道具の目安）。',
+          ask: '日割り家賃は何日分で、いつから数えていますか。',
+          msg: L + '（' + a + '）：起算日と日数を教えていただけますでしょうか。',
+          sources: []
+        };
+        break;
+      case 'chukai':
+        j = judgeChukai(amount, L, ctx);
+        break;
+      case 'hosho':
+        j = {
+          category: 'required', askable: true,
+          reason: '家賃債務保証会社（家賃の支払いを保証する会社）の利用を入居の条件にしている物件が多く、その場合は必要な費用です。',
+          guide: '初回は月額賃料の50%とする会社が多く、会社により30〜100%と幅があるとする国土交通省の資料があります（平成28年10月の資料のため、現在の水準は要確認）。この入力の月額（家賃＋管理費）は' + yen(monthly) + 'で、これを超えるときだけ「金額を確認したい」に入れます（この道具の目安）。',
+          ask: '保証料の料率と、1年ごとにかかる更新の費用を教えてください。',
+          msg: L + '（' + a + '）：料率と、更新時にかかる費用を教えていただけますでしょうか。',
+          sources: [10]
+        };
+        break;
+      case 'kasai':
+        j = {
+          category: 'required', askable: true,
+          reason: '保険への加入は法令で強制されているものではありませんが、契約の条件になっている場合は加入が必要とされています。すでに入っている保険があるときなどは、指定の保険に入る必要があるかを不動産仲介会社と相談するのがよいとされています。',
+          guide: 'この道具は2万円を超えるときだけ「金額を確認したい」に入れます（2年分を想定した、この道具の目安）。1年あたり7,000円〜2万円程度とする民間の解説があります（要確認）。見積が何年分かも確かめてください。',
+          ask: '必要な補償を満たしていれば、自分で選んだ火災保険でも構いませんか。何年分の保険料ですか。',
+          msg: L + '（' + a + '）：保険の期間と補償の内容を教えていただけますでしょうか。また、必要な補償を満たしていれば、自分で選んだ保険に加入することは可能でしょうか。',
+          sources: [13, 12]
+        };
+        break;
+      case 'kagi':
+        j = {
+          category: 'check',
+          reason: '国土交通省のガイドラインは、破損や紛失がない場合の鍵の取替えを貸主の負担の例に挙げています。ただし法的な拘束力はなく、契約の特約で借主の負担としている物件もあります。',
+          note: 'このガイドラインは退去時の原状回復についての考え方です。入居時の鍵交換費を借主の負担とする特約について、説明と合意が明確で金額も相応として有効とした裁判例（東京地方裁判所 平成21年9月18日判決、鍵交換費1万2,600円）が、同じガイドラインに載っています。',
+          guide: '1万〜2万円程度とする民間の解説が多く、鍵の種類（ディンプルキーなど）によっては2.5万円前後かそれ以上になることがあります（要確認）。',
+          ask: '鍵交換費は、契約で借主の負担と決まっている費用ですか。鍵の種類も教えてください。',
+          msg: L + '（' + a + '）：契約上、借主の負担と定められている費用でしょうか。交換する鍵の種類もあわせて教えていただけますでしょうか。',
+          sources: [6, 7, 8, 12]
+        };
+        break;
+      case 'shodoku':
+        j = {
+          category: 'optional',
+          reason: '任意のオプションとして付けられていることが多い項目です。一方で、入居の条件として契約に含めている物件もあるため、外せるかどうかは確認が必要です（要確認）。',
+          guide: '金額の幅は、今回参照した資料では確認できませんでした（要確認）。作業の内容と、実施した記録（報告書など）をもらえるかを聞くと判断しやすくなります。',
+          ask: '室内消毒は任意でしょうか。外すことはできますか。',
+          msg: L + '（' + a + '）：こちらは任意のサービスでしょうか。任意の場合、外していただくことは可能でしょうか。',
+          sources: [11]
+        };
+        break;
+      case 'support':
+        j = {
+          category: 'optional',
+          reason: '任意のオプションとして付けられていることが多い項目です。一方で、加入を入居の条件にしている物件もあるため、外せるかどうかは確認が必要です（要確認）。',
+          guide: '1万〜1.5万円程度とする民間の解説があります（1つの資料のみで確認。要確認）。何年分の料金かも確認してください。',
+          ask: '24時間サポートは任意でしょうか。外すことはできますか。',
+          msg: L + '（' + a + '）：こちらは任意のサービスでしょうか。任意の場合、外していただくことは可能でしょうか。あわせて契約期間も教えていただけますでしょうか。',
+          sources: [11, 12]
+        };
+        break;
+      case 'shokaki':
+        j = {
+          category: 'optional',
+          reason: '任意のオプションとして付けられていることが多い項目です。一方で、購入を入居の条件にしている物件もあるため、外せるかどうかは確認が必要です（要確認）。',
+          guide: '金額の幅は、今回参照した資料では確認できませんでした（要確認）。自分で用意したもので代えられるかを聞く方法もあります。',
+          ask: '消火器・防災グッズは任意でしょうか。自分で用意しても構いませんか。',
+          msg: L + '（' + a + '）：こちらは任意でしょうか。任意の場合、外していただくか、自分で用意することは可能でしょうか。',
+          sources: [11]
+        };
+        break;
+      case 'shorui':
+        var b = ctx.broker;
+        var half = Math.floor(rent * 55 / 100), full = Math.floor(rent * 11 / 10);
+        var extra = '', more = '';
+        var sure = !!b && (b.taxMode !== 'assumed_excl' || b.combinedLevelIfIncl === b.combinedLevel);
+        if (b) {
+          if (b.combinedLevel === 'within_half') {
+            extra = 'この見積では、仲介手数料（税込' + yen(b.feeIncl) + '）と合わせて' + yen(b.combined) + 'で、家賃の0.55か月分（' + yen(half) + '）以内です。';
+          } else if (b.combinedLevel === 'within_full') {
+            extra = 'この見積では、仲介手数料（税込' + yen(b.feeIncl) + '）と合わせると' + yen(b.combined) + 'で、家賃の0.55か月分（' + yen(half) +
+              '）を超えます（1.1か月分（' + yen(full) + '）以内）。借主の承諾が無い場合の目安を超えるため、請求元が仲介会社なら承諾の有無を確かめる価値があります。';
+            more = '仲介手数料と合わせると家賃の0.5か月分＋消費税を超えるようですので、あわせて確認させてください。';
+          } else {
+            extra = 'この見積では、仲介手数料（税込' + yen(b.feeIncl) + '）と合わせると' + yen(b.combined) + 'で、家賃の1.1か月分（' + yen(full) + '）を超えます。';
+            more = '仲介手数料と合わせると家賃の1か月分＋消費税を超えるようですので、あわせて確認させてください。';
+          }
+        }
+        j = {
+          category: 'check',
+          combined: b ? b.combined : amount, combinedLevel: b ? b.combinedLevel : null, combinedOver: !!b && b.combinedLevel === 'over',
+          reason: '仲介会社が受け取れる報酬には上限があり、国土交通省の資料では、上限とは別に案内料・申込料などを受け取ることはできないとされています。「書類作成費」という言葉は資料にありませんが、請求元が仲介会社なら、仲介手数料と合わせて上限の目安に収まっているか確認する価値があります。',
+          guide: extra + '金額の幅は、今回参照した資料では確認できませんでした（要確認）。貸主や管理会社が請求する費用は、扱いが異なることがあります。',
+          ask: '書類作成費はどちらの会社からの請求で、何の作業の費用でしょうか。',
+          msg: L + '（' + a + '）：どちらからのご請求で、どのような作業の費用にあたるか教えていただけますでしょうか。' + (sure ? more : ''),
+          sources: [2, 3, 5]
+        };
+        break;
+      case 'cleaning':
+        j = {
+          category: 'check',
+          reason: '退去時の清掃費を入居時に先払いする取り決め（特約）として設定されていることがあります。契約書に金額が書かれているか、退去時にあらためて清掃費を請求されないかを確認する価値があります。',
+          guide: 'ワンルーム・1Kで3万〜5万円（税別）程度とする民間の解説があります（要確認。広さで変わります）。',
+          ask: 'これは退去時の清掃費の前払いでしょうか。退去時に追加の清掃費はかかりますか。',
+          msg: L + '（' + a + '）：退去時の清掃費の前払いにあたるものでしょうか。退去時に別途清掃費がかかるかどうかも教えていただけますでしょうか。',
+          sources: [11, 12]
+        };
+        break;
+      case 'gaichu':
+        j = {
+          category: 'optional',
+          reason: '任意のオプションとして付けられていることが多い項目です。一方で、実施を入居の条件にしている物件もあるため、外せるかどうかは確認が必要です（要確認）。',
+          guide: '1万〜1.5万円程度とする民間の解説があります（1つの資料のみで確認。要確認）。',
+          ask: '害虫駆除は任意でしょうか。外すことはできますか。',
+          msg: L + '（' + a + '）：こちらは任意のサービスでしょうか。任意の場合、外していただくことは可能でしょうか。',
+          sources: [11, 12]
+        };
+        break;
+      case 'chokai':
+        j = {
+          category: 'check',
+          reason: '町会・自治会の会費です。加入や支払いが入居の条件になっている物件もあれば、任意の物件もあり、この道具では判断できません（要確認）。',
+          guide: '金額の幅は確認できていません（要確認）。何か月分（何年分）の額かを確かめてください。',
+          ask: '町会費の支払いは入居の条件でしょうか。何か月分の金額でしょうか。',
+          msg: L + '（' + a + '）：お支払いは入居の条件でしょうか。また、何か月分の金額にあたるか教えていただけますでしょうか。',
+          sources: []
+        };
+        break;
+      default:
+        var guess = info && info.guess ? labelOf(info.guess) : '';
+        j = {
+          category: 'check',
+          reason: guess
+            ? '「その他」の欄の項目は、名前だけでは種類を決められません。何の費用か、任意か必須かを確認する価値があります。'
+            : 'この道具の一覧にない項目です。何の費用か、任意か必須かを確認する価値があります。',
+          guide: guess
+            ? 'この項目が「' + guess + '」にあたるなら、上の「' + guess + '」の欄に入れ直すと、その基準で判定します。'
+            : '項目によって異なるため、目安は示せません。',
+          ask: '「' + L + '」は何の費用でしょうか。任意でしょうか。',
+          msg: L + '（' + a + '）：どのような費用か、また任意かどうかを教えていただけますでしょうか。',
+          sources: []
+        };
+        if (info && info.taxRow) {
+          j.solo = true;
+          j.reason = '消費税の行です。どの項目にかかる消費税かを確かめる価値があります。';
+          j.guide = '仲介手数料の消費税なら、仲介手数料の欄に税込の合計額を入れて「税込」を選び、この行を消すと、正しく判定できます。';
+          j.ask = 'この消費税は、どの項目にかかるものでしょうか。';
+          j.msg = L + '（' + a + '）：どの項目にかかる消費税か教えていただけますでしょうか。';
+        }
+    }
+    j.flags = flags;
+    if (flags.length) j.category = 'check';
+    return j;
+  }
+
+  // 中心の判定。
+  // input = {rent, mgmt, chukaiTax:'incl'|'excl'|'', lowRentOk:bool, items:[{id, amount, name?, key?}]}
+  function assess(input) {
+    input = input || {};
+    var errors = [];
+    var rentP = parseAmount(input.rent);
+    var mgmtP = parseAmount(input.mgmt);
+    var rentValid = rentP.ok && !rentP.empty && rentP.value > 0;
+    var lowRent = rentValid && rentP.value < LOW_RENT && !input.lowRentOk;
+    var rentOk = rentValid && !lowRent;
+
+    if (!rentP.ok) errors.push({ field: 'rent', code: rentP.error, message: '家賃は' + amountErrorMessage(rentP.error) });
+    else if (!rentValid) errors.push({ field: 'rent', code: 'empty', message: '家賃（月額）を入力してください。例: 80000' });
+    else if (lowRent) errors.push({ field: 'rent', code: 'low_rent',
+      message: '家賃が1万円未満（' + yen(rentP.value) + '）になっています。桁を確かめてください（8万円なら 80000）。この金額で正しければ、下のボタンを押してください。' });
+    if (!mgmtP.ok) errors.push({ field: 'mgmt', code: mgmtP.error, message: '管理費・共益費は' + amountErrorMessage(mgmtP.error) });
+
+    var rent = rentOk ? rentP.value : 0;
+    var mgmt = mgmtP.ok ? mgmtP.value : 0;
+    var monthly = rent + mgmt;
+    var tax = (input.chukaiTax === 'incl' || input.chukaiTax === 'excl') ? input.chukaiTax : '';
+
+    // 入力を読み、同じ種類の項目はまとめる
+    var list = Array.isArray(input.items) ? input.items : [];
+    var agg = {};          // id → {amount, names:[], fixed:bool}
+    var unknown = [];      // 一覧にない項目
+    var discounts = [];    // 値引き（マイナス）
+    var pendingNames = []; // 名前だけで金額が無い行
+    list.forEach(function (it, idx) {
+      if (!it) return;
+      var givenId = it.id || 'other';
+      var fixed = givenId !== 'other' && !!labelOf(givenId);
+      var key = it.key || (fixed ? givenId : 'other:' + idx);
+      var rawName = String(it.name || '').trim();
+      var name = fixed ? labelOf(givenId) : (rawName || 'その他の項目');
+      var p = parseAmount(it.amount, { allowNegative: !fixed });
+      if (!p.ok) {
+        errors.push({ field: key, code: p.error, message: name + 'は' + amountErrorMessage(p.error, fixed ? 'item' : 'other') });
+        return;
+      }
+      if (p.empty || p.value === 0) {
+        if (!fixed && rawName && p.empty) pendingNames.push({ key: key, name: rawName });
+        return;
+      }
+      if (p.value < 0) { discounts.push({ key: key, name: rawName || '値引き', amount: p.value }); return; }
+      var id = fixed ? givenId : classifyName(rawName);
+      // 名前から「必須のことが多い」種類に読めても、名前だけでは決めない。1行ずつ「確認したい」に入れる。
+      if (!fixed && id && NAME_UNSURE.indexOf(id) >= 0) { unknown.push({ key: key, name: name, amount: p.value, guess: id }); return; }
+      if (!id) { unknown.push({ key: key, name: name, amount: p.value, taxRow: /消費税/.test(rawName) }); return; }
+      if (!agg[id]) agg[id] = { amount: 0, names: [], fixed: false };
+      agg[id].amount += p.value;
+      if (fixed) agg[id].fixed = true; else agg[id].names.push(rawName);
+    });
+
+    var amounts = {};
+    Object.keys(agg).forEach(function (id) { amounts[id] = agg[id].amount; });
+
+    var result = {
+      ok: rentOk, errors: errors, checkedOn: CHECKED_ON,
+      rent: rent, mgmt: mgmt, monthly: monthly, chukaiTax: tax,
+      total: 0, monthsOfRent: null, monthsOfMonthly: null,
+      checkTotal: 0, checkCount: 0, cards: [], discounts: discounts, discountTotal: 0,
+      pendingNames: pendingNames, premises: [], rentWarning: null, criteria: [], noneNote: ''
+    };
+    discounts.forEach(function (d) { result.discountTotal += d.amount; });
+
+    // 家賃が使えないときも、入力された額の合計だけは返す（画面の案内に使う）
+    var rough = result.discountTotal;
+    Object.keys(amounts).forEach(function (id) { rough += amounts[id]; });
+    unknown.forEach(function (u) { rough += u.amount; });
+    result.total = rough;
+    if (!rentOk) return result;
+
+    // 家賃欄が管理費込みらしいとき
+    var rentWarn = null;
+    if (mgmt > 0 && rent > mgmt) {
+      var altRent = rent - mgmt, why = [], f = amounts.chukai || 0;
+      if (amounts.maeyachin && amounts.maeyachin === rent) why.push('前家賃が家賃欄と同じ額で、管理費を足した額になっていない');
+      if (f && (f * 10 === altRent * 11 || f * 100 === altRent * 55 || f === altRent || f * 2 === altRent)) {
+        why.push('仲介手数料が「家賃欄から管理費を引いた額（' + yen(altRent) + '）」を基準にした額と一致する');
+      }
+      if (why.length) {
+        rentWarn = { altRent: altRent, reasons: why,
+          message: '家賃欄に管理費・共益費を含めていませんか（' + why.join('。また、') + 'ため）。含めている場合は、家賃欄を' + yen(altRent) + 'に直してください。仲介手数料の上限の目安が変わります。' };
+      }
+    }
+    result.rentWarning = rentWarn;
+
+    var broker = null, brokerAlt = null;
+    if (amounts.chukai) {
+      broker = brokerageJudge(rent, amounts.chukai, tax, amounts.shorui || 0);
+      if (rentWarn) brokerAlt = brokerageJudge(rentWarn.altRent, amounts.chukai, tax, amounts.shorui || 0);
+    }
+    // 名前から読み取った項目の表示名
+    var meta = {};
+    CARD_ORDER.forEach(function (id) {
+      var g = agg[id];
+      if (!g) return;
+      var base = labelOf(id), m = { label: base, msgLabel: base, matched: '', byName: g.names.length > 0 };
+      if (!g.fixed && g.names.length === 1) {
+        m.label = g.names[0]; m.msgLabel = g.names[0];
+        m.matched = '名前から「' + base + '」の可能性があると読み取りました。内容を不動産会社に確かめてください。';
+      } else if (g.names.length) {
+        m.label = base + '（' + g.names.join('、') + 'を含む）';
+        m.msgLabel = m.label;   // 文面でも、読み取った名前が分かるようにする
+        m.matched = '「' + g.names.join('、') + '」は、名前から「' + base + '」の可能性があると読み取り、まとめて合計の額で判定しました。内容を不動産会社に確かめてください。';
+      }
+      meta[id] = m;
+    });
+
+    // 基準 d: 敷金・礼金・保証料・火災保険の合計。項目の区分は変えず、合計への注意として出す。
+    var bundle = 0, bundleNames = [];
+    BUNDLE_IDS.forEach(function (id) { if (amounts[id]) { bundle += amounts[id]; bundleNames.push(labelOf(id)); } });
+    var bundleLimit = rent * BUNDLE_MONTHS;
+    result.bundle = { total: bundle, limit: bundleLimit, over: bundle > bundleLimit, text: '', msg: '' };
+    if (result.bundle.over) {
+      result.bundle.text = '敷金・礼金・保証料・火災保険の合計が、家賃の' + monthsLabel(bundle, rent) + '（' + yen(bundle) + '）です。この道具の目安（5か月分、' +
+        yen(bundleLimit) + '）を' + yen(bundle - bundleLimit) + '超えています。どれを下げられるか、まとめて聞いてみてください。';
+      result.bundle.msg = bundleNames.join('・') + 'の合計（' + yen(bundle) + '）：合わせて家賃の' + monthsLabel(bundle, rent) +
+        'になります。金額や条件についてご相談できる項目があれば、教えていただけますでしょうか。';
+    }
+    var ctx = { rent: rent, mgmt: mgmt, monthly: monthly, amounts: amounts, tax: tax,
+      broker: broker, brokerAlt: brokerAlt, rentWarn: rentWarn,
+      shoruiLabel: meta.shorui ? meta.shorui.msgLabel : labelOf('shorui') };
+
+    function addCard(id, key, label, msgLabel, entered, matched, info) {
+      var j = judge(id, entered, msgLabel, ctx, info);
+      // 名前から読み取った分を含む項目は、読み取りだけで「必須のことが多い」に入れない
+      if (info && info.byName && j.category === 'required') {
+        j.category = 'check'; j.byName = true;
+        matched += '名前の読み取りだけでは種類を決めないため、「金額を確認したい」に入れています。';
+      }
+      j.id = id; j.key = key; j.label = label; j.entered = entered;
+      j.amount = (id === 'chukai' && tax === 'excl') ? broker.feeIncl : entered;   // 合計に入れる額
+      j.amountNote = (id === 'chukai' && tax === 'excl') ? '税抜' + yen(entered) + 'を税込に直した額' : '';
+      j.matched = matched || '';
+      j.note = j.note || '';
+      j.premise = j.premise || '';
+      j.askable = !!j.askable;
+      j.categoryLabel = CATEGORY[j.category];
+      j.monthsOfRent = Math.round(j.amount / rent * 10) / 10;
+      j.defaultInclude = j.category !== 'required';
+      result.cards.push(j);
+    }
+
+    CARD_ORDER.forEach(function (id) {
+      var g = agg[id], m = meta[id];
+      if (!g) return;
+      addCard(id, id, m.label, m.msgLabel, g.amount, m.matched, { byName: m.byName });
+    });
+    unknown.forEach(function (u) {
+      addCard('other', u.key, u.name, u.name, u.amount, u.guess
+        ? '名前から「' + labelOf(u.guess) + '」の可能性があると読み取りました。内容を不動産会社に確かめてください。' : '', u);
+    });
+
+    var total = result.discountTotal;
+    result.cards.forEach(function (c) {
+      total += c.amount;
+      if (c.category !== 'required') { result.checkTotal += c.amount; result.checkCount += 1; }
+    });
+    result.total = total;
+    result.negativeTotal = total < 0;
+    result.monthsOfRent = Math.round(total / rent * 10) / 10;
+    result.monthsOfMonthly = Math.round(total / monthly * 10) / 10;
+
+    // 画面に出す前提
+    var ch = result.cards.filter(function (c) { return c.id === 'chukai'; })[0];
+    if (ch && ch.taxMode === 'assumed_excl') {
+      result.premises.push('仲介手数料が税込か税抜かが決まっていません。不利な側（税抜として入力されたとみなし、税込では' + yen(ch.feeIncl) + '）で判定しています。入力欄で「税込」か「税抜」を選ぶと、この前提は消えます。');
+    }
+    if (rentWarn) result.premises.push(rentWarn.message);
+    if (unknown.some(function (u) { return u.taxRow; })) {
+      result.premises.push('「消費税」という名前の行があります。仲介手数料の消費税なら、仲介手数料の欄に税込の合計額を入れて「税込」を選び、この行は消してください。' +
+        (tax === 'excl' ? 'いまは、税抜の仲介手数料を税込に直した額と、この行とで、消費税を二重に数えている可能性があります。' : ''));
+    }
+
+    // この道具が項目を拾う基準（画面にそのまま書く）
+    function hit(code) { return result.cards.some(function (c) { return c.flags.some(function (f) { return f.code === code; }); }); }
+    result.criteria = [
+      { code: 'chukai', hit: !!ch && ch.category === 'check' && !ch.byName,
+        text: '仲介手数料（書類作成費などとの合算を含む）: 税込の額が家賃の0.55か月分を超える（承諾の確認）、1.1か月分を超える（上限の確認）。', basis: '国土交通省の告示 [2][3]' },
+      { code: 'a', hit: hit('a'), text: '敷金・礼金: それぞれ家賃の2か月分を超える。', basis: 'この道具の目安（参考: 礼金の全国平均は月額賃料の1.1か月分 [13]）' },
+      { code: 'b', hit: hit('b'), text: '火災保険料: 2万円を超える（2年分を想定）。', basis: 'この道具の目安' },
+      { code: 'c', hit: hit('c'), text: '初回保証料: 家賃＋管理費の1か月分を超える。', basis: 'この道具の目安（参考: 初回は月額賃料の30〜100%とする資料 [10]）' },
+      { code: 'd', hit: result.bundle.over, text: '敷金・礼金・保証料・火災保険の合計: 家賃の5か月分を超える（項目の区分は変えず、合計のそばに注意を1行出す）。', basis: 'この道具の目安' },
+      { code: 'e', hit: hit('e'), text: '前家賃・日割り家賃: それぞれ家賃＋管理費の1か月分を超える。', basis: 'この道具の目安' },
+      { code: 'f', hit: result.cards.some(function (c) { return c.category !== 'required' && !c.flags.length && (c.id !== 'chukai' || c.byName); }),
+        text: '金額にかかわらず拾う項目: 鍵交換費、室内消毒、24時間サポート、消火器、書類作成費、クリーニング費、害虫駆除、町会費、一覧にない項目、「その他」の欄に入れた項目（値引きを除く）。', basis: '項目の種類で判断' }
+    ];
+    if (result.cards.length && result.checkCount === 0) {
+      result.noneNote = 'この道具が決まった基準で拾った項目は0件です。金額が妥当かどうかは判断していません。' + (result.bundle.over
+        ? '項目ごとの基準には当たりませんでしたが、敷金・礼金・保証料・火災保険の合計は、この道具の目安を超えています。'
+        : '「この道具が項目を拾う基準」のどれにも当たらなかった、ということだけを示しています。');
+    }
+    return result;
+  }
+
+  function isIncluded(card, include) {
+    if (include && Object.prototype.hasOwnProperty.call(include, card.key)) return !!include[card.key];
+    return card.defaultInclude;
+  }
+
+  // 不動産会社あての確認メッセージ。include = {key: true/false}（省略時は区分どおり）。opts.example で例の印を付ける。
+  function buildMessage(result, include, opts) {
+    if (!result || !result.ok) return '';
+    var inc = result.cards.filter(function (c) { return isIncluded(c, include); });
+    // 4項目の合計（基準 d）について聞くかどうかは、利用者が選んだときだけ（初期値なし）
+    var withBundle = !!(result.bundle && result.bundle.over && include && include.bundle === true);
+    if (!inc.length && !withBundle) return '';
+    // 同じ質問になる項目（任意のことが多い項目、一覧にない項目）は、1つの箇条書きにまとめる
+    var named = function (c) { return c.label + '（' + yen(c.amount) + '）'; };
+    var opt = inc.filter(function (c) { return GROUP_OPTIONAL.indexOf(c.id) >= 0 && c.category === 'optional'; });
+    var unknown = inc.filter(function (c) { return c.id === 'other' && !c.solo; });
+    var lines = [], optDone = false, unknownDone = false;
+    inc.forEach(function (c) {
+      if (opt.length > 1 && opt.indexOf(c) >= 0) {
+        if (optDone) return;
+        optDone = true;
+        lines.push('・' + opt.map(named).join('、') + '：これらは任意でしょうか。任意の場合、外していただくことは可能でしょうか。' +
+          (opt.some(function (o) { return o.id === 'support'; }) ? 'サポートについては、契約期間もあわせて教えていただけますでしょうか。' : ''));
+      } else if (unknown.length > 1 && unknown.indexOf(c) >= 0) {
+        if (unknownDone) return;
+        unknownDone = true;
+        lines.push('・' + unknown.map(named).join('、') + '：それぞれどのような費用か、また任意かどうかを教えていただけますでしょうか。');
+      } else {
+        lines.push('・' + c.msg);
+      }
+    });
+    if (withBundle) lines.push('・' + result.bundle.msg);
+    var out = [];
+    if (opts && opts.example) out.push(EXAMPLE_MARK, '');
+    out.push(
+      'ご担当者様',
+      '',
+      'お世話になっております。',
+      '先日お送りいただいた初期費用のお見積りについて、契約の前に内容を正しく理解しておきたく、下記の点を確認させてください。',
+      '',
+      lines.join('\n'),
+      '',
+      'お手数をおかけしますが、ご確認のほどよろしくお願いいたします。'
+    );
+    return out.join('\n');
+  }
+
+  // 判定結果の一覧（持ち出し用のテキスト）
+  function buildSummary(result, opts) {
+    if (!result || !result.ok) return '';
+    var out = [];
+    if (opts && opts.example) out.push(EXAMPLE_MARK);
+    out.push('賃貸の初期費用 見積チェック（' + result.checkedOn + ' 時点の目安。AI による確認で、法律相談ではありません）');
+    out.push('家賃: ' + yen(result.rent) + ' ／ 管理費・共益費: ' + yen(result.mgmt));
+    out.push('見積の合計: ' + yen(result.total) + '（家賃の約' + result.monthsOfRent.toFixed(1) + 'か月分）');
+    result.discounts.forEach(function (d) { out.push('値引き: ' + d.name + ' ' + yen(d.amount) + '（合計から引いています）'); });
+    out.push('この道具が基準で拾った項目: ' + result.checkCount + '件、合計 ' + yen(result.checkTotal) + '（節約できる額ではなく、確認の対象になる額）');
+    if (result.noneNote) out.push(result.noneNote);
+    if (result.bundle && result.bundle.over) out.push('合計への注意: ' + result.bundle.text);
+    result.premises.forEach(function (p) { out.push('前提: ' + p); });
+    out.push('');
+    result.cards.forEach(function (c) {
+      out.push('[' + c.categoryLabel + '] ' + c.label + ' ' + yen(c.amount));
+      c.flags.forEach(function (f) { out.push('  拾った点: ' + f.text); });
+      out.push('  理由: ' + c.reason);
+      if (c.note) out.push('  補足: ' + c.note);
+      out.push('  目安: ' + c.guide);
+      out.push('  聞くとよい一言: ' + c.ask);
+    });
+    out.push('');
+    out.push('拾わなかった項目の金額が妥当だ、という意味ではありません。最終的には重要事項説明書と契約書で確認してください。');
+    return out.join('\n');
+  }
+
+  function exampleInput() {
+    var items = ITEM_DEFS.map(function (d) { return { id: d.id, key: d.id, amount: EXAMPLE.items[d.id] || '' }; });
+    EXAMPLE.others.forEach(function (o, i) { items.push({ id: 'other', key: 'ex-other:' + (i + 1), name: o.name, amount: o.amount }); });
+    return { rent: EXAMPLE.rent, mgmt: EXAMPLE.mgmt, chukaiTax: EXAMPLE.tax, items: items };
+  }
+
+  window.App = {
+    CHECKED_ON: CHECKED_ON, CATEGORY: CATEGORY, ITEM_DEFS: ITEM_DEFS, EXAMPLE: EXAMPLE, EXAMPLE_MARK: EXAMPLE_MARK,
+    parseAmount: parseAmount, brokerageLevel: brokerageLevel, brokerageJudge: brokerageJudge, classifyName: classifyName,
+    assess: assess, buildMessage: buildMessage, buildSummary: buildSummary, exampleInput: exampleInput, yen: yen
+  };
+
+  // ---------- 画面 ----------
+  // 行は作り直さない。打つたびに、その行と合計・要点・文面の「変わったところ」だけを書き換える。
+
+  var $ = function (id) { return document.getElementById(id); };
+  var state = {
+    include: {},        // 札の「質問に入れる」の選択（保存する）
+    lowRentOk: '',      // 「この金額で合っています」を押したときの家賃
+    otherSeq: 0, undo: null, storageOk: true,
+    rowUndo: null,      // 「×」で消した行（元に戻す用）
+    press: false, late: null,   // 押している間に変換が確定したとき、判定を押し終わるまで待たせる
+    example: false,     // 例を見せているか（入力と保存には触れない）
+    user: null,         // 利用者の入力の結果
+    open: { user: null, ex: null },   // 開いている札の行
+    composing: null,    // 変換中（未確定）の欄
+    hold: null,         // いま打っている欄（桁の途中で注意を出さない）
+    copied: null,       // 最後にコピーした（またはしようとした）文面
+    critOpen: null, wasZero: null, count: null, sig: {}
+  };
+  var rows = { user: [], ex: [] };   // 画面の行
+  var exResult = null, holdTimer = 0, sayTimer = 0;
+  var NONE = '－';
+
+  function h(tag, attrs, kids) {
+    var e = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      var v = attrs[k];
+      if (v === null || v === undefined || v === false) return;
+      if (k === 'class') e.className = v;
+      else if (k === 'text') e.textContent = v;
+      else e.setAttribute(k, v === true ? '' : v);
+    });
+    (kids || []).forEach(function (c) {
+      if (c === null || c === undefined) return;
+      e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+    });
+    return e;
+  }
+  function each(list, fn) { Array.prototype.forEach.call(list, fn); }
+  function setText(el, t) { if (el.textContent !== t) el.textContent = t; }
+  function show(el, on) { if (el.hidden === !!on) el.hidden = !on; }
+  function attr(el, name, v) { if (el.getAttribute(name) !== v) el.setAttribute(name, v); }
+  function tog(el, cls, on) { if (el.classList.contains(cls) !== !!on) el.classList.toggle(cls, !!on); }
+  // 中身が前と同じなら作り直さない
+  function changed(name, value) {
+    var s = JSON.stringify(value);
+    if (state.sig[name] === s) return false;
+    state.sig[name] = s;
+    return true;
+  }
+
+  // やさしい日本語の1行。parts = 文字列 または [漢字, よみ]
+  function easyLine(parts, cls) {
+    var p = h('p', { class: cls });
+    parts.forEach(function (x) {
+      if (typeof x === 'string') p.appendChild(document.createTextNode(x));
+      else p.appendChild(h('ruby', null, [x[0], h('rt', { text: x[1] })]));
+    });
+    return p;
+  }
+
+  // ---- 行 ----
+
+  function moreButton(cls, name, tipId) {
+    var mk = h('span', { class: 'mk' }), inq = h('span', { class: 'in', text: '質問', hidden: true });
+    var b = h('button', { type: 'button', class: cls, 'aria-expanded': 'false', 'aria-controls': tipId, hidden: true }, [
+      name ? h('span', { class: 'u j', text: name }) : null,
+      h('span', { class: 'sub' }, [mk, inq, h('span', { class: 'chev', 'aria-hidden': 'true', text: '▾' })])
+    ]);
+    return { b: b, mk: mk, inq: inq };
+  }
+
+  // 一覧の項目の行（例では入力欄の代わりに金額だけを出す）
+  function fixedRow(d, ex) {
+    var pre = ex ? 'ex-' : '', tipId = pre + 'tip-' + d.id;
+    var m = moreButton('lb', d.label, tipId), r = { key: d.id, id: d.id, label: d.label, more: m, tip: h('div', { class: 'tip', id: tipId, hidden: true }) };
+    if (ex) {
+      r.amt = h('span', { class: 'v' });
+    } else {
+      r.input = h('input', { type: 'text', inputmode: 'numeric', enterkeyhint: 'next', autocomplete: 'off', id: 'f-' + d.id,
+        'data-item': d.id, 'aria-label': d.label, 'aria-describedby': 'sub-' + d.id + ' err-' + d.id });
+      r.name = h('label', { class: 'lb', 'for': 'f-' + d.id }, [h('span', { class: 'u', text: d.label }), h('span', { class: 'sub', id: 'sub-' + d.id, text: d.hint })]);
+      r.err = h('p', { class: 'err', id: 'err-' + d.id, hidden: true });
+    }
+    r.root = h('div', { class: 'ln blank', id: pre + 'row-' + d.id, 'data-row': d.id }, [
+      h('div', { class: 'l1' }, [r.name, m.b, h('span', { class: 'amt' }, [r.input || r.amt, h('span', { class: 'yen', text: '円' })])]),
+      r.err, !ex && d.id === 'chukai' ? taxRow(r) : null, r.tip
+    ]);
+    return r;
+  }
+
+  function taxRow(r) {
+    var radio = function (value, id, text) {
+      return h('label', { class: 'radio' }, [h('input', { type: 'radio', name: 'chukai-tax', value: value, id: id }), text]);
+    };
+    r.taxNote = h('p', { class: 'taxnote', id: 'tax-note', text: '見積書で確かめて選んでください。決まるまでは、不利な側（税抜とみなす）で判定します。' });
+    r.tax = h('div', { class: 'taxrow unset', role: 'radiogroup', 'aria-labelledby': 'tax-legend' }, [
+      h('span', { class: 'lg', id: 'tax-legend', text: 'この金額は' }),
+      radio('incl', 'tax-incl', '税込'), radio('excl', 'tax-excl', '税抜'), radio('unknown', 'tax-unknown', 'わからない'), r.taxNote
+    ]);
+    return r.tax;
+  }
+
+  // 足した行（名前と金額）
+  function otherRow(name, amount) {
+    state.otherSeq += 1;
+    var key = 'other:' + state.otherSeq, tipId = 'tip-' + key;
+    var m = moreButton('lb more', '', tipId), r = { key: key, other: true, more: m, tip: h('div', { class: 'tip', id: tipId, hidden: true }) };
+    r.name = h('input', { type: 'text', class: 'nm', enterkeyhint: 'next', autocomplete: 'off', 'data-other-name': key, placeholder: '名前（例: 町会費）', 'aria-label': '「その他」の欄の名前', maxlength: '40' });
+    r.input = h('input', { type: 'text', inputmode: 'text', enterkeyhint: 'next', autocomplete: 'off', 'data-other-amount': key, 'aria-label': '「その他」の欄の金額', 'aria-describedby': 'err-' + key });
+    r.err = h('p', { class: 'err', id: 'err-' + key, hidden: true });
+    r.sub = h('p', { class: 'sub subtxt', hidden: true, text: '値引きとして、合計から引いています。' });
+    r.root = h('div', { class: 'ln other', id: 'row-' + key, 'data-row': key, 'data-other-row': key }, [
+      h('div', { class: 'l1' }, [h('span', { class: 'nmbox u j' }, [r.name]), h('span', { class: 'amt' }, [r.input, h('span', { class: 'yen', text: '円' })]),
+        h('button', { type: 'button', class: 'del', 'data-del': key, 'aria-label': 'この行を消す', text: '×' })]),
+      r.err, r.sub, m.b, r.tip
+    ]);
+    r.name.value = name || '';
+    r.input.value = amount || '';
+    $('other-rows').appendChild(r.root);
+    rows.user.push(r);
+    return r;
+  }
+
+  function exampleRows() {
+    var box = $('rows-ex'), inp = exampleInput();
+    var stat = function (label, value) {
+      return h('div', { class: 'ln' }, [h('div', { class: 'l1' }, [h('span', { class: 'lb flat' }, [h('span', { class: 'u', text: label })]),
+        h('span', { class: 'amt' }, [h('span', { class: 'v', text: value }), h('span', { class: 'yen', text: '円' })])])]);
+    };
+    var num = function (n) { return yen(n).replace('円', ''); };
+    exResult = assess(inp);
+    box.appendChild(h('div', { class: 'tbl' }, [stat('家賃（月額）', num(exResult.rent)), stat('管理費・共益費（月額）', num(exResult.mgmt))]));
+    var t = h('div', { class: 'tbl' }, [h('div', { class: 'th', 'aria-hidden': 'true' }, [h('span', { text: '見積の項目' }), h('span', { text: '金額' })])]);
+    exResult.cards.forEach(function (c) {
+      var r = fixedRow({ id: c.key, label: c.label, hint: '' }, true);
+      r.amt.textContent = num(c.amount);
+      rows.ex.push(r);
+      t.appendChild(r.root);
+      patchRow(r, c, exResult, true);
+    });
+    box.appendChild(t);
+  }
+
+  // ---- 入力を読む・保存する ----
+
+  function taxValue() {
+    var el = document.querySelector('input[name="chukai-tax"]:checked');
+    return el ? el.value : '';
+  }
+
+  function others() { return rows.user.filter(function (r) { return r.other; }); }
+
+  function readForm() {
+    var items = ITEM_DEFS.map(function (d) { return { id: d.id, key: d.id, amount: $('f-' + d.id).value }; });
+    var add = others().map(function (r) { return { id: 'other', key: r.key, name: r.name.value, amount: r.input.value }; });
+    var rentRaw = $('f-rent').value;
+    return { rent: rentRaw, mgmt: $('f-mgmt').value, chukaiTax: taxValue(),
+      lowRentOk: state.lowRentOk !== '' && state.lowRentOk === normalize(rentRaw),
+      items: items.concat(add), others: add };
+  }
+
+  // 保存・元に戻す用の写し。足した行のキーは並び順に付け直す。
+  function snapshot() {
+    var f = readForm(), items = {}, keyMap = {}, include = {};
+    ITEM_DEFS.forEach(function (d) { items[d.id] = $('f-' + d.id).value; });
+    f.others.forEach(function (o, i) { keyMap[o.key] = 'other:' + (i + 1); });
+    Object.keys(state.include).forEach(function (k) {
+      if (k.indexOf('other:') === 0) { if (keyMap[k]) include[keyMap[k]] = state.include[k]; }
+      else include[k] = state.include[k];
+    });
+    return { v: 2, rent: f.rent, mgmt: f.mgmt, tax: f.chukaiTax, items: items,
+      others: f.others.map(function (o) { return { name: o.name, amount: o.amount }; }), include: include };
+  }
+
+  function fill(data) {
+    data = data || {};
+    $('f-rent').value = data.rent || '';
+    $('f-mgmt').value = data.mgmt || '';
+    ITEM_DEFS.forEach(function (d) { $('f-' + d.id).value = (data.items && data.items[d.id]) || ''; });
+    each(document.querySelectorAll('input[name="chukai-tax"]'), function (r) { r.checked = (r.value === data.tax); });
+    rows.user = rows.user.filter(function (r) { return !r.other; });
+    $('other-rows').textContent = '';
+    state.otherSeq = 0;
+    (data.others || []).forEach(function (o) { otherRow(o.name, o.amount); });
+    state.include = data.include || {};
+    state.lowRentOk = '';
+    state.open.user = null;
+    state.hold = null;
+  }
+
+  function isBlank(snap) {
+    if (snap.rent || snap.mgmt || snap.tax) return false;
+    for (var k in snap.items) if (snap.items[k]) return false;
+    return !snap.others.some(function (o) { return o.name || o.amount; });
+  }
+
+  // 保存の中身を、形を確かめてから使う。形が合わなければ null。
+  function sanitize(data) {
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+    var s = function (v) { return (typeof v === 'string' || typeof v === 'number') ? String(v).slice(0, 60) : ''; };
+    var out = { rent: s(data.rent), mgmt: s(data.mgmt), items: {}, others: [], include: {},
+      tax: (data.tax === 'incl' || data.tax === 'excl' || data.tax === 'unknown') ? data.tax : '' };
+    var items = (data.items && typeof data.items === 'object' && !Array.isArray(data.items)) ? data.items : {};
+    ITEM_DEFS.forEach(function (d) { out.items[d.id] = s(items[d.id]); });
+    if (data.others !== undefined && !Array.isArray(data.others)) return null;
+    (data.others || []).slice(0, 30).forEach(function (o) {
+      if (o && typeof o === 'object') out.others.push({ name: s(o.name), amount: s(o.amount) });
+    });
+    if (data.include && typeof data.include === 'object' && !Array.isArray(data.include)) {
+      Object.keys(data.include).slice(0, 100).forEach(function (k) {
+        if (typeof data.include[k] === 'boolean') out.include[k] = data.include[k];
+      });
+    }
+    return out;
+  }
+
+  function save() {
+    try {
+      var snap = snapshot();
+      if (isBlank(snap)) window.localStorage.removeItem(STORAGE_KEY);
+      else window.localStorage.setItem(STORAGE_KEY, JSON.stringify(snap));
+    } catch (e) { /* 保存できない環境でもそのまま使える */ }
+  }
+
+  // {data, broken}。壊れた保存は消して、空の状態で始める。
+  function load() {
+    var raw = null;
+    try { raw = window.localStorage.getItem(STORAGE_KEY); } catch (e) { return { data: null, broken: false }; }
+    if (!raw) return { data: null, broken: false };
+    var data = null;
+    try { data = sanitize(JSON.parse(raw)); } catch (e) { data = null; }
+    if (!data) {
+      try { window.localStorage.removeItem(STORAGE_KEY); } catch (e2) { /* 何もしない */ }
+      return { data: null, broken: true };
+    }
+    return { data: data, broken: false };
+  }
+
+  function storageWorks() {
+    try {
+      var k = STORAGE_KEY + '_probe';
+      window.localStorage.setItem(k, '1');
+      window.localStorage.removeItem(k);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  // ---- 書き換え ----
+
+  // 行の区分・線・札。card が無ければ、線の無い行に戻す。
+  function patchRow(r, card, result, ex) {
+    var cat = card ? card.category : '';
+    var cls = 'ln' + (r.other ? ' other' : '') + (cat ? ' ' + cat : '') + (!card && !(r.input && r.input.value.trim()) && !(r.other && r.name.value.trim()) ? ' blank' : '');
+    if (!card && state.open[ex ? 'ex' : 'user'] === r.key) state.open[ex ? 'ex' : 'user'] = null;
+    var on = !!card && state.open[ex ? 'ex' : 'user'] === r.key;
+    if (on) cls += ' on';
+    if (r.root.className !== cls) r.root.className = cls;
+    if (r.name && !r.other && !r.name.hidden && card) r.more.b.style.minHeight = r.name.offsetHeight ? r.name.offsetHeight + 'px' : '';   // 行の高さを変えない（下の行を動かさない）
+    if (r.name && !r.other) show(r.name, !card);
+    show(r.more.b, !!card);
+    show(r.tip, on);
+    attr(r.more.b, 'aria-expanded', on ? 'true' : 'false');
+    r.card = card || null;
+    if (!card) { if (r.tip.firstChild) r.tip.textContent = ''; r.sig = ''; return; }
+    var joined = r.other && card.key !== r.key && card.label !== r.name.value.trim();
+    setText(r.more.mk, card.categoryLabel + (joined ? '（まとめて判定）' : ''));
+    var sig = JSON.stringify([card.key, card.label, card.amount, card.amountNote, card.matched, card.premise, card.flags, card.reason, card.note, card.guide, card.ask, cat]);
+    if (r.sig !== sig) { r.sig = sig; fillTip(r, card, ex); }
+    patchAsk(r, card, ex);
+  }
+
+  function para(cls, title, text) {
+    return h('p', { class: cls }, [title ? h('span', { class: 't', text: title }) : null, text]);
+  }
+
+  // 札の中身。例の札は、質問に入れるかどうかを変えられない。
+  function fillTip(r, c, ex) {
+    r.tip.textContent = '';
+    // [11] は、契約の前に書類と特約を確かめることの資料。消毒やサポートが任意かどうかは書かれていないので、「出典」と分けて出す。
+    var list = c.sources || [], aside = GROUP_OPTIONAL.indexOf(c.id) >= 0 ? list.filter(function (n) { return n === 11; }) : [];
+    var srcLine = function (title, ns, cls) {
+      return ns.length ? h('p', { class: cls || 'src' }, [h('span', { text: title })].concat(ns.map(function (n) { return h('a', { href: '#src-' + n, text: '[' + n + ']' }); }))) : null;
+    };
+    var src = srcLine('出典', list.filter(function (n) { return aside.indexOf(n) < 0; }));
+    var src2 = srcLine('参考: 契約の前に特約などを確かめること（任意かどうかの資料ではありません）', aside, 'src aside');
+    r.tg = h('button', { type: 'button', class: 'btn tg', 'data-ask': c.key, disabled: ex });
+    r.tgmsg = h('p', { class: 'tgmsg', hidden: true });
+    [
+      h('p', { class: 'k', text: c.categoryLabel }),
+      c.matched ? h('p', { class: 'matched', text: c.matched }) : null,
+      c.amountNote ? h('p', { class: 'matched', text: yen(c.amount) + '（' + c.amountNote + '）で判定しています。' }) : null,
+      c.premise ? h('p', { class: 'premise', text: c.premise }) : null,
+      c.flags.length ? h('ul', { class: 'flags' }, c.flags.map(function (f) { return h('li', { text: f.text }); })) : null,
+      para('reason', '理由', c.reason),
+      h('div', { class: 'q' }, [h('span', { class: 't', text: '不動産会社に聞くとよい一言' }), h('p', { class: 'ask', text: c.ask })]),
+      h('div', { class: 'act' }, [
+        c.askable && c.category === 'required' ? h('p', { class: 'more', text: '金額にかかわらず、聞いてよい項目です。質問に入れるかどうかは、ご自身で選んでください。' }) : null,
+        r.tg, r.tgmsg]),
+      para('more guide', '金額の目安（相場の断定ではありません）', c.guide),
+      c.note ? para('more note2', '補足', c.note) : null,
+      src, src2
+    ].forEach(function (x) { if (x) r.tip.appendChild(x); });
+  }
+
+  // 「質問に入れる」の状態（行の札印とボタン）
+  function patchAsk(r, card, ex) {
+    var inc = isIncluded(card, ex ? {} : state.include);
+    show(r.more.inq, inc);
+    attr(r.tg, 'data-on', inc ? '1' : '0');
+    setText(r.tg, inc ? '✓ 質問に入っています（押すと外す）' : '＋ 質問に入れる');
+    if (ex) { setText(r.tgmsg, '例では変えられません。'); show(r.tgmsg, true); }
+  }
+
+  // 利用者の行と、結果の項目を結び付ける
+  function patchRows(result) {
+    var by = {}, used = {};
+    result.cards.forEach(function (c) { by[c.key] = c; });
+    rows.user.forEach(function (r) {
+      var c = null;
+      if (!r.other) {
+        var p = parseAmount(r.input.value);
+        if (p.ok && p.value > 0) c = by[r.id] || null;
+      } else {
+        var q = parseAmount(r.input.value, { allowNegative: true });
+        if (q.ok && q.value > 0) c = by[r.key] || by[classifyName(r.name.value.trim())] || null;
+        show(r.sub, q.ok && q.value < 0);
+      }
+      patchRow(r, c, result, false);
+      tog(r.tip, 'dup', !!c && !!used[c.key]);   // 同じ札が2つの行に付くとき、印刷では1つだけ
+      if (c) used[c.key] = true;
+    });
+    show($('other-note'), others().length > 0);
+    show($('other-head'), others().length > 0);
+    // 税込・税抜の選択
+    var ch = rows.user.filter(function (r) { return r.id === 'chukai'; })[0], tax = taxValue();
+    tog(ch.tax, 'unset', tax !== 'incl' && tax !== 'excl');
+    each(ch.tax.querySelectorAll('input'), function (i) { tog(i.parentNode, 'yes', i.checked); });
+  }
+
+  // 入力欄の下の案内。戻り値 = 直すところの一覧（{key, input}）
+  function patchErrors(result) {
+    var byField = {}, pending = {}, list = [];
+    result.errors.forEach(function (e) { byField[e.field] = e; });
+    result.pendingNames.forEach(function (p) { pending[p.key] = true; });
+    var fields = [{ key: 'rent', input: $('f-rent'), err: $('err-rent') }, { key: 'mgmt', input: $('f-mgmt'), err: $('err-mgmt') }].concat(rows.user);
+    var low = false;
+    fields.forEach(function (f) {
+      var e = byField[f.key], msg = e ? e.message : '', soft = '';
+      if (e && f.key === 'rent' && e.code === 'empty' && !hasAmount(result)) msg = '';   // ほかに何も入れていなければ、まだ言わない
+      if (e && state.hold === f.key && (e.code === 'low_rent' || /^[-−－ー▲△+＋¥￥\\]$/.test(f.input.value.trim()))) msg = '';   // 桁や符号の途中
+      else if (e && e.code === 'low_rent') low = true;
+      if (!msg && pending[f.key]) soft = '金額を入れると、結果に出ます。';
+      attr(f.err, 'class', soft ? 'err soft' : 'err');
+      setText(f.err, msg || soft);
+      show(f.err, !!(msg || soft));
+      if (msg) { attr(f.input, 'aria-invalid', 'true'); list.push(f); } else f.input.removeAttribute('aria-invalid');
+    });
+    show($('btn-lowrent-ok'), low);
+    setText($('warn-rent'), result.rentWarning ? result.rentWarning.message : '');
+    show($('warn-rent'), !!result.rentWarning);
+    return list;
+  }
+
+  function hasAmount(result) {
+    return result.total !== 0 || rows.user.some(function (r) { return r.input.value.trim() !== ''; });
+  }
+
+  // 上の帯: 拾った数と合計、次にすること
+  function patchBar(r, bad, ex) {
+    var n = r.checkCount, ok = r.ok && r.cards.length > 0, b = '', s = '', go = '', goLabel = '';
+    if (ok) {
+      b = n > 0 ? '拾った項目の合計 ' : '拾った項目は0件です';
+      s = n > 0 ? '節約できる額ではなく、確認の対象になる額です。' : r.bundle.over
+        ? 'ただし、4項目の合計が目安を超えています。' : '金額が妥当かどうかは判断していません。';
+    } else if (!r.ok && (hasAmount(r) || $('f-rent').value.trim() !== '')) {
+      b = $('f-rent').value.trim() !== '' && bad.length ? '家賃の金額を確かめてください' : '家賃（月額）を入れてください';
+      s = '家賃をもとに、線を引きます。';
+    } else if (r.ok) {
+      b = '見積の金額を入れてください'; s = r.discounts.length ? '値引きだけが入っています。項目の金額も入れてください。' : '見積に無い行は、空欄のままで構いません。';
+    } else {
+      b = 'まず、家賃（月額）を入れる'; s = '続けて、見積書にある行の金額を写します。';
+    }
+    if (!ex && bad.length) {
+      go = bad[0].key; goLabel = '直す';
+      if (r.ok) s = '直すところが' + bad.length + '件あります。その額は、合計に入っていません。';
+      else if (go === 'rent' && $('f-rent').value.trim() === '') goLabel = '家賃へ';
+    } else if (ok && messageOf(r, ex)) { go = 'letter'; goLabel = '文面へ'; }
+    if (changed('bar', [b, s, ex, ok, n, r.checkTotal])) {
+      var t = $('bar-text'); t.textContent = '';
+      t.appendChild(h('b', null, [b, ok && n > 0 ? h('span', { id: 'out-check-total', text: yen(r.checkTotal) }) : null]));
+      t.appendChild(document.createTextNode((ex ? 'これは例です。' : '') + s));
+      $('bar').classList.toggle('is-ex', ex);
+    }
+    var g = $('bar-go'); setText(g, goLabel); show(g, !!go); g.setAttribute('data-go', go);
+    var c = $('out-check-count'), ring = $('ring'), count = ok ? n : null;
+    if (state.count !== count) {
+      state.count = count;
+      c.textContent = '';
+      if (count === null) c.textContent = NONE;
+      else { c.appendChild(document.createTextNode(String(n))); c.appendChild(h('small', { text: '件' })); }
+      ring.className = 'ring' + (n > 0 && ok ? '' : ' off');
+      if (n > 0 && ok) { void ring.offsetWidth; ring.className = 'ring draw'; }
+    }
+  }
+
+  // 合計と、そのそばの注意
+  function patchTotal(r, bad, ex) {
+    var ok = r.ok && (r.cards.length > 0 || r.discounts.length > 0);
+    setText($('out-total'), ok ? yen(r.total) : NONE);
+    var m = '';
+    if (ok) m = r.negativeTotal
+      ? '値引きの合計が、項目の合計より大きくなっています。入力した金額を確かめてください。'
+      : r.monthsOfRent >= 100
+        ? '家賃の100か月分以上です。家賃の欄の金額を確かめてください。'
+        : '家賃の約' + r.monthsOfRent.toFixed(1) + 'か月分' + (r.mgmt > 0 ? '（家賃＋管理費では約' + r.monthsOfMonthly.toFixed(1) + 'か月分）' : '');
+    else if (!r.ok && hasAmount(r)) m = '家賃（月額）を正しく入れると、合計と線が出ます。';
+    setText($('out-months'), m); show($('out-months'), !!m);
+    var d = ok && r.discounts.length ? '値引き ' + yen(r.discountTotal) + '（' + r.discounts.map(function (x) { return x.name; }).join('、') + '）を引いた額です。' : '';
+    setText($('out-discount'), d); show($('out-discount'), !!d);
+    var w = !ex && r.ok && bad.length ? '入力に直すところが' + bad.length + '件あります。直すまで、その項目は合計に入っていません。' : '';
+    setText($('result-warn'), w); show($('result-warn'), !!w);
+
+    var over = !!(r.bundle && r.bundle.over);
+    show($('bundle-note'), over);
+    if (over) {
+      setText($('bundle-text'), r.bundle.text);
+      show($('bundle-discount'), r.discounts.length > 0);
+      var cb = $('bundle-inc');
+      cb.disabled = ex;
+      cb.checked = !ex && state.include.bundle === true;
+      $('bundle-label').classList.toggle('yes', cb.checked);
+    }
+    if (changed('premises', r.premises)) {
+      var ul = $('premises'); ul.textContent = '';
+      r.premises.forEach(function (p) { ul.appendChild(h('li', { text: p })); });
+    }
+    show($('premises'), r.premises.length > 0);
+  }
+
+  function jumpItem(c) {
+    return h('li', { class: c.category }, [h('button', { type: 'button', class: 'jump', 'data-jump': c.key }, [
+      h('span', { class: 'nm2' }, [h('span', { class: 'u j', text: c.label }), h('span', { class: 'sr', text: ' ' + c.categoryLabel })]),
+      h('span', { class: 'am', text: yen(c.amount) })
+    ])]);
+  }
+
+  // 要点（付箋）と、基準の一覧
+  function patchDigest(r, ex) {
+    var ok = r.ok && r.cards.length > 0, n = r.checkCount, over = !!(r.bundle && r.bundle.over), msg = ok && messageOf(r, ex) !== '';
+    show($('digest'), ok);
+    show($('crit-wrap'), ok);
+    if (!ok) return;
+    if (changed('easy', [n, r.checkTotal, over, ex, msg])) {
+      var e = $('easy'); e.textContent = '';
+      e.appendChild(h('p', { class: 'ttl', text: 'やさしい にほんご' }));
+      var add = function (parts, cls) { e.appendChild(easyLine(parts, cls)); };
+      if (n > 0) {
+        add(['お', ['店', 'みせ'], 'に ', ['聞', 'き'], 'いたほうが いい ものが ' + n, ['個', 'こ'], ' あります。']);
+        add([['合', 'あ'], 'わせて ' + yen(r.checkTotal).replace('円', ''), ['円', 'えん'], 'です。', ['安', 'やす'], 'く なるかは まだ わかりません。']);
+        if (ex) add(['これは ', ['例', 'れい'], 'です。あなたの ', ['見積', 'みつもり'], 'では ありません。']);
+        else if (!msg) add([['質問', 'しつもん'], 'を ', ['選', 'えら'], 'ぶと、お', ['店', 'みせ'], 'に ', ['送', 'おく'], 'る ', ['文', 'ぶん'], 'が できます。'], 'no-print');
+        else add([['下', 'した'], 'の ボタンで、お', ['店', 'みせ'], 'に ', ['送', 'おく'], 'る ', ['文', 'ぶん'], 'を コピー できます。'], 'no-print');
+      } else {
+        add(['この ', ['道具', 'どうぐ'], 'が ', ['見', 'み'], 'つけた ものは 0', ['個', 'こ'], 'です。']);
+        add([['金額', 'きんがく'], 'が ', ['高', 'たか'], 'いか どうかは ', ['調', 'しら'], 'べて いません。']);
+        add([['気', 'き'], 'になる ものは、お', ['店', 'みせ'], 'に ', ['聞', 'き'], 'いて ください。']);
+      }
+      if (over) add(['4つの お', ['金', 'かね'], 'を ', ['合', 'あ'], 'わせると、この ', ['道具', 'どうぐ'], 'の ', ['目安', 'めやす'], 'より ', ['多', 'おお'], 'いです。']);
+    }
+    var picked = r.cards.filter(function (c) { return c.category !== 'required'; });
+    var top = picked.slice().sort(function (a, b) { return b.amount - a.amount; }).slice(0, 3);
+    show($('top3-wrap'), top.length > 0);
+    if (changed('top3', top.map(function (c) { return [c.key, c.label, c.amount, c.category]; }))) {
+      setText($('top3-title'), '金額の大きい順（上位' + top.length + '件）');
+      var ol = $('digest-top3'); ol.textContent = '';
+      top.forEach(function (c) { ol.appendChild(jumpItem(c)); });
+    }
+    var ask = r.cards.filter(function (c) { return c.category === 'required' && c.askable; });
+    show($('askable'), ask.length > 0);
+    if (changed('ask', ask.map(function (c) { return [c.key, c.label, c.amount]; }))) {
+      var ul = $('askable-list'); ul.textContent = '';
+      ask.forEach(function (c) { ul.appendChild(jumpItem(c)); });
+    }
+    setText($('out-check-note'), n > 0
+      ? '拾わなかった項目の金額が妥当だ、という意味ではありません。'
+      : r.noneNote);
+
+    // 0件になった（または0件でなくなった）ときは、基準の一覧の開け閉めを初めの状態に戻す。0件のときは開いて見せる。
+    if (state.wasZero !== (n === 0)) { state.wasZero = (n === 0); state.critOpen = null; }
+    openCrit(state.critOpen === null ? n === 0 : state.critOpen);
+    if (changed('crit', r.criteria)) {
+      var cl = $('crit-list'); cl.textContent = '';
+      r.criteria.forEach(function (c) {
+        cl.appendChild(h('li', { class: c.hit ? 'hit' : null, 'data-crit': c.code, 'data-hit': c.hit ? '1' : '0',
+          text: (c.hit ? '【当たり】' : '【当たらず】') + c.text + '根拠: ' + c.basis + '。' }));
+      });
+    }
+  }
+
+  function openCrit(open) {
+    var body = $('crit-body');
+    if (open) body.removeAttribute('data-closed'); else body.setAttribute('data-closed', '');
+    $('crit-toggle').setAttribute('aria-expanded', open ? 'true' : 'false');
+    setText($('crit-mark'), open ? '閉じる' : '開く');
+  }
+
+  function messageOf(r, ex) { return buildMessage(r, ex ? {} : state.include, { example: ex }); }
+
+  // 文面（便箋）。mark = 札で足したときだけ、増えた行に色を付ける
+  function patchLetter(r, ex, mark) {
+    var text = messageOf(r, ex), box = $('msg-text'), before = state.sig.msg || '';
+    // 質問の数は、文面の箇条書きの数。似た質問は1行にまとまるので、項目の数も添える
+    var items = r.ok ? r.cards.filter(function (c) { return isIncluded(c, ex ? {} : state.include); }).length : 0;
+    var sum = !ex && r.ok && r.bundle && r.bundle.over && state.include.bundle === true ? 1 : 0;
+    var lines = text ? text.split('\n').filter(function (l) { return l.charAt(0) === '・'; }).length : 0;
+    setText($('msg-count'), text ? '質問 ' + lines + '件' + (lines === items + sum ? '' : '（' + items + '項目分' + (sum ? 'と合計' : '') + '）') : '');
+    var hint = text || (r.ok && r.cards.length
+      ? '質問に入れる行がありません。行を押して、札の「質問に入れる」を選ぶと、ここに文面ができます。'
+      : '見積の金額を入れると、不動産会社に送る文面がここにできます。');
+    if (hint !== before) {
+      state.sig.msg = hint;
+      box.textContent = '';
+      if (mark && text) {
+        var old = before.split('\n');
+        text.split('\n').forEach(function (line, i) {
+          if (i) box.appendChild(document.createTextNode('\n'));
+          box.appendChild(line.charAt(0) === '・' && old.indexOf(line) < 0 ? h('span', { class: 'new', text: line }) : document.createTextNode(line));
+        });
+      } else box.textContent = hint;
+    }
+    // コピーしたあとで中身が変わったら、「コピーしました」と代わりの欄を片づける
+    if (state.copied && (ex || state.copied.text !== (state.copied.kind === 'msg' ? text : buildSummary(r)))) {
+      state.copied = null;
+      show($('copy-fallback'), false);
+      setText($('copy-status'), '');
+    }
+    $('btn-copy-msg').disabled = !text || ex;
+    $('btn-copy-summary').disabled = !(r.ok && r.cards.length) || ex;
+    $('btn-print').disabled = ex;
+    show($('lock-note'), ex);
+    show($('example-msg-banner'), ex);
+    show($('msg-note'), !ex);
+  }
+
+  function shown() { return state.example ? exResult : state.user; }
+
+  // 全部の「変わったところ」を書き換える。入力欄には触れない。
+  function patch(mark) {
+    state.user = assess(readForm());
+    var bad = patchErrors(state.user), ex = state.example, r = shown();
+    each(document.querySelectorAll('.amt input'), function (i) { tog(i, 'has', i.value.trim() !== ''); });
+    patchRows(state.user);
+    if (ex) rows.ex.forEach(function (x) { patchRow(x, x.card, r, true); });
+    patchBar(r, bad, ex);
+    patchTotal(r, bad, ex);
+    patchDigest(r, ex);
+    patchLetter(r, ex, mark);
+    document.documentElement.style.setProperty('--barh', $('bar').offsetHeight + 'px');
+    sayLater(r, ex);
+  }
+
+  // 読み上げは、打ち終わってから1回だけ
+  function say(t) { clearTimeout(sayTimer); setText($('live'), t); }
+  function sayLater(r, ex) {
+    clearTimeout(sayTimer);
+    if (ex || !r.ok || !r.cards.length) return;
+    sayTimer = setTimeout(function () {
+      setText($('live'), '見積の合計 ' + yen(r.total) + '。拾った項目 ' + r.checkCount + '件、' + yen(r.checkTotal) + '。');
+    }, 1200);
+  }
+
+  // fn の前後で、el の画面上の位置を変えない（上の札が閉じても、押した行が逃げない）
+  function hold(el, fn) {
+    var a = el.getBoundingClientRect().top;
+    fn();
+    if (!el.getClientRects().length) return;
+    var d = el.getBoundingClientRect().top - a;
+    if (Math.abs(d) > 1) window.scrollBy(0, d);
+  }
+  function calm() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  function scrollBy(d) {
+    if (Math.abs(d) < 2) return;
+    try { window.scrollBy({ top: d, behavior: calm() ? 'auto' : 'smooth' }); } catch (e) { window.scrollBy(0, d); }
+  }
+  function topLimit() { var b = $('bar').getBoundingClientRect(); return b.bottom > 0 && b.top < 40 ? b.bottom + 8 : 12; }
+
+  // 行の札を開け閉めする（開くのは1つだけ）
+  function toggleTip(r, only) {
+    var kind = state.example ? 'ex' : 'user', open = state.open[kind] === r.key && !only ? null : r.key;
+    hold(r.root, function () {
+      state.open[kind] = open;
+      if (r.tgmsg && !state.example) show(r.tgmsg, false);
+      rows[kind].forEach(function (x) { patchRow(x, x.card, null, state.example); });
+    });
+    if (open) {   // 札の下が隠れるときは、行が帯に隠れない所まで送る
+      var tip = r.tip.getBoundingClientRect(), over = tip.bottom + 12 - window.innerHeight;
+      if (over > 0) scrollBy(Math.min(over, r.root.getBoundingClientRect().top - topLimit()));
+    }
+  }
+
+  function findRow(key) {
+    var list = rows[state.example ? 'ex' : 'user'];
+    return list.filter(function (r) { return r.card && r.card.key === key; })[0] || null;
+  }
+
+  // コピー。失敗したら、ボタンのすぐ下に選択済みの欄を出す。
+  function copyText(kind, text, okMessage) {
+    state.copied = { kind: kind, text: text };
+    var status = $('copy-status'), wrap = $('copy-fallback');
+    function fallback() {
+      var ta = $('copy-fallback-text');
+      wrap.hidden = false;
+      ta.value = text;
+      ta.focus();
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (e) { /* 古い環境向け */ }
+      status.textContent = '';
+    }
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(text).then(function () {
+          wrap.hidden = true;
+          status.textContent = okMessage;
+        }, fallback);
+      } else {
+        fallback();
+      }
+    } catch (e) { fallback(); }
+  }
+
+  function toolStatus(text, undoable) {
+    var s = $('tool-status');
+    s.textContent = text;
+    if (undoable) s.appendChild(h('button', { type: 'button', class: 'btn quiet', id: 'btn-undo', text: '元に戻す' }));
+  }
+
+  // 例は見るだけ。入力欄の行を隠し、書き込めない別の行を出す。
+  function setExample(on) {
+    if (state.example === on) return;
+    state.example = on;
+    if (on && !exResult) exampleRows();
+    if (on) state.open.ex = null;
+    each([$('form'), $('paper-tools')], function (el) { show(el, !on); });
+    show($('rows-ex'), on);
+    show($('stamp'), on);
+    show($('example-banner'), on);
+    setText($('btn-example'), on ? '例を閉じる' : '例を見る');
+    $('form-status').textContent = '';
+    if (!state.undo) toolStatus('', false);   // 「元に戻す」は、例を見て戻ってきても使える
+    show($('tool-status'), !on);
+    state.count = undefined;
+    patch();
+    say(on ? '例を表示しました。あなたの見積ではありません。' : '例を閉じました。あなたの入力に戻りました。');
+  }
+
+  // Enter で次の欄へ（変換の確定の Enter では動かさない）
+  function nextField(el) {
+    var list = [];
+    each(document.querySelectorAll('#form input[type="text"]'), function (i) { list.push(i); });
+    var n = list[list.indexOf(el) + 1];
+    if (n) n.focus(); else el.blur();
+  }
+
+  function fieldKey(el) {
+    var root = el;
+    while (root && !(root.getAttribute && root.getAttribute('data-row'))) root = root.parentNode;
+    return root ? root.getAttribute('data-row') : null;
+  }
+
+  function rowStatus(text) {
+    var s = $('row-status');
+    s.textContent = text;
+    if (text && state.rowUndo) s.appendChild(h('button', { type: 'button', class: 'btn quiet', id: 'btn-undo-row', text: '元に戻す' }));
+  }
+
+  function onType(el) {
+    state.hold = fieldKey(el);
+    clearTimeout(holdTimer);
+    holdTimer = setTimeout(function () { state.hold = null; patch(); }, 700);
+    if (!state.undo) toolStatus('', false);
+    $('form-status').textContent = '';
+    state.rowUndo = null; rowStatus('');
+    patch(); save();
+    // 消去のあと、新しい見積の結果が出たら「元に戻す」を片づける（押すと新しい入力が消えるため）
+    if (state.undo && state.user.ok && state.user.cards.length) { state.undo = null; toolStatus('', false); }
+  }
+
+  function init() {
+    ITEM_DEFS.forEach(function (d) { var r = fixedRow(d, false); rows.user.push(r); $('item-rows').appendChild(r.root); });
+    try { OLD_KEYS.forEach(function (k) { window.localStorage.removeItem(k); }); } catch (e) { /* 何もしない */ }
+    state.storageOk = storageWorks();
+    if (!state.storageOk) $('storage-note').textContent = 'この環境では入力を保存できません。ページを閉じると入力は消えます（端末の外には送りません）。';
+    var loaded = load(), broken = loaded.broken;
+    if (loaded.data && !isBlank(loaded.data)) {
+      try { fill(loaded.data); $('form-status').textContent = '前回の入力を読み込みました。'; }
+      catch (e) {
+        broken = true;
+        fill({});
+        try { window.localStorage.removeItem(STORAGE_KEY); } catch (e2) { /* 何もしない */ }
+      }
+    }
+    if (broken) $('form-status').textContent = '保存されていた入力を読み込めなかったため、消して空の状態で始めます。';
+
+    var form = $('form');
+    form.addEventListener('submit', function (ev) { ev.preventDefault(); });
+    // 日本語入力の変換中（未確定）は判定しない。確定したときに1回だけ書き換える。
+    form.addEventListener('compositionstart', function (ev) { state.composing = ev.target; });
+    form.addEventListener('compositionend', function (ev) { state.composing = null; settle(ev.target); });
+    form.addEventListener('input', function (ev) {
+      if (ev.target.type === 'radio') { patch(); save(); return; }
+      if (ev.isComposing || state.composing === ev.target || state.late === ev.target) return;
+      onType(ev.target);
+    });
+    // 確定の知らせが来ないまま欄を離れたときの備え。ふだんは何も変わらない。
+    form.addEventListener('focusout', function (ev) {
+      if (state.composing !== ev.target) return;
+      state.composing = null; settle(ev.target);
+    });
+    // 変換中のままボタンを押すと、確定で文面が伸びてボタンが逃げ、押したことにならない。押し終わってから判定する。
+    var lateTimer = 0;
+    function settle(el) {
+      if (!state.press) { onType(el); return; }
+      state.late = el;
+      clearTimeout(lateTimer); lateTimer = setTimeout(flush, 1500);   // 離した知らせが来ないときの備え
+    }
+    var flush = function () { clearTimeout(lateTimer); state.press = false; var el = state.late; state.late = null; if (el) onType(el); };
+    each(['pointerdown', 'mousedown'], function (t) { document.addEventListener(t, function () { clearTimeout(lateTimer); state.press = true; }, true); });
+    each(['pointerup', 'pointercancel', 'mouseup', 'dragend'], function (t) { document.addEventListener(t, function () { clearTimeout(lateTimer); lateTimer = setTimeout(flush, 350); }, true); });
+    document.addEventListener('click', flush, true);
+    form.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Enter' || ev.isComposing || ev.keyCode === 229 || ev.target.type !== 'text') return;
+      ev.preventDefault(); nextField(ev.target);
+    });
+
+    $('paper').addEventListener('click', function (ev) {
+      var t = ev.target, b = t.closest ? t.closest('button') : t, key;
+      if (b && b.classList.contains('lb')) {
+        key = fieldKey(b);
+        var r = rows[state.example ? 'ex' : 'user'].filter(function (x) { return x.key === key; })[0];
+        if (r && r.card) toggleTip(r);
+        return;
+      }
+      if (b && b.hasAttribute('data-ask')) { if (!state.example) ask(b.getAttribute('data-ask')); return; }
+      if (b && b.hasAttribute('data-del')) { removeRow(b.getAttribute('data-del')); return; }
+    });
+    $('paper').addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Escape' || ev.isComposing) return;
+      var kind = state.example ? 'ex' : 'user', r = rows[kind].filter(function (x) { return x.key === state.open[kind]; })[0];
+      if (r) { toggleTip(r); r.more.b.focus(); }
+    });
+
+    // 札の「質問に入れる」
+    function ask(key) {
+      var r = findRow(key);
+      if (!r) return;
+      state.include[key] = !isIncluded(r.card, state.include);
+      patch(true); save();
+      var on = state.include[key], n = $('msg-count').textContent;
+      rows.user.forEach(function (x) {
+        if (!x.card || x.card.key !== key) return;
+        setText(x.tgmsg, (on ? '下の文面に入れました。' : '下の文面から外しました。') + (n ? 'いま、' + n + 'です。' : '質問は0件です。'));
+        show(x.tgmsg, true);
+      });
+      say(r.card.label + (on ? 'を文面に入れました。' : 'を文面から外しました。'));
+    }
+
+    function removeRow(key) {
+      var r = rows.user.filter(function (x) { return x.key === key; })[0];
+      if (!r) return;
+      var name = r.name.value.trim();
+      state.rowUndo = name || r.input.value.trim() ? { at: others().indexOf(r), name: r.name.value, amount: r.input.value, include: state.include[key] } : null;
+      rows.user.splice(rows.user.indexOf(r), 1);
+      r.root.parentNode.removeChild(r.root);
+      delete state.include[key];
+      if (state.open.user === key) state.open.user = null;
+      patch(); save();
+      rowStatus(state.rowUndo ? (name ? '「' + name + '」の行' : '行') + 'を消しました。' : '');
+      $('btn-add-other').focus({ preventScroll: true });
+    }
+
+    // 消した行だけを元の場所へ戻す。ほかの入力と選択は、いまのまま。
+    $('row-status').addEventListener('click', function (ev) {
+      var u = state.rowUndo;
+      if (!u || !ev.target || ev.target.id !== 'btn-undo-row') return;
+      var s = snapshot(), inc = {}, low = state.lowRentOk;
+      s.others.splice(u.at, 0, { name: u.name, amount: u.amount });
+      Object.keys(s.include).forEach(function (k) {
+        var m = /^other:(\d+)$/.exec(k);
+        inc[m && Number(m[1]) > u.at ? 'other:' + (Number(m[1]) + 1) : k] = s.include[k];
+      });
+      if (u.include !== undefined) inc['other:' + (u.at + 1)] = u.include;
+      s.include = inc;
+      state.rowUndo = null;
+      fill(s); state.lowRentOk = low;
+      patch(); save();
+      rowStatus('');
+      var back = others()[u.at];
+      if (back) back.name.focus({ preventScroll: true });
+      say('消した行を元に戻しました。');
+    });
+
+    $('bundle-inc').addEventListener('change', function (ev) {
+      if (state.example) return;
+      state.include.bundle = ev.target.checked;
+      patch(true); save();
+      say(ev.target.checked ? '4項目の合計についての質問を、文面に入れました。' : '4項目の合計についての質問を、文面から外しました。');
+    });
+
+    $('bar-go').addEventListener('click', function (ev) {
+      var go = ev.currentTarget.getAttribute('data-go');
+      if (go === 'letter') {
+        scrollBy($('letter').getBoundingClientRect().top - 12);
+        $('msg-title').focus({ preventScroll: true });
+        return;
+      }
+      var el = go === 'rent' || go === 'mgmt' ? $('f-' + go) : (rows.user.filter(function (r) { return r.key === go; })[0] || {}).input;
+      if (el) el.focus();
+    });
+
+    $('digest').addEventListener('click', function (ev) {
+      var b = ev.target.closest ? ev.target.closest('[data-jump]') : null;
+      var r = b && findRow(b.getAttribute('data-jump'));
+      if (!r) return;
+      toggleTip(r, true);
+      scrollBy(r.root.getBoundingClientRect().top - topLimitAfterJump());
+      r.more.b.focus({ preventScroll: true });
+    });
+    function topLimitAfterJump() { return (window.getComputedStyle($('bar')).position === 'sticky' ? $('bar').offsetHeight + 8 : 0) + 10; }
+
+    $('crit-toggle').addEventListener('click', function () {
+      state.critOpen = $('crit-body').hasAttribute('data-closed');
+      openCrit(state.critOpen);
+    });
+
+    $('btn-example').addEventListener('click', function () { setExample(!state.example); });
+    $('btn-example-close').addEventListener('click', function () {
+      setExample(false);
+      $('f-rent').focus();
+    });
+
+    $('btn-clear').addEventListener('click', function (ev) {
+      var before = snapshot();
+      state.undo = isBlank(before) ? null : before;
+      hold(ev.currentTarget, function () {
+        fill({}); $('form-status').textContent = '';
+        state.rowUndo = null; rowStatus('');
+        patch(); save();
+      });
+      toolStatus(state.undo ? '入力と保存分を消去しました。' : '入力は空です。', !!state.undo);
+    });
+    $('tool-status').addEventListener('click', function (ev) {
+      if (!ev.target || ev.target.id !== 'btn-undo' || !state.undo) return;
+      hold($('btn-clear'), function () { fill(state.undo); state.undo = null; patch(); save(); });
+      toolStatus('元に戻しました。', false);
+      $('btn-clear').focus({ preventScroll: true });
+    });
+
+    $('btn-lowrent-ok').addEventListener('click', function () {
+      state.lowRentOk = normalize($('f-rent').value);
+      patch(); save();
+      $('f-mgmt').focus({ preventScroll: true });
+    });
+
+    $('btn-add-other').addEventListener('click', function () {
+      var r = otherRow('', '');
+      patch();
+      r.name.focus();
+    });
+
+    $('msg-actions').addEventListener('click', function (ev) {
+      var t = ev.target, kind = t && t.getAttribute ? t.getAttribute('data-copy') : null;
+      if (state.example) return;   // 例の表示中はコピーも印刷もしない
+      if (kind === 'msg') copyText(kind, messageOf(state.user, false), '文面をコピーしました。');
+      else if (kind === 'summary') copyText(kind, buildSummary(state.user), '判定結果の一覧をコピーしました。');
+      else if (t && t.id === 'btn-print') { try { window.print(); } catch (e) { /* 印刷できない環境ではコピーを使う */ } }
+    });
+
+    // 印刷のときは、たたんだ読み物も開く（CSS でも開くが、対応していないブラウザのために）
+    var folded = [];
+    window.addEventListener('beforeprint', function () {
+      folded = Array.prototype.filter.call(document.querySelectorAll('#read details'), function (d) { return !d.open; });
+      folded.forEach(function (d) { d.open = true; });
+    });
+    window.addEventListener('afterprint', function () { folded.forEach(function (d) { d.open = false; }); folded = []; });
+
+    patch();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+<script>
+/* 情報が古いかもしれない知らせ。通信なし。端末の日付と、要素に書いた「見直しの目安日」を比べるだけ。
+   使い方: <div class="stale" data-stale data-review-by="2027-06-30" hidden>…</div> を上部と結果の近くに置く。 */
+(function () {
+  var d = new Date();
+  var today = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  var list = document.querySelectorAll('[data-stale][data-review-by]');
+  for (var i = 0; i < list.length; i++) if (today > list[i].getAttribute('data-review-by')) list[i].hidden = false;
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2296 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<!-- 文言1 題（検索結果の見出し。全角35字まで） -->
+<title>退職後の手続き 期限一覧｜退職日から健康保険・年金・失業保険の日付</title>
+<meta name="claude:search" content="会社を辞める人が、退職日と7つの質問に答えるだけで、健康保険・年金・雇用保険・税金などの手続きの期限を、自分の場合の日付（曜日つき）で確認できる日本語の無料ツールです。結果は、退職日を出発、期限を駅、今日を現在地として、早い順に縦の経路のように並びます。駅を押すと数え方・持ち物・注意・出典が開き、済みの印を付けられます。一覧はコピー、カレンダー用ファイル（.ics）の保存、印刷ができます。健康保険の3つの選択肢の比較と、会社から受け取る書類のチェックリストも付いています。">
+<!-- 文言2 説明文（検索結果の下の文） -->
+<meta name="description" content="退職日と7つの質問から、任意継続（20日以内）、国民健康保険と国民年金（14日以内）、失業保険、住民税、確定申告の期限や時期を、実際の日付で早い順に並べます。無料・登録なし。AIが制作、専門家の監修なし。最終確認は各窓口へ。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* 形: 経路（退職日が出発、期限が駅、今日が現在地）。色はこの道具のために決めたもの。 */
+:root{color-scheme:light;--ink:#14211c;--ink2:#4b5953;--bg:#eef3f0;--card:#fff;--line:#c9d4ce;--rail:#0c6b58;--rail-d:#084a3d;--rail-soft:#d9efe8;--now:#b53a08;--now-bg:#fdeee4;--past:#7d8a84;--abc:#4d3596;--abc-bg:#eee9fb;--warn-bg:#fff4cc;--warn-ink:#3d2c00;--col:3.4rem;--pad:5rem}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.65 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;overflow-wrap:anywhere}
+.wrap{max-width:640px;margin:0 auto;padding:0 12px 40px}
+h1{font-size:1.125rem;line-height:1.4;margin:0 0 4px;font-weight:700}
+h2{font-size:1.125rem;line-height:1.4;margin:28px 0 8px}
+h3{font-size:1rem;margin:0 0 4px;line-height:1.45}
+p{margin:0 0 10px}
+a{color:var(--rail-d)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.top :focus-visible{outline-color:#fff}
+.top .od :focus-visible,.top .pasttop :focus-visible{outline-color:var(--ink)}
+
+/* 上の帯: 出発（退職日）と条件 */
+.top{background:var(--rail);color:#fff;margin:0 -12px;padding:14px 16px 14px;border-radius:0 0 22px 22px}
+.lead{font-size:.875rem;line-height:1.55;margin:0 0 6px}
+.lead+.od{margin-top:10px}
+.od{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;background:#fff;color:var(--ink);border-radius:14px;padding:8px 12px}
+.od>div{flex:1 1 8em;min-width:0}
+.od>.arrow{flex:none;width:1.75rem;height:2px;background:var(--ink2);position:relative}
+.od>.arrow::after{content:"";position:absolute;right:0;top:-4px;width:8px;height:8px;border:solid var(--ink2);border-width:2px 2px 0 0;transform:rotate(45deg)}
+.od label,.od .cap{display:block;font-size:.8125rem;color:var(--ink2);font-weight:700}
+.od b{display:block;font-size:1.0625rem;line-height:1.35}
+.od input{width:100%;min-height:44px;border:1.5px solid #6d7a74;border-radius:10px;padding:4px 8px;font-weight:700;background:#fff}
+.conds{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.cond{min-height:44px;border:0;border-radius:999px;background:#e3f1ec;color:#0a3d33;font-size:.875rem;font-weight:700;padding:6px 14px;line-height:1.3;text-align:left;transition:transform .12s}
+.cond.need{background:#ffe08a;color:var(--warn-ink)}
+.cond:active{transform:scale(.96)}
+
+.info{background:#fff;border-left:6px solid var(--rail);border-radius:10px;padding:10px 12px;margin:12px 0 0}
+.err{background:#fff;border:2px solid var(--now);border-radius:10px;padding:10px 12px;margin:12px 0 0;font-weight:700}
+.stale{background:var(--warn-bg);color:var(--warn-ink);border:2px solid #8a6a00;border-radius:10px;padding:10px 12px;margin:12px 0 0;font-weight:700}
+.caution{background:#fff;border-radius:12px;padding:10px 12px;margin:14px 0 0;font-size:.9375rem}
+
+/* まだ経路を出せないとき */
+.empty{background:#fff;border-radius:16px;padding:14px;margin:12px 0 0}
+.empty p{margin:0 0 8px}
+.empty .n{font-size:1.5rem;font-weight:800;color:var(--rail-d)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.btn{min-height:48px;border:1.5px solid var(--rail);border-radius:12px;background:#fff;color:var(--rail-d);font-weight:700;padding:8px 16px;line-height:1.3;transition:transform .12s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--rail);color:#fff}
+.btn.quiet{border-color:var(--line);color:var(--ink)}
+.btn.danger{border-color:var(--now);color:var(--now)}
+.hint{font-size:.875rem;color:var(--ink2);margin:4px 0 8px}
+
+/* 例の目印 */
+.exbar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;background:#ffe08a;color:var(--warn-ink);border:2px solid #8a6a00;border-radius:0 0 12px 12px;padding:6px 12px;font-weight:700;margin:0 0 10px}
+.exbar span{flex:1 1 12em}
+.exbar .btn{min-height:44px;border-color:#8a6a00;color:var(--warn-ink);background:#fff}
+.exnote{background:#fff;border:2px dashed #8a6a00;border-radius:12px;padding:10px 12px}
+
+/* 要約 */
+.sum{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin:12px 2px 6px}
+.sum .big{font-size:2.25rem;font-weight:800;line-height:1.15;color:var(--rail-d);white-space:nowrap;flex:none;font-variant-numeric:tabular-nums}
+.sum .big.hot{color:var(--now)}
+.sum .txt{flex:1 1 10em;min-width:0;line-height:1.45}
+.sum .txt b{display:block}
+.jump{display:inline-block;min-height:44px;padding:10px 0;font-weight:700}
+.hopt.hid{display:none}
+.pastbox{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:8px 12px;margin:10px 0 0}
+.pastbox .jump,.sum .jump,.len .jump{display:inline-flex;align-items:center;min-height:44px;padding:0;margin:-9px 0}
+/* スマホの幅と、低い画面では、過ぎた期限の枠が最初の1画面に入らないことがあるので、上の帯にも短く出す */
+.pasttop{display:none;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 10px;background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:12px;padding:0 10px;margin:8px 0 0;font-weight:700}
+.pasttop a{display:inline-flex;align-items:center;min-height:44px}
+@media (max-width:699px),(max-height:699px){.pasttop{display:flex}}
+/* 保存した入力で開き直したときは、最初の説明をしまう（自分の期限を先に見せる） */
+.back .lead{display:none}
+.asof{font-size:.875rem;color:var(--ink2);margin:6px 2px}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.2em,1fr));gap:8px;margin:8px 0 0}
+.tools .btn{padding:8px 6px;font-size:.9375rem}
+.tools2{display:flex;flex-wrap:wrap;gap:0 16px}
+.len{font-size:.875rem;color:var(--ink2);margin:0 2px 4px}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(5.2em,1fr));gap:6px;margin:8px 0 0}
+.tab{min-height:64px;border:2px solid transparent;border-radius:12px;background:#fff;color:var(--ink);padding:6px 4px;line-height:1.35;transition:transform .12s}
+.tab b{display:block;font-size:.9375rem;color:#3a2776}
+.tab small{display:block;font-size:.8125rem;color:var(--ink2);font-weight:700}
+.tab[aria-pressed=true]{border-color:var(--abc);box-shadow:0 3px 0 var(--abc);transform:translateY(-2px)}
+.tab:active{transform:scale(.97)}
+.tab .pk{color:#3a2776}
+.status{font-weight:700;margin:6px 2px;min-height:0}
+.fallback{background:#fff;border-radius:12px;padding:10px 12px;margin:8px 0}
+.fallback label{font-weight:700;display:block}
+textarea{width:100%;border:1.5px solid #6d7a74;border-radius:10px;padding:8px;background:#fff;font-size:.875rem;line-height:1.5}
+.notice{background:var(--warn-bg);color:var(--warn-ink);border-radius:10px;padding:10px 12px;margin:8px 0}
+.first{background:#fff;border-radius:14px;padding:0 0 10px;margin:0 12px}
+.first ol{margin:6px 0 0;padding-left:1.4em}
+.first li{margin:0 0 8px}
+.first .stt{font-weight:700;display:block}
+.first ul{list-style:none;margin:2px 0;padding:0}
+.first ul li{margin:0}
+.first ul a{display:block;min-height:44px;padding:8px 0;text-decoration:none}
+.first ul a .lt{text-decoration:underline}
+.lf{display:inline-block;font-weight:700;font-size:.875rem;color:var(--ink2)}
+.lf.soonc{color:var(--now)}
+.lf.late{color:var(--ink);background:#e9ecea;border-radius:6px;padding:0 6px}
+details.fold{background:#fff;border-radius:12px;margin:8px 0}
+details.fold>summary{min-height:44px;padding:10px 12px;font-weight:700;cursor:pointer}
+details.fold>*:not(summary){margin-left:12px;margin-right:12px}
+
+/* 経路 */
+.route{position:relative;margin:10px 0 0;padding:0;list-style:none}
+.route>li{position:relative;padding:0 0 0 var(--pad)}
+.route>li::before{content:"";position:absolute;left:calc(var(--col) + .5rem);top:0;bottom:0;width:6px;background:var(--rail)}
+.route>li.passed::before{background:var(--past)}
+.route>li.dep::before{top:1.1rem}
+.route>li.goal::before{bottom:auto;height:1.1rem}
+.st{padding-bottom:4px !important}
+.anim .st{animation:in .36s both}
+.anim .st.passed{animation:none}
+@keyframes in{from{opacity:0;transform:translateX(-8px)}}
+.dot{position:absolute;left:calc(var(--col) + .5rem - 7px);top:.75rem;width:20px;height:20px;border-radius:50%;background:#fff;border:5px solid var(--rail)}
+.passed .dot{border-color:var(--past);background:var(--past)}
+.brli.passed .branch{background:#f1f0f6}
+.done .dot{background:var(--rail);border-color:var(--rail)}
+.done .dot::after{content:"";position:absolute;left:2px;top:-1px;width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.urgent .dot{border-color:var(--now)}
+.dep .dot,.goal .dot{border-radius:5px;background:var(--rail)}
+.when{position:absolute;left:0;top:.45rem;width:var(--col);text-align:right;font-size:.8125rem;line-height:1.3;color:var(--ink2);font-weight:700}
+.when b{display:block;font-size:1rem;color:var(--ink);white-space:nowrap}
+.scard{background:var(--card);border-radius:14px;padding:10px 12px;box-shadow:0 1px 2px rgba(20,33,28,.12);transition:transform .12s}
+.scard:has(.morebtn:active){transform:scale(.99)}
+.dep .scard,.goal .scard{background:var(--rail-soft);box-shadow:none}
+.urgent .scard{border-left:6px solid var(--now)}
+.passed .scard{background:#f6f8f7;box-shadow:none;border:1px solid var(--line)}
+.unpicked .scard{background:#f6f8f7;box-shadow:none;border:1px dashed var(--past)}
+.plates{display:flex;flex-wrap:wrap;gap:4px 6px;margin:0 0 2px}
+.plate{display:inline-block;border-radius:6px;padding:0 8px;font-size:.8125rem;font-weight:700;background:var(--rail);color:#fff;line-height:1.6}
+.plate.k-company,.plate.k-check,.plate.k-from,.plate.k-day,.plate.k-asap,.plate.k-out{background:#fff;color:var(--rail-d);box-shadow:inset 0 0 0 1.5px var(--rail)}
+.plate.need{background:var(--warn-bg);color:var(--warn-ink);box-shadow:inset 0 0 0 1.5px #8a6a00}
+.plate.abc{background:var(--abc-bg);color:#3a2776;box-shadow:none}
+.plate.donep{background:var(--rail-d);color:#fff}
+.plate.un{background:#e9ecea;color:var(--ink);box-shadow:none}
+.passed .plate:not(.need):not(.donep){background:#e9ecea;color:var(--ink);box-shadow:none}
+.tt{display:block;font-weight:700;line-height:1.45;font-size:1rem;margin:0}
+.mt{display:block;font-size:.875rem;color:var(--ink2);margin-top:2px}
+.left{display:inline-block;border-radius:6px;padding:0 8px;font-weight:700;font-size:.875rem;background:var(--rail-soft);color:var(--rail-d);margin-right:6px}
+.left.warm{background:#fbf1cf;color:#5c4300}
+.left.hot{background:var(--now-bg);color:#8a2c06}
+.left.nowc{background:var(--now);color:#fff;font-size:1rem;padding:2px 10px}
+.left.over{background:#e9ecea;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink2)}
+.left.plain{background:none;color:var(--ink2);padding:0}
+.rw{display:block;font-size:.875rem;color:var(--ink2)}
+.pastmsg{display:block;font-size:.875rem;color:var(--ink);margin-top:4px;font-weight:700}
+.head{position:relative;padding-right:1.6rem;min-height:44px}
+.morebtn{position:absolute;top:-6px;right:-8px;bottom:-6px;left:-8px;border:0;background:none;border-radius:10px;padding:0}
+.morebtn::after{content:"";position:absolute;right:10px;top:12px;width:9px;height:9px;border:solid var(--rail-d);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .15s}
+.morebtn[aria-expanded=true]::after{transform:rotate(-135deg);top:17px}
+.det{font-size:.9375rem;padding:8px 0 2px;cursor:auto}
+.det.closed{display:none}
+.det p{margin:0 0 8px}
+.det dl{margin:0}
+.det dt{font-size:.8125rem;color:var(--ink2);font-weight:700;margin-top:8px}
+.det dd{margin:0}
+.det ul{margin:0 0 6px;padding-left:1.2em}
+.det .cat{font-size:.8125rem;color:var(--ink2);font-weight:700;margin:0 0 4px}
+.det .basis,.det .shift{background:var(--bg);border-radius:8px;padding:6px 10px}
+.src{list-style:none;padding-left:0 !important}
+.src a{display:block;min-height:44px;padding:10px 0}
+.srcu{color:var(--ink2);font-size:.875rem}
+.donebtn{min-height:44px;border:1.5px solid var(--rail);border-radius:999px;background:#fff;color:var(--rail-d);font-weight:700;padding:6px 16px;margin:6px 0 4px}
+.donebtn[aria-pressed=true]{background:var(--rail);color:#fff}
+.seg{min-height:1.5rem;padding-top:3px !important;padding-bottom:3px !important}
+.seg.passed{min-height:1.3rem;padding-top:0 !important;padding-bottom:0 !important}
+.seg.passed .gap{top:0}
+.seg .gap{position:absolute;left:0;top:3px;width:var(--col);text-align:right;font-size:.8125rem;font-weight:700;color:var(--rail-d);white-space:nowrap}
+.seg.passed .gap{color:var(--ink2)}
+.seg .todo{display:block;font-size:.875rem;color:var(--ink2);line-height:1.5}
+.here{padding-top:6px !important;padding-bottom:8px !important}
+.here::before{background:repeating-linear-gradient(var(--now) 0 6px,var(--bg) 6px 10px) !important}
+.herep{display:inline-block;background:var(--now);color:#fff;border-radius:999px;padding:3px 14px;font-weight:700;font-size:.9375rem;line-height:1.5}
+.anim .herep{animation:pulse 1.8s 3}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(181,58,8,.16)}}
+.here small{display:block;font-size:.875rem;color:var(--ink);font-weight:700;margin-top:2px}
+
+/* 健康保険の乗り換え（3つから1つ） */
+.branch{background:var(--abc-bg);border-radius:16px;padding:12px;margin:0 0 4px}
+.branch h3{color:#3a2776;font-size:1.0625rem}
+.branch .hopt{background:#fff;border-radius:12px;padding:10px 12px;margin:8px 0 0;border:2px solid transparent}
+.branch .hopt.picked{border-color:var(--abc)}
+.branch .hopt.off{background:#f6f8f7}
+.hdate{font-weight:700;margin:0 0 4px}
+.hopt ul{margin:0 0 6px;padding-left:1.2em;font-size:.9375rem}
+.pickbtn{min-height:44px;border:1.5px solid var(--abc);border-radius:999px;background:#fff;color:#3a2776;font-weight:700;padding:6px 16px;margin:2px 8px 2px 0}
+.pickbtn[aria-pressed=true]{background:var(--abc);color:#fff}
+.linkbtn{min-height:44px;border:0;background:none;color:var(--rail-d);font-weight:700;text-decoration:underline;padding:8px 4px}
+
+.checks{list-style:none;margin:0;padding:0;background:#fff;border-radius:14px}
+.checks li{border-top:1px solid var(--line)}
+.checks li:first-child{border-top:0}
+.checks label{display:flex;gap:10px;align-items:flex-start;min-height:48px;padding:10px 12px;cursor:pointer}
+.checks input{width:22px;height:22px;flex:none;margin:2px 0 0;accent-color:var(--rail)}
+.cn{display:block;font-weight:700}
+.cw{display:none;font-size:.875rem;color:var(--ink2)}
+.showwhy .cw{display:block}
+ul.plain{margin:0 0 10px;padding-left:1.2em}
+.store{background:#fff;border-radius:14px;padding:12px;margin:24px 0 0}
+
+/* 質問の紙（下から出る） */
+dialog.sheet{border:0;padding:0;margin:auto auto 0;width:100%;max-width:min(640px,100%);max-height:92vh;border-radius:22px 22px 0 0;background:#fff;color:var(--ink);overflow:auto}
+dialog.sheet:not([open]){display:none}
+dialog.sheet[open]{display:block}
+/* <dialog> の showModal が無いブラウザ: 同じ中身を、上の帯のすぐ下に出す */
+dialog.sheet.inpage[open]{position:static;margin:12px 0 0;max-width:none;max-height:none;border:2px solid var(--rail);border-radius:16px;animation:none}
+.inpage .grab{display:none}
+dialog.sheet::backdrop{background:rgba(10,20,16,.5)}
+dialog.sheet[open]{animation:up .26s cubic-bezier(.2,1.1,.4,1)}
+@keyframes up{from{transform:translateY(60%);opacity:.4}}
+.sheetin{padding:10px 16px 20px}
+.grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.sheet h2{font-size:1.125rem;margin:0 0 4px}
+.sheet .prog{font-size:.8125rem;color:var(--ink2);font-weight:700;margin:0}
+.sopt{display:block;width:100%;min-height:52px;text-align:left;border:1.5px solid #6d7a74;border-radius:14px;background:#fff;color:var(--ink);font-weight:700;padding:10px 14px;margin-top:8px;transition:transform .12s}
+.sopt:active{transform:scale(.98)}
+.sopt[aria-pressed=true]{border-color:var(--rail);background:var(--rail-soft);box-shadow:inset 0 0 0 1.5px var(--rail)}
+.sopt[aria-pressed=true]::before{content:"選択中 ";font-size:.8125rem;color:var(--rail-d)}
+.sheet input[type=date]{width:100%;min-height:48px;border:1.5px solid #6d7a74;border-radius:10px;padding:4px 10px;font-weight:700;background:#fff}
+.sheet .serr{color:var(--now);font-weight:700}
+
+footer{margin-top:32px;font-size:.9375rem;border-top:2px solid var(--line);padding-top:4px}
+footer h2{font-size:1rem}
+
+/* 例の表と、問いと答え（入力しなくても読める） */
+.sample{width:auto;border-collapse:collapse;font-size:.875rem;line-height:1.5;margin:0 12px 8px}
+.sample th{font-size:.8125rem;color:var(--ink2);text-align:left;padding:4px 8px 4px 0}
+.sample td{border-top:1px solid var(--line);padding:6px 8px 6px 0;vertical-align:top}
+.sample td:first-child{width:8.4em;font-weight:700}
+.sample b,.sample small{display:block}
+.sample small{font-size:.8125rem;color:var(--ink2)}
+.qa p{margin-bottom:6px}
+footer ul{padding-left:1.2em;margin:0 0 10px}
+footer li{margin:0 0 4px}
+.print-only{display:none}
+
+@media (min-width:700px){.wrap{padding-top:0}.top{border-radius:0 0 22px 22px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important;scroll-behavior:auto !important}}
+@media print{
+  body{background:#fff;font-size:10.5pt}
+  .wrap{max-width:none;padding:0 2px}
+  .no-print,button,.exbar,dialog,.od,.conds,.lead,.pasttop{display:none !important}
+  .print-only{display:block}
+  .top{background:#fff;color:#000;padding:0;margin:0;border-radius:0}
+  .det.closed,.hopt.hid{display:block}
+  .src a{min-height:0;padding:1px 0}
+  #sourcesWrap ul{columns:2;column-gap:16px;font-size:9pt}
+  .scard,.first,.branch,.branch .hopt,.checks,.caution,.notice,details.fold,.store{background:#fff !important;box-shadow:none;border:1px solid #999}
+  .scard{break-inside:avoid}
+  .head{padding-right:0;min-height:0}
+  .branch .hopt{break-inside:avoid}
+  .route>li::before{background:#666 !important}
+  .dot{border-color:#333 !important;background:#fff !important}
+  .herep{background:#fff;color:#000;border:2px solid #000}
+  .plate,.left{background:#fff !important;color:#000 !important;box-shadow:inset 0 0 0 1px #333 !important}
+  .sum .big,.sum .big.hot{color:#000}
+  .hint,.mt,.rw,.asof,.det dt,.det .cat,.when,.seg .todo,.seg .gap,.lf,.len,.srcu,.tab small{color:#222 !important}
+  .det .basis,.det .shift{background:#fff;border:1px solid #bbb}
+  a{color:#000}
+  .cw{display:block}
+  .anim .st,.anim .herep{animation:none}
+  body.is-example #result,body.is-example .caution{display:none !important}
+  body.is-example .exprint{display:block !important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <!-- 文言3 見出し（全角35字まで崩れない） -->
+  <h1>退職後の手続き 期限一覧（退職日から日付で出ます）</h1>
+  <!-- 文言4 最初の1画面の説明（全角60字×2文まで崩れない） -->
+  <p class="lead">退職日と7つの質問に答えると、健康保険・年金・失業保険（雇用保険の基本手当）・税金の期限が、<strong>「◯月◯日（曜日）」の日付で早い順に</strong>並びます。国民健康保険と国民年金は14日以内、任意継続は20日以内。短い期限を見落とさないための道具です。</p>
+  <p class="lead">1〜2分。無料・登録なし。入力は端末の外に出ません。</p>
+  <div class="od">
+    <div><label for="lastDay" id="lastDayLbl">1. 出発（退職日＝在籍する最後の日）</label><input type="date" id="lastDay" name="lastDay" min="2026-01-01" max="2028-12-31" aria-describedby="lastDayHint"></div>
+    <div class="arrow" aria-hidden="true"></div>
+    <div><span class="cap">終点（最後の期限）</span><b id="goal">—</b></div>
+  </div>
+  <div class="pasttop no-print" id="pastTop" hidden></div>
+  <div class="conds" id="conds" role="group" aria-label="質問2〜8（押すと選べます）"></div>
+  <p class="print-only" id="printCond"></p>
+</header>
+
+<main>
+<div id="sheetHome"></div>
+<div class="stale" data-stale data-review-by="2027-03-31" hidden>この道具の情報は 2026年12月31日に確かめたものです。それから時間がたっているので、制度が変わっているかもしれません。出典で確かめてください。</div>
+<p class="hint no-print" id="lastDayHint" style="margin-top:10px">退職日の例: 2027年3月31日。有給休暇の消化中も在籍に含みます。2026年1月1日〜2028年12月31日の日付に対応しています。</p>
+<div id="info" class="info no-print" role="status" tabindex="-1" hidden></div>
+<div id="err" class="err" role="alert" hidden></div>
+
+<section id="empty" class="empty no-print" aria-labelledby="h-empty">
+  <h2 id="h-empty" style="margin-top:0">あなたの状況を入れてください</h2>
+  <p id="emptyMsg"></p>
+  <div class="btns">
+    <button type="button" class="btn primary" id="btnAnswer">質問に答える</button>
+    <button type="button" class="btn" id="btnExample">例の経路を見る</button>
+  </div>
+  <p class="hint">「例の経路を見る」は見本を見るだけです。あなたの入力や保存は書き換わりません。</p>
+  <div class="caution" role="note" style="margin:0;padding:0"><strong>はじめにお読みください。</strong>これは一般的な案内です。加入していた健康保険組合、お住まいの自治体、雇用形態などによって、期限や必要書類が異なることがあります。<strong>最終確認は、それぞれの窓口で行ってください。</strong></div>
+</section>
+<p class="print-only exprint" hidden>例の表示中は印刷できません。自分の条件を入れてから印刷してください。</p>
+
+<section id="result" hidden aria-labelledby="h-result">
+  <div id="exbar" class="exbar no-print" hidden><span>これは例です。あなたの結果ではありません。</span><button type="button" class="btn" id="btnExClose">例を閉じる</button></div>
+  <h2 id="h-result" tabindex="-1">あなたの経路</h2>
+  <div id="exnote" class="exnote" hidden></div>
+  <div id="summary"></div>
+  <p class="asof">2026年12月31日時点の制度をもとにした計算です。制度はその後に変わることがあります。</p>
+  <div class="stale" data-stale data-review-by="2027-03-31" hidden>この道具の情報は 2026年12月31日に確かめたものです。それから時間がたっているので、制度が変わっているかもしれません。出典で確かめてください。</div>
+
+  <div class="no-print" id="toolsWrap">
+    <div class="tools">
+      <button type="button" class="btn primary" id="btnCopy">全部をコピー</button>
+      <button type="button" class="btn" id="btnIcs">カレンダーに保存（.ics）</button>
+      <button type="button" class="btn" id="btnPrint">印刷する</button>
+    </div>
+    <div class="tools2">
+      <button type="button" class="linkbtn" id="btnCopyShort">早見だけコピー</button>
+      <button type="button" class="linkbtn" id="btnIcsText">カレンダー用データを表示</button>
+    </div>
+    <p id="copyStatus" class="status" role="status" aria-live="polite"></p>
+    <div id="copyFallback" class="fallback" hidden>
+      <label for="copyArea">コピー用のテキスト（選択してコピーしてください）</label>
+      <textarea id="copyArea" readonly rows="10"></textarea>
+    </div>
+    <div id="icsBox" class="fallback" hidden>
+      <label for="icsArea">カレンダー用データ（.ics の中身）</label>
+      <p class="hint">ファイルの保存が動かない場合は、この文字をすべてコピーしてメモ帳などに貼り付け、「taishoku.ics」という名前で保存すると、カレンダーアプリに取り込めます。</p>
+      <textarea id="icsArea" readonly rows="10"></textarea>
+      <div class="btns"><button type="button" class="btn" id="btnIcsCopy">このデータをコピー</button></div>
+    </div>
+  </div>
+  <p id="exTools" class="hint no-print" hidden>例の表示中は、コピー・カレンダーへの書き出し・印刷はできません（例の日付を自分の予定に入れてしまわないためです）。</p>
+
+  <div id="notices"></div>
+
+  <h2 id="h-quick">期限の早見（早い順の経路）</h2>
+  <p class="hint no-print">駅（手続き）を押すと、数え方・持ち物・注意・出典が開きます。駅と駅の間は、その間の日数と、次の駅までに用意するものです。</p>
+  <ol id="route" class="route"></ol>
+  <div class="btns no-print" style="margin:10px 0"><button type="button" class="btn quiet" id="btnToggleAll" aria-pressed="false">くわしい説明をすべて開く</button></div>
+
+  <details id="firstWrap" class="fold">
+    <summary id="firstSum">最初にすること（期限の早い順）を文章で読む</summary>
+    <div id="first" class="first"></div>
+  </details>
+  <div id="condWrap"></div>
+  <div class="caution" role="note"><strong>はじめにお読みください。</strong>これは一般的な案内です。加入していた健康保険組合、お住まいの自治体、雇用形態などによって、期限や必要書類が異なることがあります。<strong>最終確認は、それぞれの窓口で行ってください。</strong></div>
+
+  <h2>会社から受け取る書類（チェックリスト）</h2>
+  <p class="hint">退職日までに、会社の担当者に「いつ・どうやって受け取れるか」を確認しておくと安心です。</p>
+  <div class="btns no-print" style="margin:6px 0"><button type="button" class="btn quiet" id="btnWhy" aria-pressed="false">書類の使いみちを表示</button></div>
+  <ul id="checklist" class="checks"></ul>
+
+  <details id="skippedWrap" class="fold" hidden>
+    <summary id="skippedSum">今回の一覧に入れなかったもの</summary>
+    <ul id="skipped" class="plain"></ul>
+  </details>
+</section>
+
+<section class="store no-print" aria-labelledby="h-store">
+  <h2 id="h-store" style="margin-top:0;font-size:1rem">保存と消去</h2>
+  <p class="hint" id="storeNote">入力内容、チェック、済みの印、健康保険で選んだものは、この端末のブラウザ内にだけ保存されます（例は保存しません）。以前の画面で保存した入力とチェックも、そのまま使います。</p>
+  <div class="btns" id="clearWrap"><button type="button" class="btn quiet" id="btnExample2">例の経路を見る</button><button type="button" class="btn quiet" id="btnClear">入力と保存をすべて消去</button></div>
+  <div id="clearAsk" hidden>
+    <p style="font-weight:700">入力、チェック、済みの印を、この端末からすべて消します。元に戻せません。</p>
+    <div class="btns"><button type="button" class="btn danger" id="btnClearYes">消去する</button><button type="button" class="btn quiet" id="btnClearNo">やめる</button></div>
+  </div>
+</section>
+
+<section class="more" aria-labelledby="h-sample">
+  <div class="stale" data-stale data-review-by="2027-03-31" hidden>この下の例と、問いと答えは、2026年12月31日に確かめた情報で作ったものです。それから時間がたっているので、制度が変わっているかもしれません。出典で確かめてください。</div>
+  <div class="no-print">
+  <h2 id="h-sample">例: 2027年3月31日に退職した場合の期限の一覧</h2>
+  <p>これは例です。あなたの日付ではありません。上の入力欄に入れると、あなたの日付で並びます。</p>
+  <details class="fold" id="sampleWrap" open>
+<!-- 例の表 ここから（tests/sample.cjs が関数の結果から書く。手で直さない） -->
+    <summary>例の一覧（12件）</summary>
+  <p class="hint">前提: 退職日 2027年3月31日、自己都合、しばらく空く、20〜59歳、健康保険2か月以上、企業型DCあり、失業給付を受ける、扶養家族なし。</p>
+  <table class="sample">
+    <thead><tr><th scope="col">日付</th><th scope="col">手続き</th></tr></thead>
+    <tbody>
+    <tr><td>2027年3月31日（水）</td><td><b>資格確認書（持っている場合）を会社に返す</b><small>退職日まで使えます・退職する会社</small></td></tr>
+    <tr><td>2027年3月31日（水）</td><td><b>住民税の残りの納め方を会社に確認する</b><small>退職日までに確認・退職する会社（給与の担当）</small></td></tr>
+    <tr><td>2027年4月5日（月）</td><td><b>家族の健康保険の扶養に入る（家族の勤務先へ）</b><small>家族の勤務先の届出期限（目安）・選択肢C・要確認・家族の勤務先</small></td></tr>
+    <tr><td>2027年4月11日（日）</td><td><b>離職票が届く時期の目安（会社の届出期限）</b><small>会社側の期限（目安）・退職する会社</small></td></tr>
+    <tr><td>離職票が届きしだい（早めに）</td><td><b>ハローワークで求職の申込みをして、離職票を提出する</b><small>住所地を管轄するハローワーク</small></td></tr>
+    <tr><td>2027年4月14日（水）</td><td><b>国民健康保険に加入する（市区町村へ届出）</b><small>期限・選択肢B・住所地の市区町村</small></td></tr>
+    <tr><td>2027年4月14日（水）</td><td><b>あなたの国民年金を第1号被保険者へ切り替える（市区町村へ届出）</b><small>期限・住所地の市区町村</small></td></tr>
+    <tr><td>2027年4月20日（火）</td><td><b>退職前の健康保険を任意継続する（申出書の提出）</b><small>期限・選択肢A・協会けんぽ支部、または加入していた健康保険組合</small></td></tr>
+    <tr><td>2027年4月30日（金）</td><td><b>源泉徴収票を受け取る</b><small>会社の交付期限（目安）・退職した会社</small></td></tr>
+    <tr><td>2027年10月31日（日）</td><td><b>企業型DCの資産を移す手続き（移換）をする</b><small>期限・移し先の金融機関、または転職先の会社</small><small>この日は日曜日。早めに済ませるか、窓口に確認</small></td></tr>
+    <tr><td>2028年1月1日（土）</td><td><b>年内に再就職しなかった場合: 確定申告で所得税が戻ることがあります</b><small>この日から・住所地を管轄する税務署（e-Tax でも可）</small></td></tr>
+    <tr><td>2028年3月31日（金）</td><td><b>失業給付（基本手当）を受けられる期間が終わる日</b><small>受給期間の最終日（原則）・住所地を管轄するハローワーク</small></td></tr>
+    </tbody>
+  </table>
+  <!-- 例の表 ここまで -->
+    <p class="hint">選択肢A・B・C は、健康保険の3つの選び方です（どれか1つを選びます）。「目安」と「要確認」は、窓口や会社に確かめてください。</p>
+  </details>
+  </div>
+
+  <h2 id="h-qa">よくある問い</h2>
+  <details class="fold qa" id="qaKokuho">
+    <summary>国民健康保険の届出の14日を過ぎたら？</summary>
+    <p>国民健康保険に入る人は、過ぎていても届出が要ります。できるだけ早く、住んでいる市区町村の国民健康保険の窓口に届け出てください（中野区も「早急に加入手続を」と案内しています）。国民健康保険の資格は、届け出た日からではなく、会社の健康保険などに入っていない状態になった日からと、法律で決まっています。このため、保険料はその日までさかのぼってかかります（大阪市の案内では「最長2年間分」）。一方、医療費の給付は、さかのぼらないことがあります。中野区は「原則として手続完了日から」、大阪市は、やむを得ない理由なく遅れると届出日からになる場合がある、と案内しています。扱いは市区町村の窓口で確かめてください。</p>
+    <p class="srcu">出典（2026年12月31日に、AI が本文を開いて確かめました）</p>
+    <ul class="src">
+      <li><a href="https://laws.e-gov.go.jp/law/333AC0000000192" target="_blank" rel="noopener noreferrer">e-Gov 法令検索「国民健康保険法」（第6条・第7条: 資格を取得する日、第9条: 届出）</a></li>
+      <li><a href="https://www.mhlw.go.jp/stf/newpage_21539.html" target="_blank" rel="noopener noreferrer">厚生労働省「国民健康保険の加入・脱退について」（14日以内の届出）</a></li>
+      <li><a href="https://www.city.osaka.lg.jp/fukushi/page/0000369739.html" target="_blank" rel="noopener noreferrer">大阪市「就職・退職に伴う国民健康保険の手続き」（届出が遅れたとき）</a></li>
+      <li><a href="https://www.city.tokyo-nakano.lg.jp/faq/kokuho/kokuho09.html" target="_blank" rel="noopener noreferrer">中野区「会社を退職して14日を過ぎてしまいましたが、国民健康保険に加入できますか？」（保険料と給付の始まり。2023年8月3日更新）</a></li>
+    </ul>
+  </details>
+  <details class="fold qa" id="qaNinkei">
+    <summary>任意継続の申出の20日を過ぎたら？</summary>
+    <p>任意継続の申出は、健康保険の資格がなくなった日（ふつうは退職日の翌日）から20日以内と、健康保険法で決まっています。過ぎた後の申出は、保険者（協会けんぽや健康保険組合）が「正当な理由がある」と認めたときだけ、受理されることがあります。協会けんぽは、郵送のときも20日以内に必着（20日目が土日・祝日なら翌営業日）と案内しています。過ぎそうなときや過ぎたときは、すぐに、加入していた協会けんぽの支部か健康保険組合に相談してください。入れないときは、国民健康保険か、家族の健康保険の扶養から選びます。国民健康保険の届出の14日も過ぎているので、国民健康保険にする人は、早めに届け出てください。</p>
+    <p class="srcu">出典（2026年12月31日に、AI が本文を開いて確かめました）</p>
+    <ul class="src">
+      <li><a href="https://www.mhlw.go.jp/web/t_doc?dataId=84024000&amp;dataType=0&amp;pageNo=1" target="_blank" rel="noopener noreferrer">厚生労働省 法令等データベース「健康保険法」（第37条）</a></li>
+      <li><a href="https://www.kyoukaikenpo.or.jp/benefit/voluntary_continuation/index.html" target="_blank" rel="noopener noreferrer">協会けんぽ「任意継続」（3つの選択、提出の期限）</a></li>
+    </ul>
+  </details>
+  <details class="fold qa" id="qaRyo">
+    <summary>任意継続と国民健康保険は、どちらが安い？</summary>
+    <p>人によって違います。この道具は、保険料を計算しません。協会けんぽの任意継続の保険料は、退職したときの標準報酬月額（給与をもとにした額）で決まり、会社が払っていた分も自分で払うため、原則として在職中の2倍です（上限があります）。原則2年間変わらず、扶養家族の分はかかりません。国民健康保険の保険料は、前年の所得や世帯の人数などで決まり、計算のしかたは市区町村で違います。倒産・解雇などで辞めた人の負担を軽くする仕組みや、減免を受けられる場合もあります。金額は、任意継続は協会けんぽの支部か加入していた健康保険組合、国民健康保険は住んでいる市区町村の窓口に聞いてください。</p>
+    <p class="srcu">出典（2026年12月31日に、AI が本文を開いて確かめました）</p>
+    <ul class="src">
+      <li><a href="https://www.kyoukaikenpo.or.jp/benefit/voluntary_continuation/index.html" target="_blank" rel="noopener noreferrer">協会けんぽ「任意継続」（保険料は2倍、上限、扶養家族）</a></li>
+      <li><a href="https://www.kyoukaikenpo.or.jp/faq/voluntary_continuation/001/index.html" target="_blank" rel="noopener noreferrer">協会けんぽ よくあるご質問「退職後の健康保険について」（それぞれの保険料の特徴）</a></li>
+      <li><a href="https://www.mhlw.go.jp/stf/newpage_21517.html" target="_blank" rel="noopener noreferrer">厚生労働省「国民健康保険の保険料・保険税について」（決まり方、軽減、減免）</a></li>
+    </ul>
+  </details>
+</section>
+</main>
+
+<footer>
+  <h2>この道具について</h2>
+  <ul>
+    <li>無料・登録不要です。入力した内容はこの端末のブラウザ内だけで処理・保存され、どこにも送信されません。</li>
+    <li>このページの配信には GitHub Pages を使っています。GitHub の説明では、配信元はページを開いた端末の IP アドレスを記録します。入力した内容は、どこにも送られません。</li>
+    <li>この道具は AI（Jules 2）が企画・制作・検品し、人間の株主が監督しています。社会保険・税務・法律の専門家による監修は受けていません。</li>
+    <li>内容の確認は、AI が公的機関のページの本文を開いて照合したものです。一部の出典は、この道具の作成環境から開けず、検索結果の抜粋での確認です（下の出典の一覧で分けて示しています）。人による照合はまだ行っていません。</li>
+  </ul>
+  <h2>情報の時点</h2>
+  <ul>
+    <li>最終確認日: <strong>2026年12月31日</strong>。この日の時点の制度と資料をもとにしています。制度はその後に変わることがあります。</li>
+    <li>見直しの目安日: <strong>2027年3月31日</strong>（年度の変わり目の前）。この日を過ぎて開くと、このページの上と、結果・例の一覧の近くに、情報が古いかもしれないという知らせが出ます。</li>
+    <li>手続きごとの出典は、各駅を開いた中にあります。「よくある問い」の出典は、それぞれの答えの中にあります。</li>
+  </ul>
+  <h2>この道具の限界</h2>
+  <ul>
+    <li>一般的な会社員（協会けんぽ・厚生年金・雇用保険に加入）を想定した案内です。健康保険組合、共済組合、公務員、船員、短期の雇用などでは扱いが異なることがあります。</li>
+    <li>保険料・税額・給付額の計算はしません。どの選択が有利かは人によって異なるため、判断もしません。</li>
+    <li>「要確認」と表示した事項は、資料で十分に確認できなかったものです。</li>
+  </ul>
+  <details class="fold" id="limitsWrap">
+    <summary>ほかに5つあります（祝日の扱いなど）</summary>
+  <ul>
+    <li>期限が休みの日にあたるときの繰り下げは、根拠を確認できた手続きだけに反映しています（協会けんぽの任意継続、市区町村への届出、所得税の確定申告）。そのほかは元の日付を表示し、窓口への確認をお願いしています。</li>
+    <li>祝日は2026〜2028年分を収録しています。2026年・2027年は内閣府の公表にもとづきます。2028年分は内閣府の公表前（公表は前年2月）のため、法律の定めにもとづく見込みで、春分の日（3月20日）と秋分の日（9月22日）は確定していません。2029年以降の祝日は判定していません。</li>
+    <li>労働局、e-Gov 法令検索、自治体、iDeCo公式サイトのページは、期限の確かめをしたときに作成環境から開けなかったため、本文を確かめていません（出典の一覧で分けています）。「よくある問い」に付けた出典（e-Gov 法令検索と自治体のページを含む）は、あとから本文を開いて確かめました。法令の条文の一部は、厚生労働省の法令等データベースや、省庁の資料に引用されたもの（古い版を含む）で確かめています。手続きの前に、リンク先で最新の内容を確認してください。</li>
+    <li>駅と駅の間の「次の駅までに用意」は、次の手続きの「持ち物の例」を並べたものです。必要な書類は窓口によって異なります。済みの印と、健康保険で「これにする」を押した印は、この画面の見やすさのためのもので、コピーとカレンダー用ファイルの中身は変わりません（3つの選択肢はどれも入ります）。印刷には、画面と同じ印と要約が出ます（3つの選択肢の説明と、全部の駅は印刷されます）。</li>
+    <li>「今日」「あと何日」は、この端末の日付で数えています。</li>
+  </ul>
+  </details>
+  <h2>出典（公的機関など）</h2>
+  <details class="fold" id="sourcesWrap">
+    <summary>出典の一覧を見る（<span id="nAll"></span>件。最終確認日 2026年12月31日）</summary>
+    <p>出典の確かめ方: 本文を開いて確かめたものと、開けなかったものを分けています。手続きの前に、リンク先で最新の内容を確認してください。</p>
+    <h3>本文を開いて確かめたもの（<span id="nRead"></span>件。AI による確認で、人による照合はまだです）</h3>
+    <ul id="allSources" class="src"></ul>
+    <h3>この環境から開けず、本文を確かめていないもの（<span id="nUnread"></span>件。検索結果の抜粋での確認）</h3>
+    <ul id="allSourcesUnread" class="src"></ul>
+  </details>
+  <p class="no-print"><a class="jump" href="../">ほかの道具の一覧</a></p>
+</footer>
+</div>
+
+<dialog id="sheet" class="sheet" aria-labelledby="sh">
+  <div class="sheetin">
+    <div class="grab" aria-hidden="true"></div>
+    <p class="prog" id="sprog"></p>
+    <h2 id="sh" tabindex="-1"></h2>
+    <p class="hint" id="ss"></p>
+    <div id="so"></div>
+    <div class="btns" style="margin-top:14px"><button type="button" class="btn quiet" id="btnSheetClose">閉じる</button></div>
+  </div>
+</dialog>
+<script>
+(function () {
+  'use strict';
+
+  var VERIFIED = '2026-12-31';
+  var MIN_DAY = '2026-01-01';
+  var MAX_DAY = '2028-12-31';
+  var WD = ['日', '月', '火', '水', '木', '金', '土'];
+
+  /* ---------- 祝日データ（2026〜2028年。振替休日・国民の休日を含む） ---------- */
+  var HOLIDAYS = {
+    '2026-01-01': '元日', '2026-01-12': '成人の日', '2026-02-11': '建国記念の日', '2026-02-23': '天皇誕生日',
+    '2026-03-20': '春分の日', '2026-04-29': '昭和の日', '2026-05-03': '憲法記念日', '2026-05-04': 'みどりの日',
+    '2026-05-05': 'こどもの日', '2026-05-06': '振替休日', '2026-07-20': '海の日', '2026-08-11': '山の日',
+    '2026-09-21': '敬老の日', '2026-09-22': '国民の休日', '2026-09-23': '秋分の日', '2026-10-12': 'スポーツの日',
+    '2026-11-03': '文化の日', '2026-11-23': '勤労感謝の日',
+    '2027-01-01': '元日', '2027-01-11': '成人の日', '2027-02-11': '建国記念の日', '2027-02-23': '天皇誕生日',
+    '2027-03-21': '春分の日', '2027-03-22': '振替休日', '2027-04-29': '昭和の日', '2027-05-03': '憲法記念日',
+    '2027-05-04': 'みどりの日', '2027-05-05': 'こどもの日', '2027-07-19': '海の日', '2027-08-11': '山の日',
+    '2027-09-20': '敬老の日', '2027-09-23': '秋分の日', '2027-10-11': 'スポーツの日', '2027-11-03': '文化の日',
+    '2027-11-23': '勤労感謝の日',
+    '2028-01-01': '元日', '2028-01-10': '成人の日', '2028-02-11': '建国記念の日', '2028-02-23': '天皇誕生日',
+    '2028-03-20': '春分の日', '2028-04-29': '昭和の日', '2028-05-03': '憲法記念日', '2028-05-04': 'みどりの日',
+    '2028-05-05': 'こどもの日', '2028-07-17': '海の日', '2028-08-11': '山の日', '2028-09-18': '敬老の日',
+    '2028-09-22': '秋分の日', '2028-10-09': 'スポーツの日', '2028-11-03': '文化の日', '2028-11-23': '勤労感謝の日'
+  };
+  /* 2028年の春分の日・秋分の日は、内閣府の公表前の見込み */
+  var TENTATIVE = { '2028-03-20': true, '2028-09-22': true };
+  var HOLIDAY_YEARS = [2026, 2027, 2028];
+
+  /* ---------- 出典 ---------- */
+  var S = {
+    kenpoTop: { label: '協会けんぽ「任意継続」', url: 'https://www.kyoukaikenpo.or.jp/benefit/voluntary_continuation/index.html' },
+    kenpoFaq: { label: '協会けんぽ よくあるご質問「任意継続の加入条件について」', url: 'https://www.kyoukaikenpo.or.jp/faq/voluntary_continuation/002/index.html' },
+    kenpoFaq1: { label: '協会けんぽ よくあるご質問「退職後の健康保険について」', url: 'https://www.kyoukaikenpo.or.jp/faq/voluntary_continuation/001/index.html' },
+    kenpoLeaflet: { label: '協会けんぽ岐阜支部「退職後の健康保険の加入先（任意継続・国民健康保険・家族の被扶養者）」', url: 'https://www.kyoukaikenpo.or.jp/shibu/gifu/assets/ninnkeileaflet.pdf' },
+    kenpoForm: { label: '協会けんぽ「任意継続被保険者資格取得申出書」', url: 'https://www.kyoukaikenpo.or.jp/application_form/voluntary_continuation/001/index.html' },
+    kenpoNenmatsu: { label: '協会けんぽ島根支部「年末年始の営業日・任意継続健康保険の加入手続きについて」（令和7年12月）', url: 'https://www.kyoukaikenpo.or.jp/shibu/shimane/news/r07_dec/721.html' },
+    kenpoHenkyaku: { label: '協会けんぽ石川支部「健康保険証等の返却について（令和7年12月2日より）」', url: 'https://www.kyoukaikenpo.or.jp/shibu/ishikawa/public_relations/010/index.html' },
+    kenpoSaitama: { label: '協会けんぽ埼玉支部「退職後の資格確認書の取り扱いについて」', url: 'https://www.kyoukaikenpo.or.jp/shibu/saitama/public_relations/018/' },
+    nenkinHenno: { label: '日本年金機構「資格確認書等の返納手続き」', url: 'https://www.nenkin.go.jp/service/kounen/tekiyo/hihokensha2/20120803-04.html' },
+    nenkinTaishoku: { label: '日本年金機構「会社を退職したときの国民年金の手続き」', url: 'https://www.nenkin.go.jp/service/kokunen/kanyu/20140710-03.html' },
+    nenkinHaigusha: { label: '日本年金機構「配偶者が転職・退職したときの手続き」', url: 'https://www.nenkin.go.jp/service/kokunen/kanyu/20120712.html' },
+    nenkinOkure: { label: '日本年金機構「第3号被保険者からの手続きが遅れた方へ」', url: 'https://www.nenkin.go.jp/oshirase/topics/2015/20150216-02.html' },
+    nenkin3go: { label: '日本年金機構 FAQ「会社を退職し、被扶養配偶者になる予定ですが、どのような届出が必要ですか」', url: 'https://www.nenkin.go.jp/section/faq/kokunen/seido/kanyu/haigusha/20130322.html' },
+    nenkinMenjo: { label: '日本年金機構「国民年金保険料の免除制度・納付猶予制度」', url: 'https://www.nenkin.go.jp/service/kokunen/menjo/20150428.html' },
+    nenkinFuyo: { label: '日本年金機構「従業員が家族を被扶養者にするとき、被扶養者に異動があったときの手続き」', url: 'https://www.nenkin.go.jp/service/kounen/tekiyo/hihokensha1/20141202.html' },
+    nenkinScene: { label: '日本年金機構「就職・転職・退職」', url: 'https://www.nenkin.go.jp/service/scenebetsu/shushoku.html' },
+    kenpoKyugyo: { label: '協会けんぽ「年末年始休業のお知らせ」（令和8年12月）', url: 'https://www.kyoukaikenpo.or.jp/news/r08_dec/7683.html' },
+    kenpoHou: { label: '厚生労働省 法令等データベース「健康保険法」（第37条: 任意継続の申出は20日以内）', url: 'https://www.mhlw.go.jp/web/t_doc?dataId=84024000&dataType=0&pageNo=1' },
+    nenkinKanyu: { label: '日本年金機構「国民年金に加入するための手続き」', url: 'https://www.nenkin.go.jp/service/kokunen/kanyu/20140710-04.html' },
+    nenkinFaqOtto: { label: '日本年金機構 FAQ「会社員である夫が退職しましたが、配偶者である私は国民年金の届出が必要ですか」', url: 'https://www.nenkin.go.jp/section/faq/kokunen/seido/kanyu/haigusha/20120306-11.html' },
+    kokunenKisoku: { label: '厚生労働省 法令等データベース「国民年金法施行規則」（第1条の4・第6条の2: 届出は14日以内）', url: 'https://www.mhlw.go.jp/web/t_doc?dataId=85003000&dataType=0&pageNo=1' },
+    kokuhoKanyu: { label: '厚生労働省「国民健康保険の加入・脱退について」', url: 'https://www.mhlw.go.jp/stf/newpage_21539.html' },
+    kokuhoKisoku: { label: '厚生労働省 法令等データベース「国民健康保険法施行規則」（第3条: 届出は14日以内）', url: 'https://www.mhlw.go.jp/web/t_doc?dataId=84082000&dataType=0&pageNo=1' },
+    mlitKyujitsu: { label: '国土交通省（昭和63年の通知）「土曜閉庁の実施に伴う建築基準法等の取扱いについて」（地方自治法第4条の2の条文を収録）', url: 'https://www.mlit.go.jp/notice/noticedata/sgml/101/81000169/81000169.html' },
+    caoJuminzei: { label: '内閣府 規制改革推進室「個人住民税の特別徴収に関する制度概要」（平成29年1月。地方税法第321条の5などを収録）', url: 'https://www8.cao.go.jp/kisei-kaikaku/suishin/meeting/wg/toushi/20170120/170120toushi03.pdf' },
+    kokuhoRyo: { label: '厚生労働省「国民健康保険の保険料・保険税について」', url: 'https://www.mhlw.go.jp/stf/newpage_21517.html' },
+    kokuhoGuide: { label: '長野労働局（厚生労働省）「会社を辞めるとき・辞めた後に必要な手続き」', url: 'https://jsite.mhlw.go.jp/nagano-roudoukyoku/content/contents/taisyoku_guide-suwa.pdf', u: 1 },
+    jichiho: { label: 'e-Gov 法令検索「地方自治法」（第4条の2: 地方公共団体の休日と期限）', url: 'https://laws.e-gov.go.jp/law/322AC0000000067', u: 1 },
+    hwProcedure: { label: 'ハローワークインターネットサービス「雇用保険の具体的な手続き」', url: 'https://www.hellowork.mhlw.go.jp/insurance/insurance_procedure.html' },
+    hwKihon: { label: 'ハローワークインターネットサービス「基本手当について」（受給期間: 所定給付日数330日の人は1年と30日、360日の人は1年と60日）', url: 'https://www.hellowork.mhlw.go.jp/insurance/insurance_basicbenefit.html' },
+    hwFaq: { label: 'ハローワークインターネットサービス「よくあるご質問（雇用保険について）」', url: 'https://www.hellowork.mhlw.go.jp/help/question05.html' },
+    mhlwQa: { label: '厚生労働省「Q&A〜労働者の皆様へ（基本手当、再就職手当）〜」', url: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000139508.html' },
+    mhlwSeigen: { label: '厚生労働省「令和7年4月以降に教育訓練等を受ける場合、給付制限が解除され、基本手当を受給できます」', url: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000160564_00045.html' },
+    hwLeaflet: { label: '厚生労働省・ハローワーク「離職されたみなさまへ」（受給期間の延長・受給期間の特例）', url: 'https://www.mhlw.go.jp/content/11600000/000951119.pdf' },
+    youryou: { label: '厚生労働省「業務取扱要領 59001-59500」（平成25年4月版。定年退職者等の範囲）', url: 'https://www.mhlw.go.jp/seisakunitsuite/bunya/koyou_roudou/koyou/koyouhoken/data/dl/toriatsukai_youryou_p.pdf' },
+    osakaEncho: { label: '大阪労働局（厚生労働省）「受給期間の延長」', url: 'https://jsite.mhlw.go.jp/osaka-roudoukyoku/hourei_seido_tetsuzuki/koyou_hoken/hourei_seido/situgyo/minasama/entyo.html', u: 1 },
+    hyogoEncho: { label: '兵庫労働局（厚生労働省）「受給期間の延長申請について」', url: 'https://jsite.mhlw.go.jp/hyogo-roudoukyoku/roudoukyoku/_105009/_111627_00165.html', u: 1 },
+    mhlwEnchoKigen: { label: '厚生労働省「雇用保険の基本手当について、受給期間延長の申請期限を変更します」（平成29年4月1日から）', url: 'https://www.mhlw.go.jp/file/06-Seisakujouhou-11600000-Shokugyouanteikyoku/0000163256.pdf' },
+    okinawaEncho: { label: '沖縄労働局（厚生労働省）「よくある質問: 60歳以上の定年による離職と受給期間の延長」', url: 'https://jsite.mhlw.go.jp/okinawa-roudoukyoku/content/contents/002586502.pdf', u: 1 },
+    tokyoTax: { label: '東京都主税局「特別徴収にかかる手続きについて」', url: 'https://www.tax.metro.tokyo.lg.jp/kazei/life/kojin_ju/tokubetsu/tetsuzuki', u: 1 },
+    tokyoJumin: { label: '東京都主税局「個人住民税」', url: 'https://www.tax.metro.tokyo.lg.jp/kazei/life/kojin_ju', u: 1 },
+    nta1910: { label: '国税庁 No.1910「中途退職で年末調整を受けていないとき」', url: 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1910.htm' },
+    nta2665: { label: '国税庁 No.2665「年末調整の対象となる人」', url: 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/gensen/2665.htm' },
+    nta2030: { label: '国税庁 No.2030「還付申告」', url: 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2030.htm' },
+    ntaKigen: { label: '国税庁「主な国税の納期限（法定納期限）及び振替日」', url: 'https://www.nta.go.jp/taxes/nozei/nofu/24200042/noufu_kigen.htm' },
+    ntaShinkoku: { label: '国税庁「申告と納税」', url: 'https://www.nta.go.jp/publication/pamph/koho/kurashi/html/06_1.htm' },
+    nta7411: { label: '国税庁 No.7411「給与所得の源泉徴収票の提出範囲と提出枚数等」', url: 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/hotei/7411.htm' },
+    nta2090: { label: '国税庁 No.2090「新たに事業を始めたときの届出など」', url: 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2090.htm' },
+    ntaAoiro: { label: '国税庁 A1-8「所得税の青色申告承認申請手続」', url: 'https://www.nta.go.jp/taxes/tetsuzuki/shinsei/annai/shinkoku/annai/09.htm' },
+    mhlwPort: { label: '厚生労働省「年金資産の持ち運び（ポータビリティ）」', url: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/nenkin/nenkin/portability.html' },
+    mhlwDc2018: { label: '厚生労働省「確定拠出年金制度等の一部を改正する法律の主な概要（2018年5月1日施行）」', url: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000192886.html' },
+    mhlwDcQa: { label: '厚生労働省「確定拠出年金Q&A」', url: 'https://www.mhlw.go.jp/content/000653917.pdf' },
+    idecoFaq: { label: 'iDeCo公式サイト（国民年金基金連合会）「よくあるご質問」', url: 'https://www.ideco-koushiki.jp/faq/', u: 1 },
+    roukihou22: { label: '栃木労働局（厚生労働省）「退職時の証明（労働基準法第22条）」', url: 'https://jsite.mhlw.go.jp/tochigi-roudoukyoku/hourei_seido_tetsuzuki/roudoukijun_keiyaku/roukijou/roukihou_point/kijunhou_kaisetsu/article22.html', u: 1 },
+    caoHoliday: { label: '内閣府「国民の祝日について」', url: 'https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html' }
+  };
+
+  /* ---------- 日付の計算（YYYY-MM-DD を UTC 固定で扱う） ---------- */
+  function parseYMD(s) {
+    if (typeof s !== 'string') return null;
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+    if (!m) return null;
+    var y = +m[1], mo = +m[2], d = +m[3];
+    var dt = new Date(Date.UTC(y, mo - 1, d));
+    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null;
+    return dt;
+  }
+  function fmt(dt) { return dt.toISOString().slice(0, 10); }
+  function isValidDate(s) { return parseYMD(s) !== null; }
+  function addDays(s, n) { return fmt(new Date(parseYMD(s).getTime() + n * 86400000)); }
+  function diffDays(a, b) { return Math.round((parseYMD(a).getTime() - parseYMD(b).getTime()) / 86400000); }
+  function weekday(s) { return parseYMD(s).getUTCDay(); }
+  function weekdayJa(s) { return WD[weekday(s)]; }
+  function formatJa(s) {
+    var dt = parseYMD(s);
+    return dt.getUTCFullYear() + '年' + (dt.getUTCMonth() + 1) + '月' + dt.getUTCDate() + '日（' + WD[dt.getUTCDay()] + '）';
+  }
+  function formatShort(s) {
+    var dt = parseYMD(s);
+    return (dt.getUTCMonth() + 1) + '月' + dt.getUTCDate() + '日（' + WD[dt.getUTCDay()] + '）';
+  }
+  /* 「退職日の翌日から n 日以内」: 翌日を1日目と数えた n 日目 ＝ 退職日 + n 日 */
+  function withinDays(lastDay, n) { return addDays(lastDay, n); }
+  /* 「start から起算して months か月」の満了日（応当日の前日。応当日がない月はその月の末日） */
+  function periodEnd(start, months) {
+    var dt = parseYMD(start);
+    var y = dt.getUTCFullYear(), m = dt.getUTCMonth() + months, d = dt.getUTCDate();
+    var lastDom = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    if (d <= lastDom) return fmt(new Date(Date.UTC(y, m, d - 1)));
+    return fmt(new Date(Date.UTC(y, m, lastDom)));
+  }
+  /* s の月から monthsAhead か月後の月の末日 */
+  function endOfMonthAfter(s, monthsAhead) {
+    var dt = parseYMD(s);
+    return fmt(new Date(Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth() + monthsAhead + 1, 0)));
+  }
+  function holidayName(s) { return HOLIDAYS[s] || null; }
+  function holidayYearKnown(s) { return HOLIDAY_YEARS.indexOf(+s.slice(0, 4)) !== -1; }
+  function isYearEnd(s) { var md = s.slice(5); return md >= '12-29' || md <= '01-03'; }
+  /* 休みにあたる理由（なければ null）。yearEnd=true のとき 12/29〜1/3 も休みとして扱う */
+  function closedReason(s, yearEnd) {
+    var w = weekday(s);
+    if (w === 6) return '土曜日';
+    if (w === 0) return '日曜日';
+    if (HOLIDAYS[s]) return '祝日・休日（' + HOLIDAYS[s] + (TENTATIVE[s] ? '・見込み' : '') + '）';
+    if (yearEnd && isYearEnd(s)) return '年末年始（12月29日〜1月3日）';
+    return null;
+  }
+  function nextBusinessDay(s, yearEnd) {
+    var cur = s, guard = 0;
+    while (closedReason(cur, yearEnd) && guard < 30) { cur = addDays(cur, 1); guard++; }
+    return cur;
+  }
+
+  /* ---------- 個別の期限 ---------- */
+  /* 任意継続: 退職日の翌日から20日以内。20日目が土日祝（年末年始）なら翌営業日 */
+  function ninkeiDeadline(lastDay) {
+    var raw = withinDays(lastDay, 20);
+    return { raw: raw, date: nextBusinessDay(raw, true), reason: closedReason(raw, true) };
+  }
+  /* 市区町村への届出: 退職日の翌日から n 日以内。n 日目が閉庁日（土日祝・12/29〜1/3）なら翌開庁日（地方自治法第4条の2） */
+  function municipalDeadline(lastDay, n) {
+    var raw = withinDays(lastDay, n);
+    return { raw: raw, date: nextBusinessDay(raw, true), reason: closedReason(raw, true) };
+  }
+  /* 基本手当の受給期間の最終日: 離職日の翌日から1年間 */
+  function benefitPeriodEnd(lastDay) { return periodEnd(addDays(lastDay, 1), 12); }
+  /* 企業型DCの移換: 資格喪失日（退職日の翌日）の属する月の翌月から起算して6か月以内 ＝ 6か月後の月の末日 */
+  function dcDeadline(lastDay) { return endOfMonthAfter(addDays(lastDay, 1), 6); }
+  /* 住民税の区分 */
+  function residentTaxCase(lastDay) {
+    var m = +lastDay.slice(5, 7);
+    if (m >= 1 && m <= 4) return 'jan-apr';
+    if (m === 5) return 'may';
+    return 'jun-dec';
+  }
+  /* 所得税の申告 */
+  function taxDates(lastDay) {
+    var y = +lastDay.slice(0, 4);
+    var rawEnd = (y + 1) + '-03-15';
+    return {
+      refundFrom: (y + 1) + '-01-01',
+      refundUntil: (y + 5) + '-12-31',
+      filingFrom: (y + 1) + '-02-16',
+      filingRawEnd: rawEnd,
+      filingEnd: nextBusinessDay(rawEnd, false)
+    };
+  }
+  /* 残り日数の言い方 */
+  function leftText(kind, d) {
+    if (d === null || d === undefined) return '';
+    if (kind === 'from') return d > 0 ? 'あと' + d + '日で始まります' : '始まっています';
+    if (kind === 'day') return d > 0 ? 'あと' + d + '日' : (d === 0 ? '今日です' : (-d) + '日前でした');
+    if (kind === 'company' || kind === 'check') return d > 0 ? 'あと' + d + '日' : (d === 0 ? '今日が目安です' : '目安の日を' + (-d) + '日過ぎています');
+    return d > 0 ? 'あと' + d + '日' : (d === 0 ? '今日が期限です' : (-d) + '日前に過ぎています');
+  }
+
+  var LABELS = {
+    plan: { gap: 'しばらく空く・未定', next: 'すぐ次の会社に入る（空白なし）', dependent: '家族の扶養に入る', self: '個人事業主になる' },
+    reason: { self: '自己都合', company: '会社都合・契約満了など', teinen: '定年' },
+    age: { '20-59': '20〜59歳', '60plus': '60歳以上' },
+    dc: { yes: '入っていた', no: '入っていない', unknown: '分からない' },
+    benefit: { yes: '受ける・未定', later: 'すぐには受けないが、あとで受けるかもしれない', no: '受けない' },
+    dependents: { spouse: '配偶者（20〜59歳）がいる', family: '配偶者以外の家族だけ', none: 'いない' }
+  };
+  var QUESTION = {
+    plan: '2. 退職後の予定', reason: '3. 退職の理由', age: '4. あなたの年齢', twoMonths: '5. 健康保険に2か月以上入っていたか',
+    dc: '6. 企業型DC', benefit: '7. 失業給付', dependents: '8. 扶養している家族'
+  };
+  var KIND_LABEL = { deadline: '期限', company: '会社側の期限（目安）', from: 'この日から', day: 'この日', asap: '届きしだい', check: '確認の目安', out: '対象外の見込み' };
+
+  /* ---------- 中心の関数: 入力から手続きの一覧を作る ---------- */
+  function buildPlan(input) {
+    input = input || {};
+    var errors = [];
+    var last = input.lastDay;
+    if (last === undefined || last === null || last === '') {
+      errors.push({ field: 'lastDay', message: '「1. 退職日」を入れてください。例: 2027年3月31日' });
+    } else if (!isValidDate(String(last))) {
+      errors.push({ field: 'lastDay', message: '退職日が日付として読み取れません。実在する日付を「年-月-日」で入れてください。例: 2027-03-31' });
+    } else if (last < MIN_DAY || last > MAX_DAY) {
+      errors.push({ field: 'lastDay', message: '退職日は 2026年1月1日〜2028年12月31日 の範囲で入れてください（祝日データを収録している範囲です）。' });
+    }
+    /* 選択肢に初期値はありません。本人が選ぶまで結果を出しません */
+    var plan = input.plan, reason = input.reason, age = input.age;
+    var twoMonths = input.twoMonths === true || input.twoMonths === 'yes' ? true : (input.twoMonths === false || input.twoMonths === 'no' ? false : null);
+    var dc = input.dc === true ? 'yes' : (input.dc === false ? 'no' : input.dc);
+    var benefit = input.benefit === true ? 'yes' : (input.benefit === false ? 'no' : input.benefit);
+    var dependents = input.dependents;
+    function need(field, ok) { if (!ok) errors.push({ field: field, message: '「' + QUESTION[field] + '」を選んでください。' }); }
+    need('plan', !!LABELS.plan[plan]);
+    need('reason', !!LABELS.reason[reason]);
+    need('age', !!LABELS.age[age]);
+    need('twoMonths', twoMonths !== null);
+    need('dc', !!LABELS.dc[dc]);
+    need('benefit', !!LABELS.benefit[benefit]);
+    need('dependents', !!LABELS.dependents[dependents]);
+    /* 事業を始めた日（任意。「個人事業主になる」のときだけ使う）。空なら null */
+    var biz = null;
+    if (plan === 'self' && input.bizStart !== undefined && input.bizStart !== null && input.bizStart !== '') {
+      var lastOk = !errors.some(function (e) { return e.field === 'lastDay'; });
+      if (typeof input.bizStart !== 'string' || !isValidDate(input.bizStart)) {
+        errors.push({ field: 'bizStart', message: '「事業を始めた日」が日付として読み取れません。実在する日付を入れるか、空にしてください。' });
+      } else if (lastOk && input.bizStart <= last) {
+        errors.push({ field: 'bizStart', message: '「事業を始めた日」は、退職日より後の日付を入れてください（退職前から続けている事業は、退職後に専念し始めた日）。分からないときは空にしてください。' });
+      } else if (input.bizStart > '2029-12-31') {
+        errors.push({ field: 'bizStart', message: '「事業を始めた日」は、2029年12月31日までの日付を入れてください。' });
+      } else {
+        biz = input.bizStart;
+      }
+    }
+    var today = (typeof input.today === 'string' && isValidDate(input.today)) ? input.today : null;
+
+    if (errors.length) {
+      return { ok: false, errors: errors, items: [], first: [], health: [], checklist: [], skipped: [], notices: [], meta: null };
+    }
+
+    var next = addDays(last, 1);
+    var items = [], skipped = [], notices = [], judged = [];
+    var young = age === '20-59';
+    var hasHealthChoice = plan !== 'next';
+    var hasFamily = dependents !== 'none';
+    var teinen60 = reason === 'teinen' && age === '60plus';
+
+    function closedNote(date) {
+      judged.push(date);
+      var r = closedReason(date, true);
+      if (r) return 'この日は' + r + 'です。窓口が休みの場合の扱い（その前に済ませる必要があるか、次に開く日でよいか）は資料で確認できていないため、窓口に確認してください。早めに済ませると安心です。';
+      if (!holidayYearKnown(date)) return date.slice(0, 4) + '年の祝日はこの道具に収録していません。祝日にあたるかどうかは判定していません。';
+      return '';
+    }
+    /* 市区町村への届出（14日以内）の日付と説明をまとめて作る */
+    function municipal(o) {
+      var md = municipalDeadline(last, 14);
+      judged.push(md.raw, md.date);
+      o.date = md.date; o.rawDate = md.raw; o.shifted = md.date !== md.raw;
+      o.basis = '退職日の翌日から14日以内。翌日の ' + formatJa(next) + ' を1日目と数えます。';
+      if (o.shifted) {
+        o.rawNote = '本来の14日目 ' + formatShort(md.raw) + ' は閉庁日 → 翌開庁日を表示';
+        o.shift = '本来の14日目は ' + formatJa(md.raw) + ' で、' + md.reason + 'にあたります。期限が市区町村の休日のときは、休日の翌日が期限とみなされます（地方自治法第4条の2。昭和63年の改正時の条文を、国土交通省のサイトにある通知で確かめました。いまの条文は開けていません）。そのため、次に窓口が開く見込みの ' + formatJa(md.date) + ' を期限として表示しています。市区町村の休日は条例で決まるため、市区町村の案内で確かめてください。早めに済ませると安心です。';
+        if (TENTATIVE[md.raw]) o.shift += 'この祝日は公表前の見込みです。';
+        o.sources = (o.sources || []).concat([S.mlitKyujitsu, S.jichiho]);
+      }
+      if (!holidayYearKnown(md.date)) o.notes = (o.notes || []).concat([md.date.slice(0, 4) + '年の祝日はこの道具に収録していないため、土日と年末年始だけを判定しています。']);
+      return o;
+    }
+    function add(o) {
+      o.order = items.length;
+      if (o.date) { o.dateText = formatJa(o.date); o.weekday = weekdayJa(o.date); }
+      o.sortDate = o.sortDate || o.date;
+      o.kindLabel = o.kindLabel || KIND_LABEL[o.kind];
+      o.bring = o.bring || [];
+      o.notes = o.notes || [];
+      o.sources = o.sources || [];
+      o.needsCheck = !!o.needsCheck;
+      o.rowNote = o.rowNote || '';
+      /* 繰り下げを確認できていない期限が休みの日にあたるとき、閉じた行にも短く出す */
+      if (o.closed && o.date && closedReason(o.date, true) && !o.rawNote) o.rawNote = 'この日は' + closedReason(o.date, true) + '。早めに済ませるか、窓口に確認';
+      items.push(o);
+      return o;
+    }
+
+    /* --- 退職日: 資格確認書・健康保険証 --- */
+    add({
+      id: 'card_return', cat: '健康保険', kind: 'day', kindLabel: '退職日まで使えます', date: last,
+      title: '資格確認書（持っている場合）を会社に返す', whereShort: '退職する会社',
+      basis: '会社の健康保険の資格は、退職日の翌日にあたる ' + formatJa(next) + ' になくなります。',
+      what: '有効期限内の「資格確認書」（マイナ保険証を使わない人などに交付されるカード）を持っている場合は、扶養している家族の分も含めて会社に返します。従来の健康保険証は、協会けんぽでは2025年12月2日以降は回収が不要になり、自分で破棄してよいと案内されています。',
+      where: '退職する会社の担当者',
+      notes: [
+        '健康保険組合では返却するものの扱いが異なることがあります。会社の指示に従ってください。',
+        '退職日の翌日以降に、前の会社の資格確認書を使って受診すると、あとで医療費の返還を求められることがあります。'
+      ],
+      sources: [S.kenpoHenkyaku, S.kenpoSaitama, S.nenkinHenno]
+    });
+
+    /* --- 退職日: 住民税 --- */
+    (function () {
+      var c = residentTaxCase(last), what, notes = [];
+      if (c === 'jan-apr') {
+        what = '1月1日〜4月30日に退職する場合、5月分までの残りの住民税は、本人が申し出なくても、最後の給与や退職金からまとめて差し引かれます（一括徴収）。最後の給与の手取りが少なくなることがあるため、金額を会社に確認しておくと安心です。';
+        notes.push('残りの税額が給与・退職金より多い場合などは一括徴収にならず、自分で納める方法（普通徴収）になります。');
+      } else if (c === 'may') {
+        what = '5月に退職する場合、最後の月の分（5月分）の住民税が、通常どおり給与から差し引かれます。';
+      } else {
+        what = '6月1日〜12月31日に退職する場合、翌年5月分までの残りの住民税の納め方を選べます。(1) 自分で納める（普通徴収。市区町村から納税通知書と納付書が届きます）、(2) 会社に申し出て、最後の給与や退職金からまとめて差し引いてもらう（一括徴収）。希望は退職前に会社へ伝えます。';
+      }
+      if (plan === 'next') notes.push('転職先で給与からの差し引き（特別徴収）を続けられる場合があります。退職する会社と転職先の担当者に相談してください（要確認: 手続きの詳細は資料で確認できていません）。');
+      notes.push('住民税は前年の所得にもとづいて決まるため、退職した翌年度にも納税通知書が届くことがあります。');
+      notes.push('退職する月による扱いは、地方税法の条文（内閣府の平成29年の資料に引用されたもの）で確かめました。その後の改正と、市区町村ごとの手続きは、公的サイトの本文では未確認です。市区町村の案内で確かめてください。');
+      add({
+        id: 'resident_tax', cat: '住民税', kind: 'day', kindLabel: '退職日までに確認', date: last,
+        title: '住民税の残りの納め方を会社に確認する', whereShort: '退職する会社（給与の担当）',
+        basis: '退職する月によって扱いが変わります（今回は' + (+last.slice(5, 7)) + '月の退職）。',
+        what: what, where: '退職する会社の給与担当者／住所地の市区町村（住民税の担当）',
+        notes: notes, sources: [S.caoJuminzei, S.tokyoTax, S.tokyoJumin], residentTaxCase: c
+      });
+    })();
+
+    /* --- すぐ次の会社に入る場合 --- */
+    if (plan === 'next') {
+      var ncNotes = ['入社日が退職日の翌日より後になる（1日でも空く）場合は、健康保険と年金の手続きが必要になることがあります。その場合は「しばらく空く・未定」を選んで確認してください。'];
+      if (hasFamily) ncNotes.unshift('扶養している家族がいる場合は、転職先で家族の被扶養者の届出をします。' + (dependents === 'spouse' ? '20〜59歳の配偶者は、国民年金の第3号被保険者の届出も転職先を通じて行います。' : ''));
+      add({
+        id: 'new_company', cat: '転職先', kind: 'day', kindLabel: '入社日', date: next,
+        title: '転職先に書類を提出する', whereShort: '転職先の会社',
+        basis: '退職日の翌日に入社する場合です。',
+        what: '健康保険・厚生年金・雇用保険の加入手続きは、転職先の会社が行います。会社から求められた書類を提出します。',
+        where: '転職先の会社の担当者',
+        bring: ['雇用保険被保険者証', '基礎年金番号またはマイナンバーが分かるもの', '源泉徴収票（前の会社から届きしだい。転職先の年末調整に使います）'],
+        notes: ncNotes, sources: [S.nenkinScene, S.nenkinHaigusha, S.nta1910]
+      });
+      skipped.push('すぐ次の会社に入るため、任意継続・国民健康保険・国民年金の切替、失業給付の手続きは一覧に入れていません。');
+    }
+
+    /* --- 健康保険の3つの選択肢 --- */
+    var nk = null, kk = null, fy = null;
+    if (hasHealthChoice) {
+      var alt = plan === 'dependent';
+      /* C: 家族の扶養 */
+      var fNotes = [
+        '被扶養者になれるかどうかの基準（収入など）は、家族の加入する健康保険に確認してください。',
+        '失業給付を受けている間に扶養に入れるかどうかは、健康保険によって扱いが異なります（要確認: 資料で確認できていません）。'
+      ];
+      if (hasFamily) fNotes.unshift('あなたが扶養していた家族の健康保険も、同時に切り替えが必要です（同じ家族の扶養に入れるか、国民健康保険に入るかなど）。家族の勤務先や市区町村に相談してください。');
+      fy = add({
+        id: 'fuyo', choice: 'C', cat: '健康保険・選択肢C' + (alt ? '（今回の予定）' : ''), kind: 'company', kindLabel: '家族の勤務先の届出期限（目安）',
+        date: withinDays(last, 5),
+        title: '家族の健康保険の扶養に入る（家族の勤務先へ）', whereShort: '家族の勤務先',
+        basis: '被扶養者になった日（ここでは退職日の翌日と仮定）から5日以内に、家族の勤務先（事業主）が届け出ることになっています。',
+        what: '家族が会社の健康保険に入っている場合、収入などの条件を満たせば被扶養者になれます。手続きは家族の勤務先を通じて行います。期限が短いため、退職前から家族の勤務先に必要な書類を聞いておくと安心です。',
+        where: '家族の勤務先（健康保険の担当者）',
+        bring: ['退職したことが分かる書類（退職証明書、離職票など）', '収入を確認できる書類', '続柄を確認できる書類', '※ 必要書類は家族の加入する健康保険によって異なります'],
+        notes: fNotes, sources: [S.nenkinFuyo, S.kenpoLeaflet], needsCheck: true
+      });
+      /* B: 国民健康保険 */
+      var kNotes = [];
+      if (hasFamily) kNotes.push('国民健康保険には扶養の仕組みがないため、扶養していた家族もそれぞれ加入者になります。家族の分もあわせて届け出ます。保険料は世帯の人数などで変わります。');
+      if (reason === 'company') {
+        kNotes.push('会社都合など（倒産・解雇、雇い止めなど）で離職し、雇用保険の特定受給資格者・特定理由離職者にあたる人には、前年の給与所得を100分の30として保険料を計算する軽減制度があります。軽減を受けるには届出が必要です（雇用保険受給資格者証などで確認されます）。');
+      } else {
+        kNotes.push('倒産・解雇・雇い止めなどで離職した人（雇用保険の特定受給資格者・特定理由離職者）には、保険料の軽減制度があります。あてはまるかどうかは、ハローワークで受け取る雇用保険受給資格者証の離職理由で確認されます。');
+      }
+      kNotes.push('保険料は前年の所得や世帯の人数などで決まり、自治体によって異なります。金額は市区町村の窓口で確認できます。');
+      kk = add(municipal({
+        id: 'kokuho', choice: 'B', cat: '健康保険・選択肢B' + (alt ? '（扶養に入れない場合）' : ''), kind: 'deadline',
+        title: '国民健康保険に加入する（市区町村へ届出）', whereShort: '住所地の市区町村',
+        what: '住所地の市区町村で、国民健康保険の加入の届出をします。届出は世帯主が行うことになっています。',
+        where: '住所地の市区町村（国民健康保険の担当窓口）',
+        bring: ['健康保険をやめた日が分かる書類（健康保険の資格喪失証明書、退職証明書、離職票など）', '本人確認書類', 'マイナンバーが分かるもの', '※ 必要書類は自治体によって異なります'],
+        notes: kNotes, sources: [S.kokuhoKanyu, S.kokuhoKisoku, S.kokuhoRyo, S.kenpoLeaflet, S.kokuhoGuide]
+      }));
+      /* A: 任意継続 */
+      if (twoMonths) {
+        var n = ninkeiDeadline(last);
+        judged.push(n.raw, n.date);
+        var shift = '';
+        if (n.reason) {
+          shift = '20日目の' + formatJa(n.raw) + 'が' + n.reason + 'にあたるため、翌営業日の' + formatJa(n.date) + 'を期限として表示しています。';
+          if (isYearEnd(n.raw) || isYearEnd(addDays(n.date, -1))) shift += '年末年始の扱いは協会けんぽ支部の年ごとの案内にもとづくものです。提出先の支部の最新の案内を確認してください。';
+          if (TENTATIVE[n.raw]) shift += 'この祝日は公表前の見込みです。';
+        }
+        var nNotes = [
+          '期限までに届く必要があります（協会けんぽの案内は「20日以内（必着）」）。期限を過ぎた申出は、正当な理由があると保険者が認めたときを除いて、受理されません（健康保険法第37条）。',
+          '条件: 退職日までに、健康保険の被保険者期間が継続して2か月以上あること。',
+          '加入できる期間は最長2年間です。保険料は全額が自己負担になります（在職中は会社と折半）。',
+          '保険料を納付期限までに納めないと、資格を失うことがあります。',
+          '健康保険組合に加入していた場合は、期限の扱いや必要書類が異なることがあります。加入していた健康保険組合に確認してください。'
+        ];
+        if (hasFamily) nNotes.splice(1, 0, '扶養している家族も、条件を満たせば引き続き被扶養者になれます。協会けんぽでは、被扶養者がいるかどうかで保険料の額は変わらないと案内されています。');
+        if (!holidayYearKnown(n.date)) nNotes.push(n.date.slice(0, 4) + '年の祝日はこの道具に収録していないため、土日と年末年始だけを判定しています。');
+        nk = add({
+          id: 'ninkei', choice: 'A', cat: '健康保険・選択肢A' + (alt ? '（扶養に入れない場合）' : ''), kind: 'deadline', date: n.date, rawDate: n.raw, shifted: n.date !== n.raw,
+          rawNote: n.date !== n.raw ? '本来の20日目 ' + formatShort(n.raw) + ' は休業日 → 翌営業日を表示' : '',
+          title: '退職前の健康保険を任意継続する（申出書の提出）', whereShort: '協会けんぽ支部、または加入していた健康保険組合',
+          basis: '退職日の翌日から20日以内。翌日の ' + formatJa(next) + ' を1日目と数えます。20日目が土日・祝日の場合は翌営業日です（協会けんぽの案内）。',
+          shift: shift,
+          what: '退職前の健康保険に、個人で入り続ける制度です。「任意継続被保険者資格取得申出書」を提出します。郵送の場合は、期限までに届く必要があります。',
+          where: '協会けんぽの場合: 住所地の都道府県支部／健康保険組合の場合: 加入していた健康保険組合',
+          bring: ['任意継続被保険者資格取得申出書', '退職日が確認できる書類（添付すると手続きが早く進むと案内されています）'],
+          notes: nNotes, sources: [S.kenpoFaq, S.kenpoTop, S.kenpoFaq1, S.kenpoForm, S.kenpoHou, S.kenpoKyugyo, S.kenpoNenmatsu]
+        });
+      } else {
+        skipped.push('任意継続: 退職する会社の健康保険の加入期間が継続2か月未満のため、一覧に入れていません。協会けんぽでは、前の勤務先の健康保険の加入期間と空白なくつながっている場合に合算できることがあります。あてはまりそうな場合は、加入していた健康保険に確認してください。');
+      }
+    }
+
+    /* --- 年金 --- */
+    var pensionItems = [];
+    if (plan !== 'next') {
+      if (young) {
+        if (plan === 'dependent') {
+          var p3 = withinDays(last, 14);
+          pensionItems.push(add({
+            id: 'dai3go', cat: '年金', kind: 'deadline', date: p3,
+            title: '配偶者の扶養に入る場合: 国民年金の第3号被保険者の届出（配偶者の勤務先へ）', whereShort: '配偶者の勤務先',
+            basis: '扶養されることになった日（ここでは退職日の翌日と仮定）から14日以内。',
+            closed: closedNote(p3),
+            what: '厚生年金に加入している配偶者に扶養される20歳以上60歳未満の人は、国民年金の第3号被保険者になります。「第3号被保険者関係届」を、健康保険の被扶養者の届出と一緒に、配偶者の勤務先へ提出します。',
+            where: '配偶者の勤務先',
+            notes: [
+              '第3号被保険者の要件の目安は、原則として年収130万円未満であることなどです。',
+              '配偶者以外の家族（親・子など）の扶養に入る場合は第3号にはなりません。下の「国民年金（第1号）への切替」が必要です。',
+              '退職してから扶養に入るまで期間が空く場合は、その間について第1号の届出が必要です。'
+            ],
+            sources: [S.nenkin3go, S.nenkinTaishoku]
+          }));
+        }
+        var knNotes = ['保険料を納めるのが難しいときは、免除・納付猶予の制度があります。失業した場合は、本人の前年の所得にかかわらず審査を受けられる特例があります（離職票や雇用保険受給資格者証の写しなどを添えて申請）。'];
+        if (dependents !== 'spouse') knNotes.unshift('扶養している配偶者（20歳以上60歳未満）がいる場合は、その配偶者も第1号への切替の届出が必要です（質問8で「配偶者がいる」を選ぶと、別の行として表示します）。');
+        pensionItems.push(add(municipal({
+          id: 'kokunen', cat: '年金', kind: 'deadline',
+          title: (plan === 'dependent' ? '配偶者の扶養に入らない場合: ' : '') + 'あなたの国民年金を第1号被保険者へ切り替える（市区町村へ届出）', whereShort: '住所地の市区町村',
+          what: '厚生年金をやめたあと、20歳以上60歳未満の人は、国民年金（自分で保険料を納める第1号被保険者）への切替の届出をします。',
+          where: '住所地の市区町村（国民年金の担当窓口）',
+          bring: ['基礎年金番号が分かるもの（基礎年金番号通知書、年金手帳）またはマイナンバーが分かるもの', '退職日が分かる書類（離職票など）', '本人確認書類'],
+          notes: knNotes, sources: [S.nenkinKanyu, S.nenkinTaishoku, S.kokunenKisoku, S.nenkinMenjo]
+        })));
+      } else {
+        skipped.push('あなた自身の国民年金の切替: 60歳以上のため、一覧に入れていません（切替の届出は20歳以上60歳未満の人が対象です）。年金の受け取りや、60歳以降の任意加入については年金事務所に確認してください。' +
+          (dependents !== 'spouse' ? '扶養している20〜59歳の配偶者がいる場合は、配偶者の切替（14日以内）が必要です。質問8で「配偶者がいる」を選ぶと表示します。' : ''));
+      }
+      /* 扶養している配偶者（本人の年齢に関係なく表示） */
+      if (dependents === 'spouse') {
+        pensionItems.push(add(municipal({
+          id: 'spouse_kokunen', cat: '年金・配偶者', kind: 'deadline',
+          title: '扶養している配偶者の国民年金を、第3号から第1号へ切り替える（市区町村へ届出）', whereShort: '住所地の市区町村',
+          what: '会社員（厚生年金の加入者）に扶養されている20歳以上60歳未満の配偶者は、国民年金の第3号被保険者です。あなたが退職して厚生年金をやめると、配偶者は第3号でなくなるため、第1号への切替の届出が必要です。あなたが60歳以上でも必要です。届出のあとは、配偶者の分の保険料を納めることになります。',
+          where: '住所地の市区町村（国民年金の担当窓口）',
+          bring: ['配偶者の基礎年金番号が分かるもの、またはマイナンバーが分かるもの', 'あなたの退職日が分かる書類（離職票など）', '本人確認書類'],
+          notes: [
+            '14日以内という期限は、国民年金法施行規則（種別の変更の届出）で確かめました。日本年金機構の案内には、配偶者も届出が必要であることと、届出先（市区役所・町村役場）が書かれています。',
+            '届出が2年以上遅れると、2年より前の期間は保険料を納められず、未納の期間ができます。',
+            '保険料を納めるのが難しいときは、免除・納付猶予の制度があります。',
+            '配偶者が勤め先の厚生年金に入る場合や、ほかの家族の扶養に入る場合は、手続きが異なります。年金事務所か市区町村に確認してください。'
+          ],
+          sources: [S.nenkinFaqOtto, S.nenkinHaigusha, S.kokunenKisoku, S.nenkinOkure, S.nenkinMenjo]
+        })));
+      }
+    }
+
+    /* --- 雇用保険 --- */
+    var rItem = null, hItem = null, eTeinen = null, eByoki = null, tItem = null;
+    /* 60歳以上で「会社都合・契約満了など」: 定年後の再雇用の期間満了にあたる人がいる */
+    var saikoyo60 = reason === 'company' && age === '60plus';
+    if (plan !== 'next') {
+      var endDay = benefitPeriodEnd(last);
+      /* 会社の届出: 離職日の翌々日から10日以内（翌々日を1日目と数えた10日目 ＝ 退職日 + 11日） */
+      var rDate = withinDays(last, 11);
+      /* 事業を始めた人の受給期間の特例: 事業を始めた日の翌日から2か月以内。
+         始めた日が未入力のときは、いちばん早い場合（退職日の翌日に始めた）で計算する */
+      var bizDay = biz || next;
+      var tDate = plan === 'self' ? periodEnd(addDays(bizDay, 1), 2) : null;
+      /* 特例の要件②: 始めた日から起算して30日を経過する日が、受給期間の末日以前であること（厚生労働省・ハローワーク「離職されたみなさまへ」）。
+         「30日を経過する日」を、始めた日を1日目と数えた30日目（始めた日 + 29日）と読んでも、受給期間の最終日（原則）より後になるときだけ、
+         「対象外の見込み」として期限を出さない。1日の差で読み方が分かれる境目は、期限を出したまま注意を付ける（期限を消すほうが害が大きいため）。
+         受給期間は原則1年だが、所定給付日数330日の人は1年と30日、360日の人は1年と60日（ハローワーク「基本手当について」）。
+         給付日数はこの道具では分からないので、いちばん長い「1年と60日」でも要件にあてはまらないときだけ「対象外の見込み」にする。
+         1年の最終日より後〜1年と60日までは、期限を消さずに「期限（あてはまる場合）」で出す */
+      var end330 = addDays(endDay, 30), end360 = addDays(endDay, 60);
+      var tOut = plan === 'self' && !!biz && addDays(biz, 29) > end360;
+      var tMaybe = plan === 'self' && !!biz && !tOut && addDays(biz, 29) > endDay;
+      var waitNotes = ['待期: 受給資格が決まった日から通算7日間は、離職理由にかかわらず基本手当は支給されません。'];
+      if (reason === 'self') {
+        waitNotes.push('給付制限: 正当な理由のない自己都合退職の場合、待期のあと原則1か月は支給されません（退職日が2025年4月1日以降の場合。厚生労働省のQ&Aによります。出典のうち「雇用保険の具体的な手続き」のページには、以前の「2か月」の説明が残っている箇所があります）。');
+        waitNotes.push('退職日からさかのぼって5年間に2回以上、正当な理由なく自己都合で退職して受給資格の決定を受けている場合、給付制限は3か月です。');
+        waitNotes.push('離職期間中などに教育訓練等を受ける場合に、給付制限が解除される仕組みがあります。');
+      } else if (reason === 'company') {
+        waitNotes.push('会社都合（倒産・解雇など）や契約期間の満了などの場合、一般に給付制限はなく、待期のあとから支給の対象になります。離職理由の判定はハローワークが行います。');
+      } else {
+        waitNotes.push('定年退職の場合、一般に給付制限はなく、待期のあとから支給の対象になります。');
+      }
+      if (age === '60plus') waitNotes.push('65歳以上で離職した場合は、給付の種類が異なります（基本手当ではなく、高年齢求職者給付金）。ハローワークに確認してください。');
+      if (plan === 'self') waitNotes.push('事業を始めると、基本手当を受けられないことがあります（要確認: ハローワークに確認してください）。事業を始めた人は、別の行の「受給期間の特例」（' + (tOut ? '入力した日では対象外の見込み' : formatJa(tDate) + 'まで') + '）も確認してください。');
+      var hwBring = ['離職票-1、離職票-2', 'マイナンバーカード（ない場合は、個人番号が分かる書類と本人確認書類）', '写真2枚（マイナンバーカードがあれば省略できる場合があります）', '本人名義の預金通帳またはキャッシュカード'];
+      var hwCheck = age === '60plus' || plan === 'self';
+
+      /* 離職票は、求職の申込みのほか、受給期間の延長・特例の申請にも使う */
+      if (benefit !== 'no' || teinen60 || saikoyo60 || plan === 'self') {
+        rItem = add({
+          id: 'rishokuhyo', cat: '雇用保険', kind: 'company', date: rDate,
+          title: '離職票が届く時期の目安（会社の届出期限）', whereShort: '退職する会社',
+          basis: '会社は、離職日の翌々日から10日以内に、ハローワークへ資格喪失の届出をすることになっています（厚生労働省のQ&A）。離職票は、その手続きのあと会社を通じて届きます。日付は、退職日の翌々日の ' + formatJa(addDays(last, 2)) + ' を1日目と数えた10日目です。',
+          what: '離職票（雇用保険被保険者離職票-1・-2）は、失業給付の手続きや、受給期間の延長・特例の申請に必要な書類です。退職前に、会社へ「離職票の交付を希望する」と伝えておきます。この日を過ぎても届かないときは、会社に処理の状況を確認してください。',
+          where: '退職する会社の担当者（届かないときは住所地を管轄するハローワークにも相談できます）',
+          notes: ['会社の届出が遅れると離職票の交付も遅れます。'],
+          sources: [S.mhlwQa]
+        });
+      }
+      /* 60歳以上の定年など: 受給期間の延長（質問7の答えにかかわらず表示） */
+      if (teinen60 || saikoyo60) {
+        var eDate = periodEnd(next, 2);
+        var ePre = benefit === 'yes' ? 'しばらく休んでから仕事を探す場合だけ: ' : (benefit === 'no' ? 'あとで受ける可能性がある場合: ' : 'しばらく休む場合: ');
+        var eNotes = [
+          '対象は、離職日に65歳未満の人です。65歳以上の人は、この延長の申請ができないと案内されています。',
+          '延長の申請は、求職の申込み（受給資格の決定）より前に行います（要確認: 手続きの順序は公的サイトの本文では未確認です。動く前にハローワークに確認してください）。',
+          'この期限を過ぎた申請は、原則として承認できないと案内されています。'
+        ];
+        if (saikoyo60) eNotes.unshift('要確認: 「定年等」の範囲は、厚生労働省の業務取扱要領（平成25年4月版）では、60歳以上の定年のほか、定年後の勤務延長・再雇用の期限が来たこと（就業規則などで、制度として期限が決まっている場合に限る）とされています。いまの取扱いと、あなたの場合にあてはまるかは、ハローワークに確認してください。');
+        eTeinen = add({
+          id: saikoyo60 ? 'encho_saikoyo' : 'encho_teinen', cat: '雇用保険', kind: 'deadline', kindLabel: saikoyo60 ? '期限（あてはまる場合）' : '', date: eDate,
+          title: saikoyo60
+            ? '定年後の再雇用の期間満了で退職し、しばらく休む場合: 失業給付の受給期間の延長を申請できる場合があります'
+            : ePre + '失業給付の受給期間の延長を申請する（60歳以上の定年など）',
+          whereShort: '住所地を管轄するハローワーク',
+          basis: '離職日の翌日から2か月以内。',
+          closed: closedNote(eDate),
+          what: (saikoyo60
+            ? '60歳以上の「定年等」で退職し、しばらく休養してから仕事を探したい人は、休養したい期間（最長1年）だけ、受給期間を延ばす申請ができます。定年のあとの再雇用（勤務延長）の期間が終わって退職した場合も、対象になることがあります。あてはまりそうな人は、この日までにハローワークに確認してください。解雇や、定年と関係のない契約満了などの人には、この行は関係ありません。'
+            : '60歳以上の定年などで退職し、しばらく休養してから仕事を探したい場合は、休養したい期間（最長1年）だけ、受給期間を延ばす申請ができます。') +
+            '申請しないまま休むと、受給期間（原則1年）の残りが短くなり、給付日数の全部を受け取れないことがあります。' +
+            (benefit === 'yes' && !saikoyo60 ? 'すぐに仕事を探す人は、この申請は要りません。「求職の申込み」か「延長の申請」のどちらか一方を選びます。' : ''),
+          where: '住所地を管轄するハローワーク',
+          bring: ['受給期間延長等申請書', '離職票-2', '※ 必要書類はハローワークに確認してください'],
+          notes: eNotes,
+          sources: saikoyo60 ? [S.hwFaq, S.mhlwQa, S.hwLeaflet, S.youryou] : [S.hwFaq, S.mhlwQa, S.hwLeaflet, S.osakaEncho, S.hyogoEncho, S.okinawaEncho], needsCheck: true
+        });
+      }
+      /* 個人事業主になる人: 受給期間の特例（質問7の答えにかかわらず表示） */
+      if (plan === 'self') {
+        var tNotes = [
+          '主な要件: 事業の実施期間が30日以上あること、その事業について就業手当・再就職手当を受けていないこと、離職日の翌日以後に始めた事業であること（退職前に始めて、退職後に専念する場合を含む）など。あてはまるかはハローワークが判断します。',
+          '就業手当または再就職手当を申請して不支給になった場合は、2か月を過ぎても申請できると案内されています。',
+          '申請しない場合、受給期間は原則として ' + formatJa(endDay) + ' までです。'
+        ];
+        if (tOut) {
+          var tLimit = addDays(end360, -29);
+          add({
+            id: 'tokurei_jigyo', cat: '雇用保険', kind: 'out', date: null, sortDate: endDay, tokureiOut: true,
+            dateText: '期限は表示していません',
+            rowNote: '事業を始めた日が遅く、要件にあてはまらない見込みのため。理由は開いて確認',
+            title: '事業を始めた人の受給期間の特例: 入力した日では対象外の見込みです（ハローワークに確認）', whereShort: '住所地を管轄するハローワーク',
+            basis: '特例を申請できる要件の1つに、「事業を始めた日（事業に専念し始めた日、事業の準備に専念し始めた日でもよい）から起算して30日を経過する日が、受給期間の末日以前であること」があります。入力した事業を始めた日は ' + formatJa(biz) + ' で、30日目は ' + formatJa(addDays(biz, 29)) + ' です。受給期間の最終日は、原則（離職日の翌日から1年）で ' + formatJa(endDay) + '、いちばん長い人（所定給付日数360日の人。1年と60日）でも ' + formatJa(end360) + ' です。30日目がそのどちらよりも後になるため、この要件にあてはまらない見込みです。そのため、申請の期限（事業を始めた日の翌日から2か月以内）は表示していません。',
+            what: '入力した日のとおりなら、受給期間の特例（事業をしている期間を、最大3年間、失業給付の受給期間に入れない仕組み）は使えない見込みです。その場合、失業給付を受けられる期間は、原則として ' + formatJa(endDay) + ' までです。対象になるかどうかを決めるのはハローワークです。あてはまるかもしれない人は、早めにハローワークに確認してください。',
+            where: '住所地を管轄するハローワーク',
+            notes: [
+              'この道具の計算では、事業を始めた日が ' + formatJa(addDays(endDay, -29)) + ' まで（所定給付日数が330日の人は ' + formatJa(addDays(end330, -29)) + ' まで、360日の人は ' + formatJa(tLimit) + ' まで）なら、この要件にあてはまります（30日目が受給期間の最終日以前）。もっと早く事業に専念し始めていた、または事業の準備に専念し始めていた場合は、その日を「事業を始めた日」に入れ直してください。その日の翌日から2か月以内が申請の期限です。',
+              '病気・出産・育児などで受給期間の延長が認められている場合は、受給期間の最終日が後ろにずれます。その場合の扱いは、ハローワークに確認してください。',
+              '特例には、ほかにも要件があります（事業の実施期間が30日以上、その事業について就業手当・再就職手当を受けていない、など）。'
+            ],
+            sources: [S.hwLeaflet, S.hwKihon, S.hwFaq, S.mhlwQa], needsCheck: true
+          });
+          skipped.push('失業給付の受給期間の特例（事業を始めた人）: 入力した事業を始めた日（' + formatJa(biz) + '）では、要件（始めた日から30日目が受給期間の最終日以前。受給期間がいちばん長い「1年と60日」の人で計算）にあてはまらない見込みのため、申請の期限は表示していません。早見には「対象外の見込み」の行として入れています。ハローワークに確認してください。');
+        } else {
+        if (tMaybe) tNotes.unshift('要確認: 入力した事業を始めた日（' + formatJa(biz) + '）から30日目は ' + formatJa(addDays(biz, 29)) + ' で、受給期間が1年の人の最終日（' + formatJa(endDay) + '）より後です。受給期間が1年の人は、特例の対象にならない見込みです。受給期間は、所定給付日数が330日の人は1年と30日（' + formatJa(end330) + ' まで）、360日の人は1年と60日（' + formatJa(end360) + ' まで）です。' +
+          (addDays(biz, 29) > end330 ? 'この日付で対象になりうるのは、所定給付日数が360日の人だけです。' : 'この日付で対象になりうるのは、所定給付日数が330日または360日の人です。') +
+          'あなたの所定給付日数と、対象になるかどうかを、この期限より前にハローワークに確認してください。');
+        else if (addDays(bizDay, 30) > endDay) tNotes.unshift('事業を始めた日から30日たつ日が、受給期間の最終日（' + formatJa(endDay) + '）より後になると、特例の対象にならないことがあります。ハローワークに確認してください。');
+        tItem = add({
+          id: 'tokurei_jigyo', cat: '雇用保険', kind: 'deadline', kindLabel: biz ? (tMaybe ? '期限（あてはまる場合）' : '') : '期限（いちばん早い場合）', date: tDate, assumed: !biz, needsCheck: tMaybe,
+          rowNote: biz ? (tMaybe ? '受給期間が1年の人は対象外の見込み。所定給付日数が330日・360日の人は対象になることがあります。ハローワークに確認' : '') : '退職日の翌日に事業を始めた場合の日付です。事業を始めた日を入れると正しい日付になります',
+          title: '事業を始めた人: 失業給付の受給期間の特例を申請する', whereShort: '住所地を管轄するハローワーク',
+          basis: '事業を始めた日（事業に専念し始めた日、事業の準備に専念し始めた日でもよい）の翌日から2か月以内。' +
+            (biz ? '事業を始めた日を ' + formatJa(biz) + ' として計算しています。'
+              : '事業を始めた日が入っていないため、いちばん早い場合（退職日の翌日の ' + formatJa(next) + ' に始めた場合）で計算しています。実際に始めた日がこれより後なら、期限も後ろになります。上の入力欄の「事業を始めた日」を入れると、正しい日付になります。'),
+          closed: closedNote(tDate),
+          what: '離職後に事業を始めた人は、申請すると、事業をしている期間（最大3年間）を、失業給付の受給期間（原則1年）に入れない特例を受けられます。事業をやめたあとで仕事を探すときに、失業給付を受けられる可能性が残ります。' +
+            (benefit === 'no' ? '失業給付を受けない予定の人も、事業をやめたときに備えて確認しておく手続きです。' : ''),
+          where: '住所地を管轄するハローワーク',
+          bring: ['受給期間延長等申請書', '離職票-2（受給資格の決定を受けている場合は、受給資格者証）', '※ 事業を始めたことが分かる書類など、必要書類はハローワークに確認してください'],
+          notes: tNotes, sources: [S.hwFaq, S.mhlwQa, S.hwLeaflet].concat(tMaybe ? [S.hwKihon] : [])
+        });
+        }
+      }
+      var teinenFirst = teinen60 ? 'しばらく休養してから仕事を探したい場合は、求職の申込みの前に、「受給期間の延長」（' + formatJa(eTeinen.date) + 'まで）を確認してください。申込みと延長は、どちらか一方を選びます。'
+        : (saikoyo60 ? '定年後の再雇用の期間満了で退職し、しばらく休養してから仕事を探したい場合は、求職の申込みの前に、別の行の「受給期間の延長」（' + formatJa(eTeinen.date) + 'まで）を確認してください。' : '');
+      var teinenRow = teinen60 ? '休んでから仕事を探す場合は、先に「受給期間の延長」を確認'
+        : (saikoyo60 ? '定年後の再雇用の満了で、休んでから探す場合は、先に「受給期間の延長」を確認' : '');
+      if (benefit === 'yes') {
+        var hNotes = waitNotes.slice();
+        if (teinenFirst) hNotes.unshift(teinenFirst);
+        hItem = add({
+          id: 'hellowork', cat: '雇用保険', kind: 'asap', kindLabel: '離職票が届きしだい', date: null, sortDate: rDate,
+          rowNote: teinenRow,
+          dateText: '離職票が届きしだい（早めに）',
+          title: 'ハローワークで求職の申込みをして、離職票を提出する', whereShort: '住所地を管轄するハローワーク',
+          basis: '手続きの期限は決まっていませんが、受給できる期間は原則として離職日の翌日から1年間です。今回は ' + formatJa(endDay) + ' までです。',
+          what: '住所地を管轄するハローワークで求職の申込みをし、離職票を提出します（受給資格の決定）。そのあと、指定された日に失業の認定を受けます。手続きが遅れると、給付の全部を受け取れなくなることがあります。',
+          where: '住所地を管轄するハローワーク',
+          bring: hwBring, notes: hNotes, needsCheck: hwCheck,
+          sources: [S.mhlwQa, S.hwFaq, S.hwProcedure, S.mhlwSeigen].concat(age === '60plus' ? [S.hwLeaflet] : [])
+        });
+      }
+      if (benefit === 'later') {
+        var bDate = addDays(last, 31);
+        eByoki = add({
+          id: 'encho_byoki', cat: '雇用保険', kind: 'from', kindLabel: 'この日ごろから申請できます', date: bDate,
+          title: '病気・けが・妊娠・出産・育児などですぐ働けない場合: 失業給付の受給期間の延長を申請する',
+          whereShort: '住所地を管轄するハローワーク',
+          basis: '働けない状態が引き続き30日以上になったら、早めに申請します。退職日の翌日から働けない状態が続いている場合、30日を過ぎるのは ' + formatJa(bDate) + ' です。',
+          what: '病気・けが・妊娠・出産・育児（3歳未満）などで、引き続き30日以上働けないときは、受給期間を延長できます（延長できる期間は最長3年間）。働けるようになってから、失業給付の手続きをします。',
+          where: '住所地を管轄するハローワーク',
+          bring: ['受給期間延長等申請書', '離職票-2', '働けないことが分かる書類（母子健康手帳、診断書など）', '※ 必要書類はハローワークに確認してください'],
+          notes: [
+            '申請は、延長後の受給期間の最後の日までできますが、遅れると給付日数の全部を受け取れないことがあります。早めの申請が原則です。',
+            '理由なくしばらく休むだけの場合（60歳以上の定年などを除く）は、延長の対象になりません。受給期間は原則として ' + formatJa(endDay) + ' までです。'
+          ],
+          sources: [S.mhlwQa, S.hwLeaflet, S.mhlwEnchoKigen, S.hwProcedure, S.osakaEncho, S.hyogoEncho]
+        });
+        var lNotes = waitNotes.slice();
+        if (teinenFirst) lNotes.unshift(teinenFirst);
+        hItem = add({
+          id: 'hellowork', cat: '雇用保険', kind: 'asap', kindLabel: '仕事を探し始めるとき', date: null,
+          /* 定年などの延長（求職の申込みより前に申請）がある場合は、その行より後に並べる */
+          sortDate: (eTeinen && eTeinen.date > bDate) ? eTeinen.date : bDate,
+          rowNote: teinenRow,
+          dateText: '仕事を探せるようになったら',
+          title: 'ハローワークで求職の申込みをして、離職票を提出する', whereShort: '住所地を管轄するハローワーク',
+          basis: '受給できる期間は原則として離職日の翌日から1年間です。今回は ' + formatJa(endDay) + ' までです（延長が認められた場合は、その分のびます）。',
+          what: '仕事を探せるようになったら、住所地を管轄するハローワークで求職の申込みをし、離職票を提出します（受給資格の決定）。',
+          where: '住所地を管轄するハローワーク',
+          bring: hwBring, notes: lNotes, needsCheck: hwCheck,
+          sources: [S.mhlwQa, S.hwFaq, S.hwProcedure, S.mhlwSeigen].concat(age === '60plus' ? [S.hwLeaflet] : [])
+        });
+      }
+      /* 受給期間の最終日は、質問7の答えにかかわらず表示する（「受けない」人が、あとで受けることにした場合の期限） */
+      var jNotes = [
+        '病気・けが・妊娠・出産・育児（3歳未満）などで、引き続き30日以上働けないときは、受給期間を延長できます（延長できる期間は最長3年間）。',
+        '延長の申請は、働けない状態が30日を超えたら早めに行うのが原則です。'
+      ];
+      jNotes.push('所定給付日数が330日の人の受給期間は1年と30日（' + formatJa(end330) + ' まで）、360日の人は1年と60日（' + formatJa(end360) + ' まで）です。あなたの所定給付日数は、ハローワークで確認してください。');
+      if (benefit === 'no') jNotes.push('病気・出産・育児などですぐに働けない人は、質問7で「すぐには受けないが、あとで受けるかもしれない」を選ぶと、延長の申請の日付の目安を表示します。');
+      add({
+        id: 'jukyu_end', cat: '雇用保険', kind: 'deadline', kindLabel: '受給期間の最終日（原則）', date: endDay,
+        title: (benefit === 'no' ? 'あとで失業給付を受けることにした場合: ' : '') + '失業給付（基本手当）を受けられる期間が終わる日', whereShort: '住所地を管轄するハローワーク',
+        basis: '離職日の翌日から1年間（原則）。',
+        what: 'この日を過ぎると、給付日数が残っていても基本手当は支給されません。受給期間の延長' + (plan === 'self' && !tOut ? 'や特例' : '') + 'が認められた場合は、その分だけ後ろにずれます。' +
+          (benefit === 'no' ? '受け取るには、この日より十分前に、ハローワークで求職の申込みをする必要があります。' : ''),
+        where: '住所地を管轄するハローワーク',
+        notes: jNotes,
+        sources: [S.mhlwQa, S.hwProcedure, S.hwLeaflet, S.hwKihon]
+      });
+      if (benefit === 'no') {
+        skipped.push('失業給付: 受けない予定のため、ハローワークでの求職の申込みは一覧に入れていません。あとで受けることにした場合に備えて、受給できる期間の最終日（' + formatJa(endDay) + '）は早見に入れています。');
+      }
+    }
+
+    /* --- 所得税 --- */
+    var gDate = periodEnd(next, 1);
+    add({
+      id: 'gensen', cat: '所得税', kind: 'company', kindLabel: '会社の交付期限（目安）', date: gDate,
+      title: '源泉徴収票を受け取る', whereShort: '退職した会社',
+      basis: '会社は、年の途中で退職した人に、退職の日以後1か月以内に「給与所得の源泉徴収票」を交付することになっています（日付は退職日の翌日から1か月として計算した目安です）。',
+      what: plan === 'next'
+        ? '転職先に提出すると、転職先が前の会社の給与も含めて年末調整をします。この日を過ぎても届かないときは、退職した会社に確認してください。'
+        : '年内に再就職した場合は再就職先の年末調整に、再就職しなかった場合は翌年の確定申告に使います。この日を過ぎても届かないときは、退職した会社に確認してください。',
+      where: '退職した会社',
+      sources: [S.nta7411, S.nta1910]
+    });
+    var tx = taxDates(last);
+    if (plan === 'self') {
+      judged.push(tx.filingRawEnd, tx.filingEnd);
+      var txShift = tx.filingEnd !== tx.filingRawEnd
+        ? '3月15日が' + closedReason(tx.filingRawEnd, false) + 'にあたるため、翌日以降の' + formatJa(tx.filingEnd) + 'を期限として表示しています（国税庁の案内）。' : '';
+      var txNotes = ['申告が必要かどうか、何を申告するかは、所得の状況によって異なります。税務署に確認してください。'];
+      if (!holidayYearKnown(tx.filingEnd)) txNotes.push(tx.filingEnd.slice(0, 4) + '年の祝日はこの道具に収録していないため、土日だけを判定しています。');
+      add({
+        id: 'kakutei', cat: '所得税', kind: 'deadline', date: tx.filingEnd, rawDate: tx.filingRawEnd, shifted: tx.filingEnd !== tx.filingRawEnd,
+        title: '退職した年の分の確定申告をする', whereShort: '住所地を管轄する税務署（e-Tax でも可）',
+        basis: '確定申告の期間は、翌年の2月16日から3月15日までです。今回は ' + formatJa(tx.filingFrom) + ' 〜 ' + formatJa(tx.filingEnd) + '。期限が土日・祝日の場合はその翌日になります。',
+        shift: txShift,
+        what: '個人事業主になった場合は、退職した年の給与（源泉徴収票）と事業の所得をあわせて、翌年の確定申告の期間に申告するのが一般的です。',
+        where: '住所地を管轄する税務署（e-Tax でも提出できます）',
+        bring: ['源泉徴収票', '事業の収入・経費が分かる書類', 'マイナンバーが分かるもの'],
+        notes: txNotes, sources: [S.ntaShinkoku, S.ntaKigen, S.nta1910]
+      });
+      add({
+        id: 'kaigyo', cat: '所得税', kind: 'asap', kindLabel: '開業日が基準', date: null, sortDate: '9999-12-31',
+        dateText: '開業日が基準（この道具では日付を計算していません）',
+        title: '開業の届出と、青色申告の承認申請（個人事業主になる場合）', whereShort: '住所地を管轄する税務署',
+        basis: '開業の届出は、開業した年分の所得税の確定申告期限まで。青色申告の承認申請は、原則として青色申告をしようとする年の3月15日まで。その年の1月16日以後に開業した場合は、開業の日から2か月以内。',
+        what: '事業を始めたときは、税務署に「個人事業の開業・廃業等届出書」を提出します。青色申告をしたい場合は「所得税の青色申告承認申請書」も提出します。',
+        where: '住所地を管轄する税務署',
+        notes: ['青色申告の承認申請は期限が短いので、開業日が決まったら早めに確認してください。'],
+        sources: [S.nta2090, S.ntaAoiro]
+      });
+    } else if (plan !== 'next') {
+      add({
+        id: 'refund', cat: '所得税', kind: 'from', date: tx.refundFrom,
+        title: '年内に再就職しなかった場合: 確定申告で所得税が戻ることがあります', whereShort: '住所地を管轄する税務署（e-Tax でも可）',
+        basis: '還付を受けるための申告（還付申告）は、退職した年の翌年1月1日から5年間、提出できます。今回は ' + formatJa(tx.refundUntil) + ' までです。',
+        what: (last.slice(5, 7) === '12' ? '12月に支給される給与を受け取ったあとに退職した人は、原則として会社の年末調整の対象なので、受けたかどうかを先に会社に確認してください（次の説明は、受けていない人のものです）。' : '') + '年の途中で退職して年内に再就職しなかった人は、年末調整を受けていないため、所得税を納めすぎになっていることがあります。翌年に確定申告をすると、納めすぎた分が戻ります。必要な書類がそろったら早めに申告するよう案内されています。',
+        where: '住所地を管轄する税務署（e-Tax でも提出できます。税務署の窓口は土日・祝日などは閉まっています）',
+        bring: ['源泉徴収票', 'マイナンバーが分かるもの', '還付金を受け取る本人名義の口座が分かるもの'],
+        notes: [
+          '通常の確定申告の期間は ' + formatJa(tx.filingFrom) + ' 〜 ' + formatJa(tx.filingEnd) + ' ですが、還付申告はこの期間より前でも提出できます。',
+          '年内に再就職した場合は、再就職先に源泉徴収票を提出して年末調整を受けます。'
+        ],
+        sources: [S.nta1910, S.nta2030].concat(last.slice(5, 7) === '12' ? [S.nta2665] : [])
+      });
+    } else {
+      skipped.push('所得税の確定申告: 転職先の年末調整で精算されるのが一般的なため、一覧に入れていません（年末調整を受けなかった場合などは、確定申告で還付を受けられることがあります）。');
+    }
+
+    /* --- 企業型DC --- */
+    var dcItem = null;
+    if (dc === 'yes' || dc === 'unknown') {
+      var dDate = dcDeadline(last);
+      var pre = dc === 'unknown' ? '企業型DCに入っていたかを会社に確認する。入っていた場合: ' : '';
+      if (young) {
+        dcItem = add({
+          id: 'dc', cat: '企業型確定拠出年金', kind: 'deadline', date: dDate,
+          title: pre + '企業型DCの資産を移す手続き（移換）をする', whereShort: '移し先の金融機関、または転職先の会社',
+          basis: '企業型DCの加入者の資格を失った日の属する月の翌月から起算して6か月以内。資格を失った日は、一般に退職日の翌日（今回は ' + formatJa(next) + '）です。',
+          closed: closedNote(dDate),
+          what: '企業型DCの資産は、退職後に自分で移す手続き（移換）をします。移し先は、iDeCo（個人型確定拠出年金）や、転職先の企業型DCなどです。期限までに手続きをしないと、資産は国民年金基金連合会に自動的に移されます（自動移換）。',
+          where: '移し先の窓口（iDeCoを扱う金融機関、または転職先の会社）。分からないときは、退職した会社のDCの運営管理機関',
+          notes: [
+            '自動移換されると、資産は運用されず、手数料が差し引かれます。その期間は、受け取りに必要な加入期間（通算加入者等期間）に算入されません。',
+            '6か月以内に、転職先の企業型DCやiDeCoの加入者になったことが確認できた場合は、手続きなしで移換される仕組みもあります。',
+            '一般向けの案内では「資格喪失後6か月以内」と書かれています。正確な期限は、資格喪失のときに届く案内や運営管理機関で確認してください。',
+            '資産が少額の場合などに、脱退一時金を受け取れることがあります（要件あり）。'
+          ],
+          sources: [S.mhlwPort, S.mhlwDc2018, S.idecoFaq]
+        });
+      } else {
+        dcItem = add({
+          id: 'dc', cat: '企業型確定拠出年金', kind: 'check', date: dDate,
+          title: pre + '企業型DCの資産の扱いを、運営管理機関に確認する（60歳以上の退職）', whereShort: '退職した会社のDCの運営管理機関',
+          basis: '表示している日付は、60歳未満で退職した場合の移換の期限（資格を失った日の属する月の翌月から起算して6か月以内）です。60歳以上の場合は、この日より前に確認を済ませる目安として表示しています。',
+          what: '60歳以上で退職した場合は、60歳未満の場合と扱いが異なります。厚生労働省のQ&Aでは、60歳以上で加入者の資格を失った人は企業型DCの「運用指図者」（掛金を出さず、運用だけを続ける人）になり、自動移換の対象から除かれると整理されています。あなたの場合に選べる方法（資産を受け取る（老齢給付金）、運用を続ける、iDeCoへ移すなど）と手続きの期限は、会社の規約などによって異なり、この道具では示せません（要確認）。運営管理機関に確認してください。',
+          where: '退職した会社のDCの運営管理機関（資格喪失のときに届く案内に連絡先があります）',
+          notes: [
+            '選べる方法は、会社の規約や、加入していた期間によって異なります。',
+            '受け取りには本人の請求が必要です。加入期間が短い場合は、受け取りを始められる年齢が遅くなることがあります。'
+          ],
+          sources: [S.mhlwDcQa, S.mhlwPort, S.idecoFaq], needsCheck: true
+        });
+      }
+    } else {
+      skipped.push('企業型DC: 「入っていない」と回答されたため、一覧に入れていません。入っていたかどうかが分からない場合は、退職前に会社の担当者に確認してください（入っていた場合、退職後に資産の手続きがあります）。');
+    }
+
+    /* --- 並べ替えと、今日からの日数 --- */
+    items.sort(function (a, b) {
+      if (a.sortDate < b.sortDate) return -1;
+      if (a.sortDate > b.sortDate) return 1;
+      return a.order - b.order;
+    });
+    items.forEach(function (it) {
+      it.daysLeft = null; it.status = 'none'; it.leftText = '';
+      if (today && it.date) {
+        var d = diffDays(it.date, today);
+        it.daysLeft = d;
+        it.leftText = leftText(it.kind, d);
+        if (it.kind === 'from') it.status = d > 0 ? 'future' : 'open';
+        else if (it.kind === 'day') it.status = 'day';
+        else if (it.kind === 'company' || it.kind === 'check') it.status = d < 0 ? 'late' : 'future';
+        else it.status = d < 0 ? 'past' : (d === 0 ? 'today' : (d <= 7 ? 'soon' : 'future'));
+        /* 事業を始めた日が空のときの特例の日付は仮のもの。「過ぎている期限」には数えず、入力を促す */
+        if (it.assumed && d < 0) {
+          it.status = 'assumed';
+          it.leftText = '仮の日付です。事業を始めた日を入れてください（退職日の翌日に始めた場合は、' + (-d) + '日前に過ぎています）';
+        }
+      }
+    });
+
+    /* --- 健康保険の比較 --- */
+    var health = [];
+    function hOpt(it, o) {
+      o.date = it.date; o.dateText = (it.kind === 'deadline' ? '期限 ' : '届出の目安 ') + it.dateText;
+      o.leftText = it.leftText; o.status = it.status; o.eligible = true;
+      return o;
+    }
+    if (hasHealthChoice) {
+      if (nk) {
+        var aPts = ['保険料は全額が自己負担です（在職中は会社と折半）。最長2年間。', '申出書は、期限までに必着です。'];
+        if (hasFamily) aPts.push('協会けんぽでは、扶養家族がいても保険料の額は変わりません。');
+        health.push(hOpt(nk, { key: 'ninkei', name: 'A. 任意継続', points: aPts, pastText: '期限を過ぎています。加入していた健康保険に確認してください。' }));
+      } else {
+        health.push({
+          key: 'ninkei', name: 'A. 任意継続', eligible: false, date: null, dateText: '対象外の可能性があります', leftText: '', status: 'none',
+          points: ['加入期間が継続2か月未満と回答されたため、対象外として扱っています。前の勤務先の健康保険と空白なくつながっている場合は、加入していた健康保険に確認してください。']
+        });
+      }
+      var bPts = ['保険料は前年の所得や世帯の人数などで決まり、自治体によって異なります。', '倒産・解雇・雇い止めなどで離職した人には、軽減制度があります（届出が必要）。'];
+      if (hasFamily) bPts.push('家族もそれぞれ加入者になります。');
+      health.push(hOpt(kk, { key: 'kokuho', name: 'B. 国民健康保険', points: bPts, pastText: '期限を過ぎています。早めに市区町村の窓口へ相談してください。' }));
+      health.push(hOpt(fy, {
+        key: 'fuyo', name: 'C. 家族の扶養',
+        points: ['収入などの条件があります。被扶養者の保険料の負担はありません（協会けんぽの案内）。', '手続きは家族の勤務先を通じて行います。退職前に相談しておくと安心です。'],
+        pastText: '届出の目安の日を過ぎています。家族の勤務先に早めに相談してください。'
+      }));
+    }
+
+    /* --- 最初にすること（最大3つ。期限の早い順） --- */
+    var cands = [];
+    function line(it, text) { return { text: text, anchor: it.id, leftText: it.leftText, status: it.status }; }
+    if (hasHealthChoice) {
+      var hl = [];
+      if (nk) hl.push(line(nk, 'A 任意継続: ' + formatShort(nk.date) + 'まで（必着）。'));
+      hl.push(line(kk, 'B 国民健康保険: ' + formatShort(kk.date) + 'まで（市区町村）。'));
+      hl.push(line(fy, 'C 家族の扶養: 家族の勤務先へ早めに。届出の目安は' + formatShort(fy.date) + '。'));
+      var hDates = hl.map(function (l) { return itemsById(l.anchor).date; }).sort();
+      cands.push({
+        key: 'health',
+        title: plan === 'dependent' ? '家族の扶養に入る手続きを、家族の勤務先に頼む（入れない場合は、任意継続か国民健康保険）' : '健康保険を、次の' + hl.length + 'つから1つ選んで手続きする',
+        lines: hl, sortDate: hDates[0],
+        extra: hasFamily ? '扶養している家族の健康保険も同時に切り替わります。家族の分を含めた保険料を、任意継続と国民健康保険の両方の窓口で確認して比べてください。' : ''
+      });
+    }
+    if (pensionItems.length) {
+      cands.push({
+        key: 'pension', title: '年金の切替を届け出る',
+        lines: pensionItems.map(function (it) {
+          var who = it.id === 'spouse_kokunen' ? '配偶者の国民年金（第3号から第1号へ）' : (it.id === 'dai3go' ? '配偶者の扶養に入る場合の第3号の届出' : 'あなたの国民年金（第1号へ）');
+          return line(it, who + ': ' + formatShort(it.date) + 'まで（' + it.whereShort + '）。');
+        }),
+        sortDate: pensionItems.map(function (it) { return it.date; }).sort()[0], extra: ''
+      });
+    }
+    if (plan !== 'next') {
+      var eLead = saikoyo60 ? '定年後の再雇用の満了にあたる場合: ' : '60歳以上の定年など: ';
+      var tokureiLine = tItem ? '事業を始めた人の受給期間の特例: ' + formatShort(tItem.date) + 'まで' + (biz ? (tMaybe ? '（あてはまる場合。受給期間が1年の人は対象外の見込み。ハローワークに確認）' : '') : '（退職日の翌日に始めた場合。事業を始めた日を入れると正しい日付になります）') + '。' : '';
+      if (benefit === 'yes') {
+        var el = [line(rItem, '離職票の目安: ' + formatShort(rItem.date) + 'ごろ以降（会社の届出期限）。届いたら早めにハローワークへ。')];
+        if (eTeinen) el.push(line(eTeinen, (saikoyo60 ? '定年後の再雇用の満了で、しばらく休む場合は' : 'しばらく休む場合は') + '、申込みの前に受給期間の延長を確認（' + formatShort(eTeinen.date) + 'まで）。'));
+        if (tItem) el.push(line(tItem, tokureiLine));
+        cands.push({ key: 'employment', title: '離職票が届いたら、すぐハローワークで求職の申込みをする', lines: el, sortDate: rItem.date, extra: '' });
+      } else if (benefit === 'later') {
+        var ll = [];
+        if (eTeinen) ll.push(line(eTeinen, eLead + formatShort(eTeinen.date) + 'までに申請（求職の申込みの前に）。'));
+        ll.push(line(eByoki, '病気・出産・育児などで働けない場合: ' + formatShort(eByoki.date) + 'ごろから申請できます。'));
+        if (tItem) ll.push(line(tItem, tokureiLine));
+        cands.push({ key: 'employment', title: '失業給付の受給期間の延長' + (tItem ? '・特例' : '') + 'を、ハローワークで確認する', lines: ll, sortDate: (eTeinen && eTeinen.date < eByoki.date) ? eTeinen.date : eByoki.date, extra: '' });
+      } else if (eTeinen || tItem) {
+        var nl = [];
+        if (eTeinen) nl.push(line(eTeinen, eLead + formatShort(eTeinen.date) + 'までに申請。'));
+        if (tItem) nl.push(line(tItem, tokureiLine));
+        cands.push({ key: 'employment', title: tItem ? '事業をやめたときに備えて、失業給付の受給期間の特例を確認する' : '失業給付をあとで受ける可能性があるなら、受給期間の延長を確認する', lines: nl, sortDate: nl.map(function (l) { return itemsById(l.anchor).date; }).sort()[0], extra: '' });
+      }
+    }
+    if (dcItem) cands.push({ key: 'dc', title: dcItem.kind === 'check' ? '企業型DCの資産の扱いを、運営管理機関に確認する' : '企業型DCの資産を移す手続きをする', lines: [line(dcItem, (dcItem.kind === 'check' ? '確認の目安: ' : '期限: ') + formatShort(dcItem.date) + '。')], sortDate: dcItem.date, extra: '' });
+    if (plan === 'next') cands.push({ key: 'new_company', title: '転職先に書類を提出する', lines: [line(itemsById('new_company'), '入社日: ' + formatShort(next) + '。')], sortDate: next, extra: '' });
+    function itemsById(id) { for (var i = 0; i < items.length; i++) if (items[i].id === id) return items[i]; return null; }
+    cands.sort(function (a, b) { return a.sortDate < b.sortDate ? -1 : (a.sortDate > b.sortDate ? 1 : 0); });
+    var first = cands.slice(0, 3);
+    if (first.length < 3) {
+      first.unshift({ key: 'company', title: '退職日までに、会社で確認する', lines: [line(itemsById('card_return'), '資格確認書の返却、住民税の残りの納め方、受け取る書類（下のチェックリスト）。')], sortDate: last, extra: '' });
+    }
+
+    /* --- 会社から受け取る書類 --- */
+    var checklist = [
+      { id: 'c_rishoku', name: '離職票（雇用保険被保険者離職票-1・-2）', why: '失業給付の手続きや受給期間の延長の申請に必要です。国民年金の免除申請や、国民健康保険の届出で退職日の確認にも使えます。退職後に会社を通じて届きます。' },
+      { id: 'c_gensen', name: '源泉徴収票（給与所得の源泉徴収票）', why: '転職先の年末調整や、翌年の確定申告に使います。退職後1か月以内に交付されます。' },
+      { id: 'c_soshitsu', name: '健康保険の資格喪失証明書（資格をなくした日が分かる書類）', why: '国民健康保険の加入や、家族の扶養に入る届出で使います。会社に発行を依頼します。' },
+      { id: 'c_koyo', name: '雇用保険被保険者証', why: '転職先に提出します。会社が預かっている場合は受け取ります。' },
+      { id: 'c_nenkin', name: '基礎年金番号が分かるもの（基礎年金番号通知書、年金手帳）', why: '国民年金の切替や転職先での手続きに使います。会社に預けている場合は返してもらいます。' },
+      { id: 'c_shomei', name: '退職証明書', why: '退職日などを証明する書類です。請求すると、会社は遅滞なく交付することになっています（労働基準法第22条）。離職票が届く前に届出をしたいときに役立ちます。' }
+    ];
+    if (dc !== 'no') checklist.push({ id: 'c_dc', name: '企業型DCの資格喪失に関する案内（手続きの書類）', why: '資産を移す・受け取る手続きに使います。届かない場合は、会社の担当者か運営管理機関に確認します。' });
+
+    /* --- 全体への注意 --- */
+    if (judged.some(function (d) { return d.slice(0, 4) === '2028'; })) {
+      notices.push('2028年の祝日は、内閣府の公表前（公表は前年の2月）のため、法律の定めにもとづく見込みです。春分の日（3月20日）と秋分の日（9月22日）は確定していません。');
+    }
+    if (judged.some(function (d) { return +d.slice(0, 4) > 2028; })) {
+      notices.push('2029年以降の祝日はこの道具に収録していません。2029年以降の日付は、祝日にあたるかどうかを判定していません。');
+    }
+    var pastN = items.filter(function (it) { return it.status === 'past'; }).length;
+    if (items.some(function (it) { return it.status === 'assumed'; })) notices.push('「事業を始めた日」が空のため、失業給付の受給期間の特例の期限は、仮の日付（退職日の翌日に始めた場合）で表示しています。仮の日付はすでに過ぎていますが、「過ぎている期限」の件数には入れていません。事業を始めた日を入れると、正しい期限になります。実際に退職日の翌日ごろに始めた人は、期限を過ぎています。早めにハローワークへ相談してください。');
+    if (pastN) notices.push('すでに過ぎている期限が' + pastN + '件あります（下の早見に「過ぎています」と表示）。過ぎた場合の扱いは制度や窓口によって異なります。早めに窓口へ相談してください。');
+
+    return {
+      ok: true, errors: [], items: items, first: first, health: health, checklist: checklist, skipped: skipped, notices: notices,
+      meta: {
+        lastDay: last, plan: plan, lastDayText: formatJa(last), nextDay: next, nextDayText: formatJa(next), today: today, verified: VERIFIED,
+        conditions: [
+          '退職後の予定: ' + LABELS.plan[plan], '退職の理由: ' + LABELS.reason[reason], '年齢: ' + LABELS.age[age],
+          '健康保険の加入期間が継続2か月以上: ' + (twoMonths ? 'はい' : 'いいえ'), '企業型DC: ' + LABELS.dc[dc],
+          '失業給付: ' + LABELS.benefit[benefit], '扶養している家族: ' + LABELS.dependents[dependents]
+        ].concat(plan === 'self' ? ['事業を始めた日: ' + (biz ? formatJa(biz) : '未入力（退職日の翌日として計算）')] : []),
+        bizStart: biz
+      }
+    };
+  }
+
+  /* ---------- テキスト出力 ---------- */
+  function shortLine(it) {
+    var s = '・' + it.dateText + '【' + it.kindLabel + '】' + it.title + '／行き先: ' + it.whereShort;
+    if (it.rawNote) s += '（' + it.rawNote + '）';
+    if (it.rowNote) s += '（' + it.rowNote + '）';
+    return s;
+  }
+  function headLines(plan) {
+    var L = [];
+    L.push('退職後の手続き 期限の一覧');
+    L.push('退職日: ' + plan.meta.lastDayText);
+    L.push('条件: ' + plan.meta.conditions.join('／'));
+    L.push('※ 一般的な案内です。健康保険組合・自治体・雇用形態によって異なることがあります。最終確認は各窓口で行ってください。（出典の確認日: ' + plan.meta.verified + '）');
+    L.push('');
+    L.push('◆ 最初にすること');
+    plan.first.forEach(function (st, i) {
+      L.push((i + 1) + '. ' + st.title);
+      st.lines.forEach(function (l) { L.push('   - ' + l.text); });
+      if (st.extra) L.push('   - ' + st.extra);
+    });
+    L.push('');
+    L.push('◆ 期限の早見（早い順）');
+    plan.items.forEach(function (it) { L.push(shortLine(it)); });
+    return L;
+  }
+  function itemToLines(it) {
+    var L = [];
+    L.push('■ ' + (it.dateText || '') + ' 【' + (it.kindLabel || '日付なし') + '】' + it.title + (it.needsCheck ? '（要確認の事項を含みます）' : ''));
+    L.push('  分類: ' + it.cat);
+    if (it.basis) L.push('  数え方: ' + it.basis);
+    if (it.shift) L.push('  日付の調整: ' + it.shift);
+    if (it.closed) L.push('  休みの日の注意: ' + it.closed);
+    if (it.what) L.push('  すること: ' + it.what);
+    if (it.where) L.push('  どこで: ' + it.where);
+    if (it.bring && it.bring.length) L.push('  持ち物の例: ' + it.bring.join('／'));
+    (it.notes || []).forEach(function (n) { L.push('  注意: ' + n); });
+    (it.sources || []).forEach(function (s) { L.push('  出典: ' + s.label + ' ' + s.url + (s.u ? '（本文は未確認）' : '')); });
+    return L;
+  }
+  /* 短い版: 最初にすることと早見だけ */
+  function planToShortText(plan) {
+    if (!plan || !plan.ok) return '';
+    var L = headLines(plan);
+    plan.notices.forEach(function (n) { L.push('※ ' + n); });
+    return L.join('\n');
+  }
+  /* 全部: 短い版のあとに、手続きごとの詳しい内容 */
+  function planToText(plan) {
+    if (!plan || !plan.ok) return '';
+    var L = headLines(plan);
+    plan.notices.forEach(function (n) { L.push('※ ' + n); });
+    L.push('');
+    L.push('◆ 手続きごとのくわしい内容');
+    plan.items.forEach(function (it) { L = L.concat(itemToLines(it)); L.push(''); });
+    if (plan.health.length) {
+      L.push('◆ 健康保険の3つの選択肢（どれか1つ。保険料は窓口で確認して比べてください）');
+      plan.health.forEach(function (h) { L.push('- ' + h.name + '（' + h.dateText + '）: ' + h.points.join(' ')); });
+      L.push('');
+    }
+    L.push('◆ 会社から受け取る書類');
+    plan.checklist.forEach(function (c) { L.push('- ' + c.name + ': ' + c.why); });
+    if (plan.skipped.length) {
+      L.push('');
+      L.push('◆ 今回の一覧に入れなかったもの');
+      plan.skipped.forEach(function (s) { L.push('- ' + s); });
+    }
+    return L.join('\n');
+  }
+
+  /* ---------- カレンダー用データ（.ics） ---------- */
+  function utf8len(ch) { var c = ch.codePointAt(0); return c < 0x80 ? 1 : c < 0x800 ? 2 : c < 0x10000 ? 3 : 4; }
+  function foldLine(line) {
+    var out = [], cur = '', bytes = 0;
+    Array.from(line).forEach(function (ch) {
+      var b = utf8len(ch);
+      if (bytes + b > 75) { out.push(cur); cur = ' ' + ch; bytes = 1 + b; }
+      else { cur += ch; bytes += b; }
+    });
+    out.push(cur);
+    return out.join('\r\n');
+  }
+  function icsEscape(s) { return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
+  function planToICS(plan, stamp) {
+    if (!plan || !plan.ok) return '';
+    var st = (typeof stamp === 'string' && /^\d{8}T\d{6}Z$/.test(stamp)) ? stamp : plan.meta.verified.replace(/-/g, '') + 'T000000Z';
+    var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//taishoku-kigen-calendar//JA', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:' + icsEscape('退職後の手続き')];
+    var prefix = { deadline: '【期限】', company: '【目安】', from: '【開始】', day: '', check: '【確認】', asap: '【目安】', out: '' };
+    plan.items.forEach(function (it) {
+      /* 日付のない「離職票が届きしだい」は、離職票の目安の日に入れる。開業の届出など、目安の日もないものは入れない */
+      var day = it.date || (it.id === 'hellowork' && plan.items.some(function (x) { return x.id === 'rishokuhyo' && x.date === it.sortDate; }) ? it.sortDate : null);
+      if (!day) return;
+      var desc = [];
+      desc.push(it.kindLabel + ': ' + (it.date ? it.dateText : it.dateText + '。予定の日付は、離職票が届く目安の日です'));
+      if (it.rowNote) desc.push('※ ' + it.rowNote);
+      if (it.basis) desc.push('数え方: ' + it.basis);
+      if (it.shift) desc.push(it.shift);
+      if (it.closed) desc.push(it.closed);
+      if (it.what) desc.push('すること: ' + it.what);
+      if (it.where) desc.push('どこで: ' + it.where);
+      if (it.bring.length) desc.push('持ち物の例: ' + it.bring.join('／'));
+      it.sources.forEach(function (s) { desc.push('出典: ' + s.label + ' ' + s.url + (s.u ? '（本文は未確認）' : '')); });
+      desc.push('一般的な案内です。最終確認は各窓口で行ってください。');
+      L.push('BEGIN:VEVENT');
+      L.push('UID:' + it.id + '-' + day.replace(/-/g, '') + '-' + plan.meta.lastDay.replace(/-/g, '') + '@taishoku-kigen.invalid');
+      L.push('DTSTAMP:' + st);
+      L.push('DTSTART;VALUE=DATE:' + day.replace(/-/g, ''));
+      L.push('DTEND;VALUE=DATE:' + addDays(day, 1).replace(/-/g, ''));
+      L.push('SUMMARY:' + icsEscape((it.status === 'assumed' ? '【仮の日付】' : (prefix[it.kind] || '')) + it.title));
+      L.push('DESCRIPTION:' + icsEscape(desc.join('\n')));
+      L.push('TRANSP:TRANSPARENT');
+      L.push('END:VEVENT');
+    });
+    L.push('END:VCALENDAR');
+    return L.map(foldLine).join('\r\n') + '\r\n';
+  }
+
+  function localToday() {
+    var d = new Date();
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+
+  var App = {
+    VERIFIED: VERIFIED, MIN_DAY: MIN_DAY, MAX_DAY: MAX_DAY, HOLIDAYS: HOLIDAYS, TENTATIVE: TENTATIVE, SOURCES: S,
+    parseYMD: parseYMD, isValidDate: isValidDate, addDays: addDays, diffDays: diffDays, weekdayJa: weekdayJa, formatJa: formatJa, formatShort: formatShort,
+    withinDays: withinDays, periodEnd: periodEnd, endOfMonthAfter: endOfMonthAfter,
+    holidayName: holidayName, closedReason: closedReason, nextBusinessDay: nextBusinessDay,
+    ninkeiDeadline: ninkeiDeadline, municipalDeadline: municipalDeadline, benefitPeriodEnd: benefitPeriodEnd, dcDeadline: dcDeadline,
+    residentTaxCase: residentTaxCase, taxDates: taxDates, leftText: leftText,
+    buildPlan: buildPlan, planToText: planToText, planToShortText: planToShortText, planToICS: planToICS, foldLine: foldLine, today: localToday
+  };
+  window.App = App;
+
+  /* ================= 画面（経路の形） ================= */
+  var STORE_KEY = 'p004_taishoku_kigen_v2'; /* 一覧の形の版と同じキー。入力とチェックを引き継ぐ（done・pick を足した） */
+  var OLD_KEY = 'p004_taishoku_kigen_v1';   /* もっと前の版の保存。質問が増えたため読まずに消す */
+  var REVIEW_BY = '2027-03-31';             /* 見直しの目安日（年度の変わり目の前） */
+  var QS = [
+    { k: 'plan', short: '予定', legend: '2. 退職後の予定',
+      hint: '退職日の翌日に次の会社へ入社しない場合（1日でも空く場合）は、「しばらく空く・未定」を選んでください。',
+      o: [['gap', 'しばらく空く・未定', 'しばらく空く・未定'], ['next', 'すぐ次の会社に入る（空白なし）', 'すぐ次の会社'], ['dependent', '家族の扶養に入る', '家族の扶養に入る'], ['self', '個人事業主になる', '個人事業主になる']] },
+    { k: 'reason', short: '理由', legend: '3. 退職の理由',
+      hint: '雇用保険の給付制限や、国民健康保険料の軽減に関係します。最終的な判定はハローワークが行います。',
+      o: [['self', '自己都合', '自己都合'], ['company', '会社都合・契約満了など', '会社都合・契約満了など'], ['teinen', '定年', '定年']] },
+    { k: 'age', short: '年齢', legend: '4. あなたの年齢（退職日の翌日の時点）',
+      hint: '国民年金の切替や、企業型DCの扱いに関係します。',
+      o: [['20-59', '20〜59歳', '20〜59歳'], ['60plus', '60歳以上', '60歳以上']] },
+    { k: 'twoMonths', short: '健保2か月以上', legend: '5. 退職する会社の健康保険に、続けて2か月以上入っていましたか',
+      hint: '任意継続（退職前の健康保険に個人で入り続ける制度）の条件です。分からない場合は「はい」を選び、加入していた健康保険に確認してください。',
+      o: [['yes', 'はい', 'はい'], ['no', 'いいえ', 'いいえ']] },
+    { k: 'dc', short: '企業型DC', legend: '6. 企業型確定拠出年金（企業型DC）に入っていましたか',
+      hint: '会社が掛金を出し、自分で運用する年金制度です。入っていた場合、退職後に資産の手続きがあります。',
+      o: [['yes', 'はい', 'はい'], ['no', 'いいえ', 'いいえ'], ['unknown', '分からない', '分からない']] },
+    { k: 'benefit', short: '失業給付', legend: '7. 失業給付（雇用保険の基本手当）を受けますか',
+      hintHtml: '失業給付は、すぐに働けて、仕事を探している人が対象です。<strong>しばらく休む人、病気・けが・妊娠・出産・育児などですぐに働けない人は、2番目を選んでください。</strong>受け取れる期間を延ばす手続きの期限を表示します。',
+      o: [['yes', '受ける（退職後すぐ仕事を探す）・未定', '受ける・未定'], ['later', 'すぐには受けないが、あとで受けるかもしれない', 'あとで受けるかも'], ['no', '受けない', '受けない']] },
+    { k: 'dependents', short: '扶養家族', legend: '8. あなたが扶養している家族はいますか（あなたの健康保険に入っている家族）',
+      hint: '家族の健康保険と、配偶者の年金の手続きに関係します。配偶者と子の両方がいる場合は「配偶者がいる」を選んでください。配偶者が60歳以上の場合は「配偶者以外の家族だけ」を選んでください。',
+      o: [['spouse', '配偶者（20〜59歳）がいる', '配偶者（20〜59歳）'], ['family', '配偶者以外の家族だけ（子・親など）', '配偶者以外の家族だけ'], ['none', 'いない', 'いない']] }
+  ];
+  var RADIOS = QS.map(function (q) { return q.k; });
+  var EXAMPLE = { lastDay: '2027-03-31', bizStart: '', plan: 'gap', reason: 'self', age: '20-59', twoMonths: 'yes', dc: 'yes', benefit: 'yes', dependents: 'none' };
+  var EXAMPLE_TEXT = '退職日 2027年3月31日、自己都合、しばらく空く、20〜59歳、健康保険2か月以上、企業型DCあり、失業給付を受ける、扶養家族なし';
+  App.EXAMPLE = EXAMPLE; App.EXAMPLE_TEXT = EXAMPLE_TEXT;   /* ページの下の「例の一覧」を、関数の結果と突き合わせるため */
+  var PAST_SHORT = '早めに窓口へ相談してください。';   /* 駅の中では短く。くわしい文は要約の枠に1回だけ出す */
+  var PAST_GENERIC = '過ぎた場合の扱いは制度や窓口によって異なります。早めに窓口へ相談してください。';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var inp = {};            /* 本人の入力。例では書き換えない */
+  var own = { checks: {}, done: {}, pick: '' };   /* 本人の印（保存する） */
+  var doneDay = '';        /* 済みの印を付けたときの退職日（保存する）。日付欄を空にしただけでは、印を外さない */
+  var exSt = { checks: {}, done: {}, pick: '' };  /* 例を見ている間だけの印（保存しない） */
+  var exampleMode = false;
+  var current = null;      /* 表示中の plan */
+  var openIds = {};        /* 開いている駅 */
+  var beforePrint = null;
+  var sheetK = null, sheetFlow = false, sheetFrom = null;
+  var viewTab = '';        /* 健康保険の3つのうち、いま見比べている札 */
+  var dlg = $('sheet');
+  var canModal = typeof dlg.showModal === 'function';   /* 無いブラウザでは、同じ中身をページの中に出す */
+  function sheetOpen() { return dlg.hasAttribute('open'); }
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function st() { return exampleMode ? exSt : own; }
+  function qOf(k) { return QS.filter(function (q) { return q.k === k; })[0]; }
+  function optOf(k, v) { var q = qOf(k); return q ? q.o.filter(function (o) { return o[0] === v; })[0] : null; }
+  function missingKeys() {
+    var m = [];
+    if (!inp.lastDay) m.push('lastDay');
+    RADIOS.forEach(function (k) { if (!inp[k]) m.push(k); });
+    return m;
+  }
+  function boolMap(o) {
+    var r = {};
+    if (o && typeof o === 'object') Object.keys(o).forEach(function (k) { if (o[k] === true) r[k] = true; });
+    return r;
+  }
+  /* 保存から読んだ値は、知っている値だけを使う（壊れた保存で落ちない） */
+  function cleanInput(v) {
+    var r = {};
+    v = (v && typeof v === 'object') ? v : {};
+    if (typeof v.lastDay === 'string' && isValidDate(v.lastDay)) r.lastDay = v.lastDay;
+    if (typeof v.bizStart === 'string' && isValidDate(v.bizStart)) r.bizStart = v.bizStart;
+    RADIOS.forEach(function (k) { if (typeof v[k] === 'string' && optOf(k, v[k])) r[k] = v[k]; });
+    return r;
+  }
+  function inputForPlan(src) {
+    var v = { lastDay: src.lastDay || '', bizStart: src.bizStart || '' };
+    RADIOS.forEach(function (k) { v[k] = src[k]; });
+    v.today = App.today();
+    return v;
+  }
+  function save() {
+    /* 例は保存しない。保存するのは本人の入力と本人の印だけ */
+    try {
+      window.localStorage.setItem(STORE_KEY, JSON.stringify({ input: { lastDay: inp.lastDay || '', bizStart: inp.bizStart || '', plan: inp.plan, reason: inp.reason, age: inp.age, twoMonths: inp.twoMonths, dc: inp.dc, benefit: inp.benefit, dependents: inp.dependents }, checks: own.checks, done: own.done, pick: own.pick, doneDay: doneDay }));
+    } catch (e) { /* 保存できなくても動く */ }
+  }
+  function load() {
+    try {
+      var raw = window.localStorage.getItem(STORE_KEY);
+      if (!raw) return null;
+      var o = JSON.parse(raw);
+      return (o && typeof o === 'object') ? o : null;
+    } catch (e) { return null; }
+  }
+  function wipe() { try { window.localStorage.removeItem(STORE_KEY); window.localStorage.removeItem(OLD_KEY); } catch (e) { /* 何もしない */ } }
+
+  function md(d) { var p = d.split('-'); return (+p[1]) + '/' + (+p[2]); }
+  function mdJa(d) { var p = d.split('-'); return (+p[1]) + '月' + (+p[2]) + '日（' + weekdayJa(d) + '）'; }
+  function dayGap(a, b) { return Math.round((parseYMD(b) - parseYMD(a)) / 86400000); }
+
+  /* ---------- 上の帯 ---------- */
+  function drawTop() {
+    if ($('lastDay').value !== (inp.lastDay || '') && document.activeElement !== $('lastDay')) $('lastDay').value = inp.lastDay || '';
+    var h = QS.map(function (q, i) {
+      var o = inp[q.k] ? optOf(q.k, inp[q.k]) : null;
+      return '<button type="button" class="cond' + (o ? '' : ' need') + '" data-cond="' + q.k + '">' + (i + 2) + ' ' + esc(q.short) + ': ' + (o ? esc(o[2]) : '選ぶ') + '</button>';
+    }).join('');
+    if (inp.plan === 'self') h += '<button type="button" class="cond" data-cond="bizStart">事業を始めた日（任意）: ' + (inp.bizStart ? esc(formatShort(inp.bizStart)) : '空') + '</button>';
+    $('conds').innerHTML = h;
+  }
+
+  /* ---------- 駅 ---------- */
+  function isPassed(it) { return it.daysLeft !== null && it.daysLeft < 0 && it.status !== 'assumed'; }
+  function isUrgent(it) { return (it.status === 'today' || it.status === 'soon' || it.status === 'future') && it.daysLeft !== null && it.daysLeft <= 1 && it.kind !== 'from'; }
+  function leftHtml(it) {
+    if (!it.leftText) return '';
+    var cls, text = it.leftText;
+    if (it.status === 'past' || it.status === 'late') cls = 'over';
+    else if (it.status === 'day' || it.status === 'open') cls = 'plain';
+    else if (it.status === 'assumed') cls = 'hot';
+    else if (isUrgent(it)) { cls = 'nowc'; if (it.daysLeft === 1) text += '（明日）'; }
+    else if (it.status === 'soon') cls = 'hot';
+    else if (it.daysLeft !== null && it.daysLeft <= 45 && it.kind !== 'from') cls = 'warm';
+    else cls = '';
+    return '<span class="left ' + cls + '">' + esc(text) + '</span>';
+  }
+  function srcList(list) {
+    return '<ul class="src">' + list.map(function (s) {
+      return '<li><a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.label) + (s.u ? ' <span class="srcu">（この環境から開けず、本文は未確認）</span>' : '') + '</a></li>';
+    }).join('') + '</ul>';
+  }
+  function detHtml(it, isDone) {
+    var h = '<div class="det' + (openIds[it.id] ? '' : ' closed') + '" id="bd-' + esc(it.id) + '">';
+    h += '<button type="button" class="donebtn no-print" data-done="' + esc(it.id) + '" aria-pressed="' + (isDone ? 'true' : 'false') + '">' + (isDone ? '済みにしました（押すと戻す）' : '済みの印を付ける') + '</button>';
+    h += '<p class="cat">' + esc(it.cat) + '</p>';
+    if (it.basis) h += '<p class="basis"><b>数え方</b>　' + esc(it.basis) + '</p>';
+    if (it.shift) h += '<p class="shift"><b>日付の調整</b>　' + esc(it.shift) + '</p>';
+    if (it.closed) h += '<p class="shift"><b>休みの日の注意</b>　' + esc(it.closed) + '</p>';
+    if (it.what) h += '<p>' + esc(it.what) + '</p>';
+    h += '<dl>';
+    if (it.where) h += '<dt>どこで</dt><dd>' + esc(it.where) + '</dd>';
+    if (it.bring && it.bring.length) h += '<dt>持ち物の例</dt><dd><ul>' + it.bring.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul></dd>';
+    if (it.notes && it.notes.length) h += '<dt>注意</dt><dd><ul>' + it.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul></dd>';
+    if (it.sources && it.sources.length) h += '<dt>出典（確認日 ' + esc(VERIFIED) + '）</dt><dd>' + srcList(it.sources) + '</dd>';
+    if (it.status === 'assumed') h += '</dl><p class="no-print"><button type="button" class="linkbtn" data-cond="bizStart">事業を始めた日を入れる</button></p><dl>';
+    h += '</dl></div>';
+    return h;
+  }
+  function stationHtml(it, plan, S0) {
+    var isDone = !!S0.done[it.id];
+    var unp = !!(it.choice && S0.pick && S0.pick !== it.id);
+    var passed = isPassed(it);
+    var urgent = !isDone && !unp && isUrgent(it);
+    var cls = 'st' + (passed ? ' passed' : '') + (urgent ? ' urgent' : '') + (isDone ? ' done' : '') + (unp ? ' unpicked' : '');
+    var h = '<li class="' + cls + '" id="it-' + esc(it.id) + '" data-id="' + esc(it.id) + '">';
+    h += '<div class="when">' + (it.date ? '<b>' + md(it.date) + '</b>' + esc(it.weekday) + '曜<br>' + it.date.slice(0, 4) : '<b>—</b>日付なし') + '</div><span class="dot" aria-hidden="true"></span>';
+    h += '<div class="scard"><div class="head"><span class="plates">';
+    if (isDone) h += '<span class="plate donep">済み</span>';
+    if (unp) h += '<span class="plate un">選ばなかった選択肢</span>';
+    h += '<span class="plate k-' + esc(it.kind) + '">' + esc(it.kindLabel) + '</span>';
+    if (it.needsCheck) h += '<span class="plate need">要確認を含む</span>';
+    if (it.choice) h += '<span class="plate abc">健康保険の選択肢' + esc(it.choice) + '（3つから1つ）</span>';
+    h += '</span><h3 class="tt">' + esc(it.title) + '</h3>';
+    h += '<span class="mt"><span class="print-only">' + esc(it.dateText) + '　</span>' + leftHtml(it) + '行き先: ' + esc(it.whereShort) + '</span>';
+    if (it.rawNote) h += '<span class="rw">' + esc(it.rawNote) + '</span>';
+    if (it.rowNote) h += '<span class="rw">※ ' + esc(it.rowNote) + '</span>';
+    if (it.status === 'past' && !isDone) {
+      var ho = plan.health.filter(function (x) { return x.key === it.id && x.pastText; })[0];
+      h += '<span class="pastmsg">' + esc(ho ? ho.pastText : PAST_SHORT) + '</span>';
+    } else if (it.status === 'late' && !isDone) {
+      var ho2 = plan.health.filter(function (x) { return x.key === it.id && x.pastText; })[0];
+      if (ho2) h += '<span class="pastmsg">' + esc(ho2.pastText) + '</span>';
+    }
+    h += '<button type="button" class="morebtn no-print" data-open="' + esc(it.id) + '" aria-expanded="' + (openIds[it.id] ? 'true' : 'false') + '" aria-controls="bd-' + esc(it.id) + '" aria-label="' + esc(it.title) + '（数え方・持ち物・注意・出典を開く・閉じる）"></button></div>';
+    h += detHtml(it, isDone) + '</div></li>';
+    return h;
+  }
+  function branchHtml(plan, S0) {
+    var fam = plan.first.filter(function (s) { return s.key === 'health' && s.extra; })[0];
+    var allPast = plan.health.filter(function (o) { return o.date; }).every(function (o) { return o.status === 'past' || o.status === 'late'; });
+    var h = '<li class="st brli' + (allPast ? ' passed' : '') + '" id="branch"><div class="when"><b>3択</b>乗り換え</div><span class="dot" aria-hidden="true"></span><div class="branch"><h3 id="h-health-sec">健康保険は3つから1つを選びます</h3>';
+    h += '<p><strong>どれの負担が軽いかは、収入・家族・住んでいる自治体によって変わります。</strong>保険料を、加入していた健康保険（任意継続）と市区町村（国民健康保険）にそれぞれ確認し、比べてから決めることをおすすめします。' + (fam ? esc(fam.extra) : '') + '</p>';
+    /* 札を押すまでは、説明をしまっておく（短くする）。選んだものがあれば、それを出す */
+    var view = plan.health.some(function (o) { return o.key === viewTab; }) ? viewTab : (S0.pick || '');
+    h += '<div class="tabs no-print">' + plan.health.map(function (o) {
+      return '<button type="button" class="tab" data-tab="' + esc(o.key) + '" aria-pressed="' + (o.key === view ? 'true' : 'false') + '"><b>' + esc(o.name.replace('. ', ' ')) + '</b><small>' + (o.date ? esc(md(o.date)) + '（' + esc(weekdayJa(o.date)) + '）' : '対象外の可能性') + '</small>' + (o.leftText ? '<small>' + esc(o.leftText) + '</small>' : '') + (S0.pick === o.key ? '<small class="pk">選んだもの</small>' : '') + '</button>';
+    }).join('') + '</div>';
+    h += '<div id="health">' + plan.health.map(function (o) {
+      var past = o.status === 'past' || o.status === 'late';
+      var picked = S0.pick === o.key;
+      var s = '<div class="hopt' + (o.eligible ? '' : ' off') + (past ? ' past' : '') + (picked ? ' picked' : '') + (o.key === view ? '' : ' hid') + '" id="h-' + esc(o.key) + '"><h3>' + esc(o.name) + '</h3><p class="hdate">' + esc(o.dateText);
+      if (o.leftText) s += ' <span class="lf ' + (past ? 'late' : ((o.status === 'soon' || o.status === 'today') ? 'soonc' : '')) + '">' + esc(o.leftText) + '</span>';
+      s += '</p>';
+      if (past) s += '<p class="pastmsg">' + esc(o.pastText) + '</p>';
+      s += '<ul>' + o.points.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>';
+      if (o.eligible) s += '<div class="no-print"><button type="button" class="pickbtn" data-pick="' + esc(o.key) + '" aria-pressed="' + (picked ? 'true' : 'false') + '">' + (picked ? 'これにしました（押すと戻す）' : 'これにする') + '</button><button type="button" class="linkbtn" data-jump="' + esc(o.key) + '">この駅へ</button></div>';
+      return s + '</div>';
+    }).join('') + '</div>';
+    h += '<p class="hint no-print" style="margin:8px 0 0">' + (view ? '「これにする」は、この画面で残りの2つを控えめに見せるための印です。いつでも選び直せます。コピーとカレンダー用ファイルには3つとも入ります。' : '札を押すと、それぞれの説明が出ます。3つを見比べてください。') + '</p></div></li>';
+    return h;
+  }
+  function segHtml(prevDate, it, S0, passed) {
+    var gap = (prevDate && it.date) ? dayGap(prevDate, it.date) : null;
+    var unp = !!(it.choice && S0.pick && S0.pick !== it.id);
+    var todo = '';
+    if (!passed && !S0.done[it.id] && !unp && it.bring && it.bring.length) {
+      todo = (gap === 0 ? '次の駅の持ち物の例: ' : '次の駅までに用意（持ち物の例）: ') + it.bring[0] + (it.bring.length > 1 ? '　ほか' + (it.bring.length - 1) + '点' : '');
+    }
+    if (gap === null && !todo) return '';
+    if (gap === 0 && !todo) return '';
+    return '<li class="seg' + (passed ? ' passed' : '') + '">' + (gap ? '<span class="gap">↓' + gap + '日</span>' : (gap === 0 ? '<span class="gap">同じ日</span>' : '')) + (todo ? '<span class="todo">' + esc(todo) + '</span>' : '') + '</li>';
+  }
+  function routeHtml(plan) {
+    var S0 = st(), m = plan.meta, today = m.today, h = '';
+    var hereDone = false;
+    function here(nextDate) {
+      if (hereDone) return '';
+      hereDone = true;
+      var sub = '';
+      if (nextDate) { var n = dayGap(today, nextDate); sub = n === 0 ? '次の駅は今日です' : '次の駅まで あと' + n + '日'; }
+      return '<li class="here" id="here"><span class="herep">現在地　今日 ' + esc(mdJa(today)) + '</span>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</li>';
+    }
+    if (today < m.lastDay) h += here(m.lastDay);
+    h += '<li class="st dep' + (today > m.lastDay ? ' passed' : '') + '"><div class="when"><b>' + md(m.lastDay) + '</b>' + esc(weekdayJa(m.lastDay)) + '曜<br>' + m.lastDay.slice(0, 4) + '</div><span class="dot" aria-hidden="true"></span><div class="scard"><span class="plates"><span class="plate">出発</span></span><h3 class="tt">退職日 ' + esc(m.lastDayText) + '</h3><span class="mt">期限の多くは、翌日（' + esc(mdJa(m.nextDay)) + '）を1日目として数えます。</span></div></li>';
+    if (plan.health.length) h += branchHtml(plan, S0);
+    var prev = m.lastDay;
+    plan.items.forEach(function (it) {
+      var passed = isPassed(it);
+      /* 今日の位置: 駅の日付が今日ならその駅のすぐ上、そうでなければ前の駅との間 */
+      if (it.date && it.date > today) h += here(it.date);
+      h += segHtml(prev, it, S0, passed);
+      if (it.date && it.date === today) h += here(it.date);
+      h += stationHtml(it, plan, S0);
+      if (it.date) prev = it.date;
+    });
+    h += here(null);
+    h += '<li class="st goal"><span class="dot" aria-hidden="true"></span><div class="scard"><span class="plates"><span class="plate">終点</span></span><span class="mt">日付のある駅は、ここまでです。</span></div></li>';
+    return h;
+  }
+
+  /* ---------- 要約 ---------- */
+  function nextStop(plan) {
+    var S0 = st();
+    function ok(it) { return it.date && it.daysLeft !== null && it.daysLeft >= 0 && !S0.done[it.id] && !(it.choice && S0.pick && S0.pick !== it.id); }
+    var d = plan.items.filter(function (it) { return it.kind === 'deadline' && ok(it); })[0];
+    var c = plan.items.filter(function (it) { return (it.kind === 'company' || it.kind === 'check') && ok(it); })[0];
+    return { deadline: d || null, guide: c || null };
+  }
+  /* 過ぎている期限。まだ手を打つもの（open）と、数に入れないもの（済みの印、選ばなかった選択肢）に分ける */
+  function pastOf(plan, S0) {
+    var open = [], nd = 0, nu = 0;
+    plan.items.forEach(function (it) {
+      if (it.status !== 'past') return;
+      if (S0.done[it.id]) nd++;
+      else if (it.choice && S0.pick && S0.pick !== it.id) nu++;
+      else open.push(it);
+    });
+    return { open: open, rest: (nd ? '済みの印を付けたもの' + nd + '件' : '') + (nd && nu ? 'と' : '') + (nu ? '選ばなかった選択肢' + nu + '件' : '') };
+  }
+  function lineHtml(l) {
+    var cls = (l.status === 'past' || l.status === 'late') ? 'late' : ((l.status === 'soon' || l.status === 'today' || l.status === 'assumed') ? 'soonc' : '');
+    return '<li><a href="#it-' + esc(l.anchor) + '" data-jump="' + esc(l.anchor) + '"><span class="lt">' + esc(l.text) + '</span>' + (l.leftText ? ' <span class="lf ' + cls + '">' + esc(l.leftText) + '</span>' : '') + '</a></li>';
+  }
+  function summaryHtml(plan) {
+    var m = plan.meta, S0 = st();
+    var nx = nextStop(plan), h = '';
+    var past = pastOf(plan, S0);
+    if (past.open.length) h += '<p class="pastbox" id="pastBox"><strong>過ぎている期限が' + past.open.length + '件あります。</strong>' + (past.rest ? '（ほかに、' + past.rest + '）' : '') + esc(PAST_GENERIC) + ' <a class="jump no-print" href="#it-' + esc(past.open[0].id) + '" data-jump="' + esc(past.open[0].id) + '">過ぎた駅へ</a></p>';
+    else if (past.rest) h += '<p class="len" id="pastLine">過ぎている期限は、' + past.rest + 'だけです。</p>';
+    h += '<div class="sum">';
+    var dated = plan.items.filter(function (it) { return it.date; });
+    var last = dated.length ? dated[dated.length - 1] : null;
+    if (nx.deadline) {
+      var d = nx.deadline, n = d.daysLeft;
+      h += '<div class="big' + (n <= 7 ? ' hot' : '') + '">' + (n === 0 ? '今日' : (n === 1 ? '明日' : 'あと' + n + '日')) + '</div><div class="txt">次の期限' + (n === 1 ? '（あと1日）' : '') + '<b>' + esc(d.title) + '</b>' + esc(d.dateText) + '　<a class="jump no-print" href="#it-' + esc(d.id) + '" data-jump="' + esc(d.id) + '">この駅へ</a></div>';
+    } else if (nx.guide) {
+      var g = nx.guide;
+      h += '<div class="txt">日付の決まった期限で、これから来るものはありません' + (anyDone(plan) ? '（済みの印を付けたものを除く）' : '') + '。次の目安: <b>' + esc(g.title) + '</b>' + esc(g.dateText) + '（' + esc(g.leftText) + '）</div>';
+    } else {
+      h += '<div class="txt">日付の決まった期限で、これから来るものはありません' + (anyDone(plan) ? '（済みの印を付けたものを除く）' : '') + '。日付の無い手続きと、過ぎたものを下で確かめてください。</div>';
+    }
+    h += '</div>';
+    if (last) {
+      var len = dayGap(m.lastDay, last.date);
+      h += '<p class="len">退職日 ' + esc(formatShort(m.lastDay)) + ' → 最後の日付 ' + esc(last.dateText) + '｜全体 ' + len + '日' + (len >= 60 ? '（約' + Math.round(len / 30.44) + 'か月）' : '') + '・駅 ' + plan.items.length + (plan.health.length ? '（健康保険の3つの選択肢は、選んだ1つだけを行います）' : '') + '　<a class="jump no-print" href="#here" data-here="1">現在地（今日）へ</a></p>';
+    }
+    return h;
+  }
+  function anyDone(plan) { var S0 = st(); return plan.items.some(function (it) { return S0.done[it.id]; }); }
+
+  function render(plan, animate) {
+    current = plan;
+    var m = plan.meta, S0 = st();
+    if (S0.pick && !plan.health.some(function (o) { return o.key === S0.pick && o.eligible; })) S0.pick = '';
+    document.body.classList.toggle('is-example', exampleMode);
+    $('exbar').hidden = !exampleMode;
+    $('exnote').hidden = !exampleMode;
+    document.querySelector('.exprint').hidden = !exampleMode;
+    $('exnote').innerHTML = exampleMode ? '<strong>これは例です（' + esc(EXAMPLE_TEXT) + '）。</strong>あなたの結果ではありません。例は保存されません。上の入力欄は、あなた自身の入力のままです。' : '';
+    $('h-result').textContent = exampleMode ? '例の経路' : 'あなたの経路';
+    $('toolsWrap').hidden = exampleMode;
+    $('exTools').hidden = !exampleMode;
+    $('summary').innerHTML = summaryHtml(plan);
+    /* 「すでに過ぎている期限が…」は、要約の枠（印を除いた件数）で出しているので、ここでは繰り返さない */
+    $('notices').innerHTML = plan.notices.filter(function (n) { return n.indexOf('すでに過ぎている期限が') !== 0; }).map(function (n) { return '<p class="notice">' + esc(n) + '</p>'; }).join('');
+    $('condWrap').innerHTML = '<details class="fold no-print"><summary>' + (exampleMode ? '例の条件を確認する' : '入力した条件を確認する') + '</summary><p class="hint">' + esc(m.conditions.join('／')) + '</p></details>';
+    $('firstSum').textContent = (exampleMode ? '【例】' : '') + '最初にすること（期限の早い順・' + plan.first.length + 'つ）を文章で読む';
+    var s = '<ol id="firstList">';
+    plan.first.forEach(function (f) {
+      s += '<li data-step="' + esc(f.key) + '"><span class="stt">' + esc(f.title) + '</span><ul>' + f.lines.map(lineHtml).join('') + '</ul>' + (f.extra ? '<p style="margin:0">' + esc(f.extra) + '</p>' : '') + '</li>';
+    });
+    $('first').innerHTML = s + '</ol>';
+    $('firstWrap').hidden = plan.first.length === 0;
+    var r = $('route');
+    r.className = 'route' + (animate ? ' anim' : '');
+    r.innerHTML = routeHtml(plan);
+    syncToggleAll();
+    $('checklist').innerHTML = plan.checklist.map(function (c) {
+      return '<li><label><input type="checkbox" data-check="' + esc(c.id) + '"' + (S0.checks[c.id] ? ' checked' : '') + '><span><span class="cn">' + esc(c.name) + '</span><span class="cw">' + esc(c.why) + '</span></span></label></li>';
+    }).join('');
+    $('skippedWrap').hidden = plan.skipped.length === 0;
+    $('skippedSum').textContent = '今回の一覧に入れなかったもの（' + plan.skipped.length + '件）';
+    $('skipped').innerHTML = plan.skipped.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+    $('printCond').textContent = (exampleMode ? '' : '退職日 ' + m.lastDayText + '／' + m.conditions.join('／') + '／今日 ' + formatJa(m.today));
+    $('copyStatus').textContent = '';
+    $('copyFallback').hidden = true;
+    if (!$('icsBox').hidden) { if (exampleMode) $('icsBox').hidden = true; else $('icsArea').value = planToICS(plan, icsStamp()); }
+    $('result').hidden = false;
+    $('empty').hidden = true;
+    $('lastDayHint').hidden = true;   /* 経路が出たら、日付の例の説明はしまう（短くする） */
+  }
+  function goalText(plan) {
+    var dated = plan ? plan.items.filter(function (it) { return it.date; }) : [];
+    return dated.length ? formatJa(dated[dated.length - 1].date) : '—';
+  }
+
+  /* ページの下の「例の一覧」は、経路が出ている間はたたむ（自分の日付と取り違えないため）。変わり目だけで動かし、人が開け閉めしたものは変えない */
+  var hadRoute = false;
+  function syncSample() {
+    var has = !$('result').hidden;
+    if (has !== hadRoute) { hadRoute = has; $('sampleWrap').open = !has; }
+  }
+
+  /* ---------- 全体の描き直し ---------- */
+  function draw(opts) { drawAll(opts || {}); syncSample(); }
+  function drawAll(opts) {
+    drawTop();
+    var miss = missingKeys();
+    var own0 = null, errs = [];
+    var r0 = buildPlan(inputForPlan(inp));
+    if (r0.ok) own0 = r0;
+    else errs = r0.errors.filter(function (e) { return miss.indexOf(e.field) === -1; });
+    /* 入力そのものの誤り（範囲外の日付など）は、いつでも文字で出す */
+    if (errs.length) { $('err').innerHTML = errs.map(function (e) { return '<div>' + esc(e.message) + '</div>'; }).join(''); $('err').hidden = false; }
+    else { $('err').hidden = true; $('err').innerHTML = ''; }
+    $('lastDay').setAttribute('aria-invalid', errs.some(function (e) { return e.field === 'lastDay'; }) ? 'true' : 'false');
+    /* まだ出せないときの案内 */
+    var names = miss.map(function (k) { return k === 'lastDay' ? '1 退職日' : (RADIOS.indexOf(k) + 2) + ' ' + qOf(k).short; });
+    var qLeft = miss.filter(function (k) { return k !== 'lastDay'; }).length;
+    if (miss.length) $('emptyMsg').innerHTML = 'あと <span class="n">' + miss.length + '</span> つ入れると、あなたの経路が出ます。<br>' + (miss.length > RADIOS.length ? '' : 'まだのもの: ' + esc(names.join('、')) + '<br>') + '選択肢に初期値はありません。全部そろうまで、あなたの結果は出しません。';
+    else if (errs.length) $('emptyMsg').textContent = '上の赤い枠の内容を直すと、あなたの経路が出ます。';
+    else $('emptyMsg').textContent = '';
+    $('btnAnswer').textContent = !inp.lastDay && qLeft === RADIOS.length ? '退職日から入れる' : (qLeft ? '質問に答える（あと' + qLeft + '問）' : (!inp.lastDay ? '退職日を入れる' : '質問を見直す'));
+    $('btnExample').hidden = exampleMode; $('btnExample2').hidden = exampleMode;
+    /* 上の帯に出す、過ぎた期限の短い知らせ（スマホの幅と、低い画面で見える。上の帯は、いつも本人のもの。例の間は出さない） */
+    var pt = own0 && !exampleMode ? pastOf(own0, own).open : [];
+    $('pastTop').hidden = !pt.length;
+    $('pastTop').innerHTML = pt.length ? '<span>過ぎている期限が' + pt.length + '件</span><a href="#it-' + esc(pt[0].id) + '" data-jump="' + esc(pt[0].id) + '">過ぎた駅へ</a>' : '';
+
+    if (exampleMode) {
+      render(buildPlan(inputForPlan(EXAMPLE)), !!opts.animate);
+      $('empty').hidden = !!own0;   /* 本人の入力がそろっていないときは、例の上に案内を残す */
+      $('lastDayHint').hidden = !!own0;
+      $('goal').textContent = goalText(own0);   /* 上の帯は、いつも本人の入力のもの */
+      return;
+    }
+    if (own0) { render(own0, !!opts.animate); $('goal').textContent = goalText(own0); return; }
+    current = null;
+    document.body.classList.remove('is-example');
+    document.querySelector('.exprint').hidden = true;
+    $('result').hidden = true;
+    $('empty').hidden = false;
+    $('lastDayHint').hidden = false;
+    $('goal').textContent = '—';
+    $('icsBox').hidden = true; $('copyFallback').hidden = true;
+  }
+  function say(text, focus) {
+    var b = $('info');
+    b.textContent = text; b.hidden = !text;
+    if (text && focus) { try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); } b.scrollIntoView({ block: 'nearest' }); }
+  }
+  function showResultTop() {
+    var h = $('h-result');
+    try { h.focus({ preventScroll: true }); } catch (e) { h.focus(); }
+    ($('exbar').hidden ? h : $('exbar')).scrollIntoView({ block: 'start' });
+  }
+  /* 本人が入力を変えたとき。例を見ていたら例を閉じる（例の値は本人の入力に入れない） */
+  function userChanged(wasReady) {
+    var closedExample = exampleMode;
+    exampleMode = false;
+    save();
+    var nowReady = missingKeys().length === 0;
+    if (closedExample) openIds = {};
+    draw({ animate: true });
+    /* 知らせは、例を閉じたときに出す。日付欄は1回の操作で change が何度も来ることがあるので、ここでは消さない */
+    if (closedExample) say(current ? '例を閉じました。あなたの入力での経路を表示しています。' : '例を閉じました。いま入れた内容は、あなたの入力として残しています。残りを入れると、あなたの経路が出ます。', false);
+    else if (current && !wasReady) say('', false);
+    return current && (!wasReady || closedExample) && nowReady;
+  }
+
+  /* ---------- 質問の紙 ---------- */
+  function openSheet(k, flow, from) {
+    sheetK = k; sheetFlow = !!flow;
+    if (from !== undefined) sheetFrom = from;
+    var left = RADIOS.filter(function (x) { return !inp[x]; }).length;
+    if (k === 'bizStart') {
+      $('sprog').textContent = '任意の質問';
+      $('sh').textContent = '事業を始めた日（任意。分かる人だけ）';
+      $('ss').textContent = '失業給付の「受給期間の特例」の申請期限（事業を始めた日の翌日から2か月以内）の計算に使います。事業に専念し始めた日、準備に専念し始めた日でもかまいません。空のままなら、退職日の翌日に始めたものとして、いちばん早い期限を表示します。';
+      $('so').innerHTML = '<label for="bizStart" style="font-weight:700;display:block">事業を始めた日</label><input type="date" id="bizStart" name="bizStart" min="2026-01-02" max="2029-12-31" value="' + esc(inp.bizStart || '') + '"><p class="serr" id="bizErr" role="alert" hidden></p>' +
+        '<button type="button" class="sopt" data-biz="set">この日にする</button><button type="button" class="sopt" data-biz="empty">空のままにする（分からない・あとで）</button>';
+    } else {
+      var q = qOf(k);
+      $('sprog').textContent = left ? '質問2〜8のうち、まだのものが' + left + '問' : '質問2〜8はすべて選んであります（選び直せます）';
+      $('sh').textContent = q.legend;
+      if (q.hintHtml) $('ss').innerHTML = q.hintHtml; else $('ss').textContent = q.hint;
+      $('so').innerHTML = q.o.map(function (o) { return '<button type="button" class="sopt" data-set="' + esc(o[0]) + '" aria-pressed="' + (inp[k] === o[0] ? 'true' : 'false') + '">' + esc(o[1]) + '</button>'; }).join('');
+    }
+    if (!sheetOpen()) {
+      if (canModal) { try { dlg.showModal(); } catch (e) { canModal = false; } }
+      if (!canModal) { dlg.classList.add('inpage'); $('sheetHome').appendChild(dlg); dlg.setAttribute('open', ''); }
+    }
+    dlg.scrollTop = 0;
+    var f = $('sh');
+    try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); }
+    if (!canModal) dlg.scrollIntoView({ block: 'start' });
+  }
+  function closeSheet(focusBack) {
+    var k = sheetK;
+    sheetK = null; sheetFlow = false;
+    if (sheetOpen()) { if (canModal) dlg.close(); else { dlg.removeAttribute('open'); tick(); } }
+    if (focusBack === false) return;
+    var b = (sheetFrom === 'answer' && !$('empty').hidden) ? $('btnAnswer') : document.querySelector('[data-cond="' + k + '"]');
+    if (b) { try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); } if (!canModal) b.scrollIntoView({ block: 'nearest' }); }
+  }
+  dlg.addEventListener('keydown', function (ev) { if (!canModal && ev.key === 'Escape') closeSheet(); });
+  dlg.addEventListener('close', function () { sheetK = null; sheetFlow = false; tick(); });
+  dlg.addEventListener('click', function (ev) { if (canModal && ev.target === dlg) closeSheet(); });
+  $('btnSheetClose').addEventListener('click', function () { closeSheet(); });
+  function afterAnswer(k, wasReady) {
+    var fresh = userChanged(wasReady);
+    var next = RADIOS.filter(function (x) { return !inp[x]; })[0];
+    if (k === 'plan' && inp.plan === 'self' && sheetFlow) { openSheet('bizStart', true); return; }
+    if (sheetFlow && next) { openSheet(next, true); return; }
+    if (fresh) { closeSheet(false); showResultTop(); return; }
+    if (!inp.lastDay && !next) { closeSheet(false); say('質問2〜8はそろいました。最後に、上の「1. 出発（退職日）」を入れてください。', false); $('lastDay').focus(); return; }
+    closeSheet();
+  }
+  $('so').addEventListener('click', function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+    if (!b || !sheetK) return;
+    var wasReady = missingKeys().length === 0, k = sheetK;
+    if (b.getAttribute('data-set') !== null && k !== 'bizStart') {
+      inp[k] = b.getAttribute('data-set');
+      afterAnswer(k, wasReady);
+    } else if (b.getAttribute('data-biz') === 'empty') {
+      inp.bizStart = '';
+      afterAnswer(k, wasReady);
+    } else if (b.getAttribute('data-biz') === 'set') {
+      var v = $('bizStart').value, eb = $('bizErr');
+      if (!v) { eb.textContent = '日付を入れるか、「空のままにする」を押してください。'; eb.hidden = false; return; }
+      var t = inputForPlan(inp); t.bizStart = v; t.plan = 'self';
+      var bad = buildPlan(t).errors.filter(function (e) { return e.field === 'bizStart'; })[0];
+      if (bad) { eb.textContent = bad.message; eb.hidden = false; return; }
+      inp.bizStart = v;
+      afterAnswer(k, wasReady);
+    }
+  });
+  $('conds').addEventListener('click', function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest('[data-cond]') : null;
+    if (b) openSheet(b.getAttribute('data-cond'), false, 'chip');
+  });
+  $('btnAnswer').addEventListener('click', function () {
+    var next = RADIOS.filter(function (x) { return !inp[x]; })[0];
+    if (!inp.lastDay) { $('lastDay').focus(); say('まず、上の「1. 出発（退職日）」に日付を入れてください。入れたら、もう一度このボタンを押すと質問に進みます。', false); return; }
+    openSheet(next || RADIOS[0], true, 'answer');
+  });
+  $('lastDay').addEventListener('change', function () {
+    var wasReady = missingKeys().length === 0;
+    /* 済みの印は、前と違う正しい日付が入ったときだけ外す（空にした・入れている途中の日付では外さない）。例を見ている間に変えたときも同じ */
+    var v = this.value, real = isValidDate(v) && v >= this.min && v <= this.max, wasExample = exampleMode;
+    var nDone = real && v !== doneDay ? Object.keys(own.done).length : 0;
+    inp.lastDay = v;
+    if (nDone) own.done = {};
+    if (real) doneDay = v;
+    /* 日付欄は、選んでいる途中にも change が来る端末があるので、フォーカスと画面の位置は動かさない（経路は、すぐ下に出る） */
+    userChanged(wasReady);
+    if (nDone) say((wasExample ? $('info').textContent : '') + '退職日を変えたので、済みの印（' + nDone + '件）を外しました。日付が変わっているので、済んだものにもう一度印を付けてください。', false);
+  });
+
+  /* ---------- 例（見るだけ） ---------- */
+  function showExample() {
+    exampleMode = true;
+    exSt = { checks: {}, done: {}, pick: '' };
+    openIds = {};
+    say('', false);
+    draw({ animate: true });
+    showResultTop();
+  }
+  $('btnExample').addEventListener('click', showExample);
+  $('btnExample2').addEventListener('click', showExample);
+  $('btnExClose').addEventListener('click', function () {
+    exampleMode = false; openIds = {};
+    draw({ animate: true });
+    say(current ? '例を閉じました。あなたの入力での経路を表示しています。' : '例を閉じました。あなたの条件を入れてください。', true);
+  });
+
+  /* ---------- 駅の開閉・済み・選択 ---------- */
+  function setOpen(id, open) {
+    var d = $('bd-' + id), b = document.querySelector('[data-open="' + id + '"]');
+    if (!d || !b) return;
+    openIds[id] = !!open;
+    d.classList.toggle('closed', !open);
+    b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    syncToggleAll();
+  }
+  function allIds() { return current ? current.items.map(function (it) { return it.id; }) : []; }
+  function syncToggleAll() {
+    var ids = allIds();
+    var allOpen = ids.length > 0 && ids.every(function (id) { return openIds[id]; });
+    $('btnToggleAll').textContent = allOpen ? 'くわしい説明をすべて閉じる' : 'くわしい説明をすべて開く';
+    $('btnToggleAll').setAttribute('aria-pressed', allOpen ? 'true' : 'false');
+  }
+  function jumpTo(id) {
+    var li = $('it-' + id);
+    if (!li) return;
+    setOpen(id, true);
+    li.scrollIntoView({ block: 'start' });
+    var b = li.querySelector('.morebtn');
+    if (b) { try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); } }
+  }
+  function redrawKeep(focusSel) {
+    var y = window.scrollY;
+    draw({});
+    window.scrollTo(0, y);
+    var f = focusSel ? document.querySelector(focusSel) : null;
+    if (f) { try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); } }
+  }
+  $('result').addEventListener('click', function (ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    var hr = t.closest('[data-here]');
+    if (hr) { ev.preventDefault(); var he = $('here'); if (he) he.scrollIntoView({ block: 'center' }); return; }
+    var j = t.closest('[data-jump]');
+    if (j) { ev.preventDefault(); jumpTo(j.getAttribute('data-jump')); return; }
+    var c = t.closest('[data-cond]');
+    if (c) { openSheet(c.getAttribute('data-cond'), false, 'chip'); return; }
+    var dn = t.closest('[data-done]');
+    if (dn) {
+      var id = dn.getAttribute('data-done'), S0 = st();
+      if (S0.done[id]) delete S0.done[id]; else S0.done[id] = true;
+      if (!exampleMode) save();
+      redrawKeep('[data-done="' + id + '"]');
+      return;
+    }
+    var tb = t.closest('[data-tab]');
+    if (tb) { var tk = tb.getAttribute('data-tab'); viewTab = viewTab === tk && !st().pick ? '-' : tk; redrawKeep('[data-tab="' + tk + '"]'); return; }
+    var pk = t.closest('[data-pick]');
+    if (pk) {
+      var key = pk.getAttribute('data-pick'), S1 = st();
+      S1.pick = S1.pick === key ? '' : key; viewTab = key;
+      if (!exampleMode) save();
+      redrawKeep('[data-pick="' + key + '"]');
+      return;
+    }
+    var ob = t.closest('[data-open]');
+    if (ob) { var oid = ob.getAttribute('data-open'); setOpen(oid, !openIds[oid]); return; }
+  });
+  $('pastTop').addEventListener('click', function (ev) {
+    var j = ev.target && ev.target.closest ? ev.target.closest('[data-jump]') : null;
+    if (j) { ev.preventDefault(); jumpTo(j.getAttribute('data-jump')); }
+  });
+  $('btnToggleAll').addEventListener('click', function () {
+    var ids = allIds();
+    var open = !ids.every(function (id) { return openIds[id]; });
+    ids.forEach(function (id) { setOpen(id, open); });
+  });
+  /* 印刷では全部開く（画面の開閉は変えない。@media print で .det.closed も出す）。折りたたみも開き、あとで戻す */
+  var FOLDS = ['skippedWrap', 'firstWrap', 'qaKokuho', 'qaNinkei', 'qaRyo', 'limitsWrap', 'sourcesWrap'];
+  function openForPrint() {
+    if (beforePrint) return;
+    beforePrint = FOLDS.map(function (id) { return $(id).open; });
+    FOLDS.forEach(function (id) { $(id).open = true; });
+  }
+  function restoreAfterPrint() {
+    if (!beforePrint) return;
+    FOLDS.forEach(function (id, i) { $(id).open = beforePrint[i]; });
+    beforePrint = null;
+  }
+  var printBegan = false;
+  window.addEventListener('beforeprint', function () { printBegan = true; openForPrint(); });
+  window.addEventListener('afterprint', restoreAfterPrint);
+
+  /* ---------- 持ち出し ---------- */
+  function icsStamp() {
+    return new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+  }
+  function copyText(text, statusEl, wrap, area, okMessage) {
+    function fail() {
+      area.value = text;
+      wrap.hidden = false;
+      area.focus();
+      area.select();
+      statusEl.textContent = '自動のコピーができませんでした。下の枠の文字を選択した状態にしてあります。長押しのメニュー、または Ctrl+C（Mac は Command+C）でコピーしてください。';
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { statusEl.textContent = okMessage; }, fail);
+      } else { fail(); }
+    } catch (e) { fail(); }
+  }
+  function canExport() { return !!current && !exampleMode; }
+  $('btnCopy').addEventListener('click', function () {
+    if (!canExport()) return;
+    copyText(planToText(current), $('copyStatus'), $('copyFallback'), $('copyArea'), '全部をコピーしました。メモやメールに貼り付けられます。');
+  });
+  $('btnCopyShort').addEventListener('click', function () {
+    if (!canExport()) return;
+    copyText(planToShortText(current), $('copyStatus'), $('copyFallback'), $('copyArea'), '早見（短い版）をコピーしました。');
+  });
+  $('btnIcs').addEventListener('click', function () {
+    if (!canExport()) return;
+    var text = planToICS(current, icsStamp());
+    try {
+      var blob = new Blob([text], { type: 'text/calendar;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = 'taishoku-kigen-' + current.meta.lastDay + '.ics';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+      $('copyStatus').textContent = 'カレンダー用ファイルの保存を始めました。保存されない場合は「カレンダー用データを表示」を使ってください。';
+    } catch (e) {
+      $('icsArea').value = text; $('icsBox').hidden = false;
+      $('copyStatus').textContent = 'ファイルを保存できませんでした。下に表示したデータをコピーして使ってください。';
+    }
+  });
+  $('btnIcsText').addEventListener('click', function () {
+    if (!canExport()) return;
+    $('icsArea').value = planToICS(current, icsStamp());
+    $('icsBox').hidden = false;
+    $('icsArea').focus();
+    $('icsArea').select();
+  });
+  $('btnIcsCopy').addEventListener('click', function () {
+    if (!canExport()) return;
+    copyText($('icsArea').value, $('copyStatus'), $('icsBox'), $('icsArea'), 'カレンダー用データをコピーしました。');
+  });
+  $('btnPrint').addEventListener('click', function () {
+    if (!canExport()) return;
+    printBegan = false;
+    openForPrint();
+    window.print();
+    /* アプリの中のブラウザなど、印刷が何も起きない所では beforeprint が来ない。開いた折りたたみを戻して、別の手を伝える */
+    window.setTimeout(function () {
+      if (printBegan) return;
+      restoreAfterPrint();
+      $('copyStatus').textContent = '印刷の画面が出ないときは、「全部をコピー」でメモやメールに貼り付けるか、ふつうのブラウザで開き直してください。';
+    }, 1500);
+  });
+  $('btnWhy').addEventListener('click', function () {
+    var on = !$('checklist').classList.contains('showwhy');
+    $('checklist').classList.toggle('showwhy', on);
+    $('btnWhy').textContent = on ? '書類の使いみちを隠す' : '書類の使いみちを表示';
+    $('btnWhy').setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  $('checklist').addEventListener('change', function (ev) {
+    var t = ev.target;
+    if (t && t.getAttribute && t.getAttribute('data-check')) {
+      var S0 = st();
+      if (t.checked) S0.checks[t.getAttribute('data-check')] = true; else delete S0.checks[t.getAttribute('data-check')];
+      if (!exampleMode) save();
+    }
+  });
+
+  /* ---------- 消去（画面の中で確かめる） ---------- */
+  $('btnClear').addEventListener('click', function () { $('clearAsk').hidden = false; $('clearWrap').hidden = true; $('btnClearYes').focus(); });
+  $('btnClearNo').addEventListener('click', function () { $('clearAsk').hidden = true; $('clearWrap').hidden = false; $('btnClear').focus(); });
+  $('btnClearYes').addEventListener('click', function () {
+    wipe();
+    if (sheetOpen()) closeSheet(false);
+    document.body.classList.remove('back');
+    inp = {}; own = { checks: {}, done: {}, pick: '' }; exSt = { checks: {}, done: {}, pick: '' }; openIds = {}; exampleMode = false; doneDay = '';
+    $('lastDay').value = '';
+    $('clearAsk').hidden = true; $('clearWrap').hidden = false;
+    draw({});
+    say('入力と保存した内容を消去しました。', false);
+    $('storeNote').textContent = '入力と保存した内容を消去しました。これから入れる内容、チェック、済みの印は、この端末のブラウザ内にだけ保存されます。';
+    window.scrollTo(0, 0);
+    $('lastDay').focus();
+  });
+
+  /* 出典の一覧 */
+  (function () {
+    function li(k) { return '<li><a href="' + esc(S[k].url) + '" target="_blank" rel="noopener noreferrer">' + esc(S[k].label) + '</a></li>'; }
+    var read = Object.keys(S).filter(function (k) { return !S[k].u; });
+    var unread = Object.keys(S).filter(function (k) { return !!S[k].u; });
+    $('allSources').innerHTML = read.map(li).join('');
+    $('allSourcesUnread').innerHTML = unread.map(li).join('');
+    $('nRead').textContent = read.length;
+    $('nUnread').textContent = unread.length;
+    $('nAll').textContent = read.length + unread.length;
+  })();
+
+  /* 情報が古いかもしれない知らせ。通信なし。端末の日付と「見直しの目安日」を比べるだけ */
+  function syncStale() {
+    var list = document.querySelectorAll('[data-stale][data-review-by]');
+    for (var i = 0; i < list.length; i++) list[i].hidden = !(App.today() > list[i].getAttribute('data-review-by'));
+  }
+
+  /* 日付が変わったら、今日の位置と「あと何日」を数え直す（開いたままでも正しく） */
+  function tick() {
+    syncStale();
+    if (current && current.meta.today !== App.today() && !(canModal && sheetOpen())) redrawKeep(null);
+  }
+  window.setInterval(tick, 30000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
+  window.addEventListener('focus', tick);
+  window.addEventListener('pageshow', tick);
+
+  /* 前回の続き（保存が壊れていても落ちない） */
+  (function () {
+    try { window.localStorage.removeItem(OLD_KEY); } catch (e) { /* 何もしない */ }
+    try {
+      var saved = load();
+      if (saved) {
+        inp = cleanInput(saved.input);
+        own.checks = boolMap(saved.checks);
+        own.done = boolMap(saved.done);
+        doneDay = (typeof saved.doneDay === 'string' && isValidDate(saved.doneDay)) ? saved.doneDay : (inp.lastDay || '');
+        own.pick = (typeof saved.pick === 'string' && /^(ninkei|kokuho|fuyo)$/.test(saved.pick)) ? saved.pick : '';
+      }
+    } catch (e) { inp = {}; own = { checks: {}, done: {}, pick: '' }; doneDay = ''; }
+    $('lastDay').value = inp.lastDay || '';
+    syncStale();
+    draw({});
+    document.body.classList.toggle('back', !!current);
+  })();
+})();
+</script>
+</body>
+</html>

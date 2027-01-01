@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>内容証明の字数・行数チェック｜1行20字・1枚26行に自動で折り返す（無料）</title>
+<meta name="claude:search" content="内容証明郵便を自分で出す人が、郵便局へ行く前に、文面を「1行20字以内・1枚26行以内」などの形式に折り返して、枚数と行ごとの字数を確かめる道具。文面を貼って書き方を選ぶと、行番号と字数つきの下書きが枚ごとに表示され、コピーできる。無料・登録不要で、入力は端末の外に出ず、道具は保存しない。">
+<meta name="description" content="内容証明を自分で出す人向け。文面を貼ると、1行20字・1枚26行などの形式に折り返し、枚数と行ごとの字数が分かります。無料・登録なし。入力はどこにも送られません。AI が作成した道具で、専門家や郵便局の監修はありません。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+[hidden]{display:none !important}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;color:#1c2430;background:#f5f6f8;line-height:1.7;font-size:100%}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:1.35rem;line-height:1.4;margin:8px 0 4px}
+h2{font-size:1.1rem;margin:0 0 8px}
+h3{font-size:1rem;margin:16px 0 6px}
+p{margin:6px 0}
+.lead{color:#3a4656}
+.card{background:#fff;border:1px solid #d5dae2;border-radius:10px;padding:14px;margin:14px 0}
+label.fl{display:block;font-weight:700;margin-bottom:4px}
+textarea{width:100%;min-height:200px;font:inherit;padding:10px;border:1px solid #8893a3;border-radius:8px;background:#fff;color:inherit}
+.hint{font-size:.875rem;color:#4a5667}
+.opts{display:grid;gap:8px;margin:8px 0}
+.opt{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 12px;border:1px solid #8893a3;border-radius:8px;background:#fff;cursor:pointer}
+.opt input{width:22px;height:22px;flex:none;margin:0}
+.opt:has(input:checked){border-color:#0b5cad;background:#eaf3fc;box-shadow:inset 0 0 0 1px #0b5cad}
+button{font:inherit;min-height:46px;padding:8px 14px;border-radius:8px;border:1px solid #0b5cad;background:#0b5cad;color:#fff;cursor:pointer}
+button.sub{background:#fff;color:#0b5cad}
+button:disabled{background:#c9ced6;border-color:#c9ced6;color:#5b6472;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.need{background:#fff8e1;border:1px solid #e0b93c;border-radius:8px;padding:10px 12px}
+.exbar{background:#7a1f5c;color:#fff;border-radius:8px;padding:10px 12px;margin:0 0 10px;font-weight:700}
+.exbar button{background:#fff;color:#7a1f5c;border-color:#fff;margin-top:6px}
+.sum{font-size:1.15rem;font-weight:700;margin:4px 0}
+.warn{background:#fdecec;border:1px solid #d77;border-radius:8px;padding:10px 12px;margin:10px 0}
+.note{background:#eef3f8;border-radius:8px;padding:10px 12px;margin:10px 0}
+.page{border:1px solid #8893a3;border-radius:8px;margin:12px 0;background:#fff}
+.page-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-bottom:1px solid #d5dae2;font-weight:700}
+.page-b{overflow-x:auto;padding:6px 6px 10px}
+.ln{display:flex;align-items:baseline;gap:4px;white-space:nowrap;font-size:.75rem;line-height:1.9;border-bottom:1px dotted #d5dae2}
+.ln .n{flex:none;width:1.8em;text-align:right;color:#5b6472;font-size:.6875rem}
+.ln .t{flex:none;font-family:"MS Gothic","Osaka-Mono","Noto Sans Mono CJK JP",monospace;white-space:pre;min-width:1em}
+.ln .c{flex:none;width:2.6em;text-align:right;color:#5b6472;font-size:.6875rem}
+summary{min-height:44px;line-height:44px;padding:0 10px;cursor:pointer;color:#0b5cad}
+footer li a{display:inline-block;padding:12px 0}
+.need[data-stale]{margin:14px 0}
+@media (max-width:400px){main{padding:10px}.card{padding:10px}}
+.ln.blank .t{color:#5b6472}
+:focus-visible{outline:3px solid #0b5cad;outline-offset:2px}
+.exbar :focus-visible{outline-color:#fff}
+.tblw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9375rem}
+th,td{border:1px solid #d5dae2;padding:6px 8px;text-align:left}
+th{background:#eef1f5}
+tr.cur td{background:#eaf3fc;font-weight:700}
+ul{padding-left:1.3em;margin:6px 0}
+.fb textarea{min-height:140px}
+.msg{font-weight:700;color:#12613a}
+footer{font-size:.875rem;color:#3a4656}
+a{color:#0b5cad;word-break:break-all}
+.exprint{display:none}
+@media print{
+  body{background:#fff}
+  .noprint,#inputCard,#layoutCard,footer,.exbar,button{display:none !important}
+  .card{border:none;padding:0}
+  .page{break-inside:avoid;border:1px solid #000}
+  .page-b{overflow:visible}
+  body.is-example #result{display:none !important}
+  body.is-example .exprint{display:block;font-size:1.2rem;font-weight:700}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>内容証明の字数・行数そろえ</h1>
+<p class="lead">内容証明郵便を自分で出す人が、郵便局へ行く前に使う道具です。文面を貼って書き方を選ぶと、<strong>「1行20字以内・1枚26行以内」などの形式に折り返し、枚数と行ごとの字数</strong>を出します。1〜2分で済みます。</p>
+<p class="hint">無料・登録不要。入力は端末の外に出ず、この道具は保存しません。文面の内容が法的に適切かどうかは判断しません。</p>
+
+<div class="need" data-stale data-review-by="2027-06-30" hidden>この道具の情報は 2026年12月31日に確かめたものです。それから時間がたっているので、決まりが変わっているかもしれません。下の出典（日本郵便）で確かめてください。</div>
+
+<section class="card" id="inputCard">
+  <label class="fl" for="src">1. 文面を貼る（または書く）</label>
+  <p class="hint" id="srcHint">例: 通知書、日付、相手の住所・氏名、自分の住所・氏名、本文。改行はそのまま行の区切りとして数えます。</p>
+  <textarea id="src" autocomplete="off" aria-describedby="srcHint" placeholder="ここに文面を貼ってください" spellcheck="false"></textarea>
+  <div class="row">
+    <button type="button" class="sub" id="btnExample">例を見る（入力は変わりません）</button>
+    <button type="button" class="sub" id="btnClear">入力を消す</button>
+  </div>
+  <p id="clearMsg" class="need" hidden>入力を消しました。<button type="button" class="sub" id="btnUndo">元に戻す</button></p>
+</section>
+
+<section class="card" id="layoutCard">
+  <h2 id="layoutH">2. 書き方を選ぶ</h2>
+  <p class="hint">紙に書く（印刷する）ときの向きと、1行の字数です。選ぶまで結果は出しません。</p>
+  <div class="opts" role="radiogroup" aria-labelledby="layoutH">
+    <label class="opt"><input type="radio" name="layout" autocomplete="off" value="v20"> 縦書き　1行20字以内・1枚26行以内</label>
+    <label class="opt"><input type="radio" name="layout" autocomplete="off" value="h20"> 横書き　1行20字以内・1枚26行以内</label>
+    <label class="opt"><input type="radio" name="layout" autocomplete="off" value="h13"> 横書き　1行13字以内・1枚40行以内</label>
+    <label class="opt"><input type="radio" name="layout" autocomplete="off" value="h26"> 横書き　1行26字以内・1枚20行以内</label>
+  </div>
+  <p class="hint">電子内容証明（e内容証明）は決まりが別なので、この道具の対象外です。</p>
+</section>
+
+<section class="card" id="resultCard" aria-live="polite">
+  <h2>3. 結果</h2>
+  <p class="exprint">これは例です。例は印刷できません。</p>
+  <div id="exBar" class="exbar" hidden>これは例です（あなたの文面ではありません）。例はコピーできません。<br><button type="button" id="btnExClose">例を閉じる</button></div>
+  <div id="need" class="need"></div>
+  <div id="result" hidden>
+    <div class="need" data-stale data-review-by="2027-06-30" hidden>この道具の情報は 2026年12月31日に確かめたものです。それから時間がたっているので、決まりが変わっているかもしれません。下の出典（日本郵便）で確かめてください。</div>
+    <p class="sum" id="sumLine"></p>
+    <p id="sumSub"></p>
+    <p class="hint">2026年12月31日時点の日本郵便の案内をもとにしています。決まりや料金は変わることがあります。</p>
+    <div id="flags"></div>
+    <div class="row noprint">
+      <button type="button" id="btnCopyAll">全文をコピー（折り返しつき）</button>
+    </div>
+    <p class="hint noprint">全文のコピーには枚の切れ目が入りません。切れ目を知りたいときは、下の「この枚をコピー」を使ってください。コピーされるのは折り返した文面だけです（行番号と字数は入りません）。</p>
+    <p id="copyMsg" class="msg" role="status"></p>
+    <div id="fallback" class="fb" hidden>
+      <p class="need">自動でコピーできませんでした。下の枠を選択した状態にしてあります。長押しや Ctrl+C でコピーしてください。</p>
+      <textarea id="fbText" readonly aria-label="手動コピー用の文面"></textarea>
+    </div>
+    <p class="hint">左から、行番号、その行の字数、文面です。縦書きを選んでも、この画面では横に並べて見せます（ここでの1行が、紙の縦1行です）。2枚以上のとき、2枚目からはたたんであります。</p>
+    <div id="pages"></div>
+    <h3>ほかの書き方にしたときの枚数</h3>
+    <div class="tblw"><table id="cmp"><thead><tr><th>書き方</th><th>枚数</th><th>行数</th></tr></thead><tbody></tbody></table></div>
+    <p class="hint">内容証明の料金は、謄本の枚数が増えると上がります。金額は日本郵便の案内で確かめてください（この道具は金額を出しません）。</p>
+  </div>
+</section>
+
+<section class="card">
+  <h2>この道具の数え方（日本郵便の数え方より多めに数えます）</h2>
+  <p>日本郵便の「謄本の字数の計算方法」と比べて、<strong>貼った文字そのものについて、この道具が少なく数える所は見つかっていません</strong>（AI が原文と照合。下の出典）。ただし、書式で付けた枠・傍点・下線は貼り付けで消えるので、数えられません（下の「そのほかの決まりごと」）。次の所は、日本郵便の数え方より多く数えます。そのため、実際より行や枚数が少し増えることがあります。</p>
+  <ul>
+    <li><strong>かっこ</strong>: 日本郵便は、開きと閉じを合わせて1字とし、開きかっこのある行に数えます。この道具は、開きと閉じをそれぞれ1字に数えます。</li>
+    <li><strong>丸や枠で囲んだ文字</strong>: 日本郵便は、中の各文字と枠（1字）の合計で数えます（⑤ は2字、⑩ は3字）。ただし、文中の順番を示す記号として使うものは全体で1字です。この道具は、使い方を見分けず、いつも「中の字数＋1字」以上で数えます（⓫ や ❿ のように中の数字をばらせない字は3字、あとから重ねる囲みは1字を足します）。「(1)」のような順番の記号も、かっこと数字を別々に数えます。</li>
+    <li><strong>空白と空の行</strong>: 日本郵便の案内には、空白や空の行の数え方を述べた文はありません（例の「(1) 郵便物」は4字とされていて、空白を数えていないように読めます）。この道具は、空白を1字、空の行を1行に数えます（文末の空行だけは数えません）。</li>
+    <li><strong>組み文字</strong>（㎡、㎏、㈱、№、Ⅲ、½ など）: ばらした字数で数えます（㎡ と ㎏ は2字、㈱ と Ⅲ は3字）。日本郵便の例では、m² は2字、kg は2字、% は1字です。</li>
+  </ul>
+  <p>そのほかの決まりごと:</p>
+  <ul>
+    <li>ひらがな・カタカナ・漢字・数字・英字・句読点・記号は、全角でも半角でも1字（日本郵便: 記号は1個1字）。</li>
+    <li>行の終わりに来た空白が次の行に送られ、空白だけの行ができることがあります。英単語や番号の途中でも折り返します。</li>
+    <li>改行のほか、縦タブ・改ページなどの行を区切る文字も、改行として数えます（コピーには改行として入ります）。それ以外の文字は書き換えません。</li>
+    <li>行の頭に句読点や閉じかっこが来るとき、行の末に開きかっこが来るときは、手前で折り返します（読みやすさのための、この道具の決まりです。郵便の決まりではありません）。</li>
+    <li><strong>書式で付けた枠（Word の囲み線など）・傍点・下線は、貼り付けると消えるので、この道具は数えられません。</strong>日本郵便は、枠で囲んだ文字を「各文字＋枠の1字」で数えます（枠で囲んだ「お菓子」は4字）。書式の枠を使うときは、その行に枠の分の1字を自分で足してください。傍点や下線を付けた文字は、付けたものを含めて1字です。</li>
+  </ul>
+  <h3>日本郵便の案内にあること（出す前に自分で確かめてください）</h3>
+  <ul>
+    <li><strong>文書1通だけ</strong>を内容とすること。図面や返信用封筒など、内容文書以外の物は同封できません。</li>
+    <li><strong>使える文字</strong>: 仮名、漢字、数字、英字（固有名詞に限る）、かっこ、句読点、その他一般に記号として使用されるもの。</li>
+    <li><strong>字数・行数の制限は謄本（控えの写し）のもの</strong>で、相手に送る内容文書そのものには制限がありません。</li>
+    <li><strong>相手と自分の住所・氏名</strong>: 謄本の末尾の余白に付記します。文面に同じ住所・氏名が書いてあれば、原則として省略できます。付記した文字は、字数にも枚数にも数えません（この道具は、貼った文面をすべて数えます）。余白がないときなどは、別に書いて添付できます。</li>
+    <li><strong>訂正・挿入・削除</strong>: 字数と箇所を欄外か末尾の余白に書き、差出人の印を押します。消す文字は、読めるように字体を残します。</li>
+    <li><strong>2枚以上のとき</strong>: つづり目に契印をします。押す印は、封筒に書いた差出人の印章に限られます（差出人が1名だけなら、「契印」などつづり目をはっきり示せる印章でもかまいません）。</li>
+    <li><strong>窓口に出すもの</strong>: 内容文書、その謄本2通（差出人と郵便局が1通ずつ保存）、差出人と受取人の住所氏名を書いた封筒、料金。差出人の印鑑を持って行くことが勧められています。</li>
+    <li><strong>出せる郵便局は限られます</strong>（集配郵便局と、支社が指定した郵便局）。特定の曜日だけ取り扱う局もあります。行く前に、その郵便局へ確かめてください。</li>
+  </ul>
+  <p class="hint">この道具が見ないもの: 文面の内容（請求や通知として適切か、期限や金額が正しいか）。迷うときは、弁護士・司法書士・行政書士や、自治体・法テラスなどの相談窓口へ。</p>
+</section>
+
+<footer class="card">
+  <h2>出典と限界</h2>
+  <p><strong>本文を開いて確かめた出典</strong>（2026-12-31、AI が開いて照合。人の専門家や郵便局の確認ではありません）:</p>
+  <ul>
+    <li>日本郵便「内容証明　ご利用の条件等」— 使える文字、謄本の字数・行数の制限（4通り）、字数の計算方法（記号、かっこ、枠で囲んだ文字、傍点・下線）、訂正、契印、住所氏名の付記。 <a href="https://www.post.japanpost.jp/service/send/domestic/option/syomei/use.html" target="_blank" rel="noopener noreferrer">https://www.post.japanpost.jp/service/send/domestic/option/syomei/use.html</a></li>
+    <li>日本郵便「内容証明」— 窓口に出すもの（謄本2通など）、出せる郵便局、料金が枚数で増えること。 <a href="https://www.post.japanpost.jp/service/send/domestic/option/syomei/" target="_blank" rel="noopener noreferrer">https://www.post.japanpost.jp/service/send/domestic/option/syomei/</a></li>
+    <li>日本郵便「e内容証明（電子内容証明）」— 指定の雛形（Word ファイル）を使う必要があること。 <a href="https://www.post.japanpost.jp/service/enaiyo/" target="_blank" rel="noopener noreferrer">https://www.post.japanpost.jp/service/enaiyo/</a></li>
+  </ul>
+  <p><strong>検索結果の抜粋で見ただけのもの・開けなかったもの</strong>: ありません。</p>
+  <p><strong>限界</strong>: この道具は文面を折り返して数えるだけです。郵便局が受け付けることも、文面の効力も保証しません。空白・空の行・半角文字の数え方は、日本郵便の案内に書かれていないので、多い側に置いています。最終の判断は郵便局の窓口です。作成と確認は AI が行い、人の専門家や郵便局による確認は受けていません。</p>
+  <p>無料・登録不要。入力は端末内だけで扱い、この道具は保存しません。最終確認日: 2026年12月31日（見直しの目安日: 2027年6月30日）。</p>
+  <p>このページの配信には GitHub Pages を使っています。GitHub の説明では、配信元はページを開いた端末の IP アドレスを記録します。入力した内容は、どこにも送られません。</p>
+</footer>
+</main>
+<script>
+(function(){
+'use strict';
+
+var LAYOUTS = {
+  v20:{id:'v20', label:'縦書き 1行20字・1枚26行', n:20, l:26},
+  h20:{id:'h20', label:'横書き 1行20字・1枚26行', n:20, l:26},
+  h13:{id:'h13', label:'横書き 1行13字・1枚40行', n:13, l:40},
+  h26:{id:'h26', label:'横書き 1行26字・1枚20行', n:26, l:20}
+};
+var MAX_CHARS = 20000;
+
+var RE_ZERO = /^[\p{M}\u200B-\u200D\uFE00-\uFE0F\u{E0100}-\u{E01EF}]$/u;
+var RE_ENCLOSED = /^[\u2460-\u24FF\u2776-\u2793\u3200-\u32FF\u{1F100}-\u{1F2FF}]$/u;
+var RE_SQUARE = /^[\u3300-\u33FF\u2100-\u214F]$/u;
+var NO_START = '、。，．,.・：；？！!?)）」』】〕］｝〉》]}､｡｣';
+var NO_END = '（「『【〔［｛〈《([{｢';
+
+// 1文字（コードポイント）を何字と数えるか。迷うものは多い側。
+var RE_ME = /^\p{Me}$/u;
+function unitOf(ch){
+  if (RE_ME.test(ch)) return 1; // あとから重ねる囲み（枠の1字）
+  if (RE_ZERO.test(ch)) return 0;
+  if (ch === '…' || ch === '‥') return 1;
+  var nf = ch.normalize('NFKC');
+  var len = Array.from(ch === ' ' || ch === '　' ? nf : nf.replace(/[\p{M}\s]/gu, '')).length;
+  if (RE_ENCLOSED.test(ch)){
+    if (nf === ch) return ch.codePointAt(0) >= 0x1F100 ? 6 : 3; // ばらせない囲み文字は、中を2字（絵文字の類は5字）とみなす
+    return nf.charAt(0) === '(' || nf.charAt(0) === '〔' ? Math.max(2, len) : len + 1;
+  }
+  return Math.max(1, len);
+}
+
+function normalize(text){
+  return String(text == null ? '' : text).replace(/\r\n?|[\u000B\u000C\u0085\u2028\u2029]/g, '\n');
+}
+
+// 段落（改行なしの文字列）を {s,u} の並びにする。幅0の文字は前の文字に付ける。
+function tokenize(par){
+  var out = [];
+  Array.from(par).forEach(function(ch){
+    if (RE_ME.test(ch) && out.length) { out[out.length-1].s += ch; out[out.length-1].u += 1; return; }
+    var u = unitOf(ch);
+    if (u === 0 && out.length) { out[out.length-1].s += ch; return; }
+    out.push({s: ch, u: u === 0 ? 1 : u});
+  });
+  return out;
+}
+
+function countUnits(text){
+  var t = normalize(text), sum = 0;
+  t.split('\n').forEach(function(p){ tokenize(p).forEach(function(k){ sum += k.u; }); });
+  return sum;
+}
+
+function bad(toks, k){ // k の位置で切ると禁則に当たるか
+  return NO_START.indexOf(toks[k].s.charAt(0)) >= 0 || NO_END.indexOf(toks[k-1].s.charAt(0)) >= 0;
+}
+
+function wrapParagraph(par, n){
+  var toks = tokenize(par), lines = [], i = 0;
+  if (!toks.length) return [{text:'', units:0}];
+  while (i < toks.length){
+    var j = i, sum = 0;
+    while (j < toks.length && (sum + toks[j].u <= n || j === i)) { sum += toks[j].u; j++; }
+    if (j < toks.length && bad(toks, j)){
+      var k = j;
+      while (k > i + 1 && bad(toks, k)) k--;
+      if (k > i && !bad(toks, k)) j = k;
+    }
+    var text = '', units = 0;
+    for (var m = i; m < j; m++){ text += toks[m].s; units += toks[m].u; }
+    lines.push({text:text, units:units});
+    i = j;
+  }
+  return lines;
+}
+
+// 文面を n 字・1枚 l 行に折り返す。
+function format(text, n, l){
+  var t = normalize(text).replace(/[\n]+$/,'');
+  var lines = [];
+  if (t.replace(/\n/g,'') === '' ) return {lines:[], pages:[], totalLines:0, totalUnits:0, maxUnits:0, over:0};
+  t.split('\n').forEach(function(p){ wrapParagraph(p, n).forEach(function(x){ lines.push(x); }); });
+  var pages = [], total = 0, max = 0, over = 0;
+  for (var i = 0; i < lines.length; i += l) pages.push(lines.slice(i, i + l));
+  lines.forEach(function(x){ total += x.units; if (x.units > max) max = x.units; if (x.units > n) over++; });
+  return {lines:lines, pages:pages, totalLines:lines.length, totalUnits:total, maxUnits:max, over:over};
+}
+
+var OK_SYM = '、。，．・：；？！゛゜´｀¨＾￣＿ヽヾゝゞ〃仝ー―‐／＼～〜∥｜…‥‘’“”（）〔〕［］｛｝〈〉《》「」『』【】＋－±×÷＝≠＜＞≦≧∞∴♂♀°′″℃￥＄￠￡％＃＆＊＠§☆★○●◎◇◆□■△▲▽▼※〒→←↑↓〓々〆〇' +
+  '!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~¥｡｢｣､･　 ';
+var RE_JP = /^[\u3040-\u309F\u30A0-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\u{20000}-\u{2FFFF}0-9０-９]$/u;
+var RE_ALPHA = /^[A-Za-zＡ-Ｚａ-ｚ]$/;
+var RE_HANKANA = /^[\uFF66-\uFF9F]$/;
+
+// 窓口で確かめたい文字を拾う（決まった基準で拾うだけ。使えるかどうかは判断しない）。
+function scan(text){
+  var t = normalize(text);
+  var g = {alpha:[], enclosed:[], hankana:[], tab:0, other:[]};
+  var seen = {};
+  function add(arr, ch){ var key = arr === g.alpha ? 'a'+ch : arr === g.enclosed ? 'e'+ch : arr === g.hankana ? 'h'+ch : 'o'+ch; if (!seen[key]) { seen[key] = 1; arr.push(ch); } }
+  Array.from(t).forEach(function(ch){
+    if (ch === '\n') return;
+    if (ch === '\t') { g.tab++; return; }
+    if (RE_ALPHA.test(ch)) return add(g.alpha, ch);
+    if (RE_ENCLOSED.test(ch) || RE_SQUARE.test(ch) || unitOf(ch) > 1) return add(g.enclosed, ch);
+    if (RE_HANKANA.test(ch)) return add(g.hankana, ch);
+    if (RE_JP.test(ch) || OK_SYM.indexOf(ch) >= 0) return;
+    add(g.other, ch);
+  });
+  g.count = g.alpha.length + g.enclosed.length + g.hankana.length + (g.tab ? 1 : 0) + g.other.length;
+  return g;
+}
+
+function compare(text){
+  return ['v20','h20','h13','h26'].map(function(id){
+    var L = LAYOUTS[id], r = format(text, L.n, L.l);
+    return {id:id, label:L.label, pages:r.pages.length, lines:r.totalLines};
+  });
+}
+
+function pageText(page){ return page.map(function(x){ return x.text; }).join('\n'); }
+function allText(res){ return res.lines.map(function(x){ return x.text; }).join('\n'); }
+
+var EXAMPLE_TEXT = '通知書\n\n令和○年○月○日\n\n○○県○○市○○町一丁目二番三号\n乙山　花子　様\n\n○○県○○市○○町四丁目五番六号\n甲野　太郎\n\n　私は、令和○年○月○日、あなたに対し、金三十万円を、返済の期限を令和○年○月○日と定めて貸し渡しました。しかし、期限を過ぎた現在も、返済を受けておりません。\n　つきましては、本書面が届いた日から十四日以内に、上記の金三十万円を、下記の口座に振り込む方法でお支払いくださるよう請求します。\n\n（振込先）○○銀行○○支店　普通　○○○○○○○　名義「コウノ　タロウ」\n\n以上';
+var EXAMPLE_LAYOUT = 'h20';
+
+window.App = {LAYOUTS:LAYOUTS, unitOf:unitOf, tokenize:tokenize, countUnits:countUnits, wrapParagraph:wrapParagraph, format:format, scan:scan, compare:compare, pageText:pageText, allText:allText, EXAMPLE_TEXT:EXAMPLE_TEXT};
+
+// ---------- 画面 ----------
+var $ = function(id){ return document.getElementById(id); };
+var state = {example:false, undo:null, res:null};
+
+function selLayout(){ var r = document.querySelector('input[name=layout]:checked'); return r ? r.value : ''; }
+function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function showChar(ch){ return ch === ' ' ? '半角の空白' : ch; }
+
+function render(){
+  var ex = state.example;
+  var text = ex ? EXAMPLE_TEXT : $('src').value;
+  var lay = ex ? EXAMPLE_LAYOUT : selLayout();
+  document.body.classList.toggle('is-example', ex);
+  $('exBar').hidden = !ex;
+  $('fallback').hidden = true; $('copyMsg').textContent = '';
+  var need = $('need'), result = $('result');
+  var hasText = normalize(text).replace(/\s/g,'') !== '';
+  var tooLong = Array.from(text).length > MAX_CHARS;
+  var miss = [];
+  if (!hasText) miss.push('「1. 文面」が空です。文面を貼ってください。');
+  if (!lay) miss.push('「2. 書き方」が選ばれていません。4つのうち1つを選んでください。');
+  if (tooLong) miss.push('文面が長すぎます（' + MAX_CHARS.toLocaleString() + '字まで）。分けて入れてください。');
+  if (miss.length){
+    need.hidden = false; need.textContent = '';
+    miss.forEach(function(m){ need.appendChild(el('p', '', m)); });
+    result.hidden = true; state.res = null; return;
+  }
+  need.hidden = true; result.hidden = false;
+  var L = LAYOUTS[lay], res = format(text, L.n, L.l);
+  state.res = res;
+  $('sumLine').textContent = (ex ? '【例】' : '') + L.label + ' で ' + res.pages.length + '枚（全' + res.totalLines + '行）';
+  var last = res.pages[res.pages.length-1].length;
+  $('sumSub').textContent = '最後の枚は ' + last + '行（あと ' + (L.l - last) + '行 書けます）。いちばん長い行は ' + res.maxUnits + '字。この道具の数え方（多めに数える）での結果です。';
+
+  var flags = $('flags'); flags.textContent = '';
+  if (res.over){
+    flags.appendChild(el('div', 'warn', '1行の字数を超えた行が ' + res.over + '行あります（1文字で何字にも数える文字が続いたためです）。その行を書き直してください。'));
+  }
+  var sc = scan(text);
+  var box = el('div', sc.count ? 'warn' : 'note');
+  box.appendChild(el('strong', '', '窓口で確かめたい文字: ' + sc.count + '種類'));
+  if (sc.count){
+    var ul = el('ul');
+    if (sc.alpha.length) ul.appendChild(el('li', '', '英字: ' + sc.alpha.join(' ') + '　— 日本郵便の案内では、英字は固有名詞に限って使えます。'));
+    if (sc.enclosed.length) ul.appendChild(el('li', '', '囲み文字・組み文字など: ' + sc.enclosed.join(' ') + '　— 2字以上に数えました。使えるかどうかは、この道具では判断しません。ふつうの文字に書き直す方法もあります。'));
+    if (sc.hankana.length) ul.appendChild(el('li', '', '半角カタカナ: ' + sc.hankana.join(' ') + '　— 使えるかどうかは、この道具では判断しません。全角に直す方法もあります。濁点は別の1字に数えています。'));
+    if (sc.tab) ul.appendChild(el('li', '', 'タブ: ' + sc.tab + 'か所　— 1字に数えました。空白に直してください。'));
+    if (sc.other.length) ul.appendChild(el('li', '', 'そのほか（絵文字・外国の文字・特殊な記号など）: ' + sc.other.map(showChar).join(' ') + '　— 使えない可能性があります。'));
+    box.appendChild(ul);
+  } else {
+    box.appendChild(el('p', '', '決まった基準で拾った文字は0種類でした。使える文字かどうかは判断していません。'));
+  }
+  box.appendChild(el('p', 'hint', '拾う基準（この道具の目安）: 英字、丸や枠で囲んだ文字、2字以上に数えた文字（組み文字の単位・略号など）、半角カタカナ、タブ、ひらがな・カタカナ・漢字・数字・一般的な記号のどれにも当たらない文字。'));
+  flags.appendChild(box);
+
+  $('btnCopyAll').disabled = ex;
+  var pages = $('pages');
+  var wasOpen = Array.prototype.map.call(pages.querySelectorAll('details'), function(d){ return d.open; });
+  pages.textContent = '';
+  var no = 0;
+  res.pages.forEach(function(pg, pi){
+    var sec = el('section', 'page');
+    var h = el('div', 'page-h');
+    h.appendChild(el('span', '', (ex ? '【例】' : '') + (pi+1) + '枚目（' + pg.length + '行 / ' + L.l + '行まで）'));
+    var b = el('button', 'sub noprint', 'この枚をコピー'); b.type = 'button'; b.disabled = ex; b.setAttribute('data-page', pi);
+    h.appendChild(b); sec.appendChild(h);
+    var det = el('details'); det.open = pi === 0 || wasOpen[pi] === true;
+    det.appendChild(el('summary', 'noprint', (pi+1) + '枚目の行を見る・たたむ'));
+    var body = el('div', 'page-b');
+    pg.forEach(function(x){
+      no++;
+      var row = el('div', 'ln' + (x.text === '' ? ' blank' : ''));
+      row.appendChild(el('span', 'n', String(no)));
+      row.appendChild(el('span', 'c', x.units + '字'));
+      row.appendChild(el('span', 't', x.text === '' ? '（空の行）' : x.text));
+      body.appendChild(row);
+    });
+    det.appendChild(body); sec.appendChild(det); pages.appendChild(sec);
+  });
+  var tb = $('cmp').querySelector('tbody'); tb.textContent = '';
+  compare(text).forEach(function(c){
+    var tr = el('tr', c.id === lay ? 'cur' : '');
+    tr.appendChild(el('td', '', c.label + (c.id === lay ? '（いま）' : '')));
+    tr.appendChild(el('td', '', c.pages + '枚'));
+    tr.appendChild(el('td', '', c.lines + '行'));
+    tb.appendChild(tr);
+  });
+}
+
+function copy(text, label){
+  if (state.example) return;
+  var done = function(){ $('copyMsg').textContent = label + 'をコピーしました。'; $('fallback').hidden = true; };
+  var fail = function(){
+    $('copyMsg').textContent = '';
+    $('fallback').hidden = false;
+    var t = $('fbText'); t.value = text; t.focus(); t.select();
+  };
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fail);
+    else fail();
+  } catch (e) { fail(); }
+}
+
+function closeExample(){ if (state.example) { state.example = false; } }
+
+$('src').addEventListener('input', function(){ closeExample(); $('clearMsg').hidden = true; state.undo = null; render(); });
+Array.prototype.forEach.call(document.querySelectorAll('input[name=layout]'), function(r){
+  r.addEventListener('change', function(){ closeExample(); render(); });
+  r.addEventListener('click', function(){ if (state.example) { closeExample(); render(); } });
+});
+$('btnExample').addEventListener('click', function(){ state.example = true; render(); $('resultCard').scrollIntoView(); });
+$('btnExClose').addEventListener('click', function(){ state.example = false; render(); });
+$('btnClear').addEventListener('click', function(){
+  closeExample();
+  if ($('src').value !== '') { state.undo = $('src').value; $('src').value = ''; $('clearMsg').hidden = false; }
+  render();
+});
+$('btnUndo').addEventListener('click', function(){
+  closeExample();
+  if (state.undo != null) { $('src').value = state.undo; state.undo = null; }
+  $('clearMsg').hidden = true; render();
+});
+$('btnCopyAll').addEventListener('click', function(){ if (state.res) copy(allText(state.res), '全文'); });
+$('pages').addEventListener('click', function(e){
+  var b = e.target.closest ? e.target.closest('button[data-page]') : null;
+  if (!b || !state.res) return;
+  var pi = Number(b.getAttribute('data-page'));
+  copy(pageText(state.res.pages[pi]), (pi+1) + '枚目');
+});
+window.addEventListener('pageshow', function(){ render(); });
+window.addEventListener('beforeprint', function(){ Array.prototype.forEach.call(document.querySelectorAll('#pages details'), function(d){ d.open = true; }); });
+(function(){
+  var d = new Date();
+  var today = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  var list = document.querySelectorAll('[data-stale][data-review-by]');
+  for (var i = 0; i < list.length; i++) if (today > list[i].getAttribute('data-review-by')) list[i].hidden = false;
+})();
+render();
+})();
+</script>
+</body>
+</html>

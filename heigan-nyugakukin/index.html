@@ -1,0 +1,1990 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>滑り止めの入学金 二重払い計算｜大学受験の併願日程表つき</title>
+<meta name="claude:search" content="大学を併願する受験生と保護者のための、滑り止めの入学金の二重払いの計算機で、志望の高い順に、学校ごとの合格発表日・入学金の締切日・入学金を入れると、いちばん不利な結果になった場合に入学しない学校へ払って戻らない入学金の合計が、画面の上の大きい数字にすぐ出ます。上位の志望校の結果を待たずに入学金を払うか決める日、日程の一覧、家族に送る文面のコピー、カレンダーファイル（.ics）の保存、印刷もできます。下に、4校の例の表と、入学金の返還・延納・2段階の手続きについての短い説明（出典つき）があります。無料・登録不要で、入力は端末の中だけに保存されます。">
+<meta name="description" content="併願校の合格発表日・入学金の締切・金額を入れると、本命の結果を待たずに払うか決める日と、二重払いになって戻らない入学金の合計（不利な場合）が分かります。無料・登録なし。AI が制作、専門家の監修なし。日付と金額は募集要項で確認を。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* 形: 1画面の計算機。濃い地に、明るく大きい数字。入れるそばから上の数字が変わる。
+   色はこの道具のために決めたもの（夜の紺と、あんず色）。 */
+:root{
+  color-scheme:light;
+  --night:#1c2444; --night2:#3a4470; --glow:#ffd08a; --glow-ink:#3d2a00;
+  --bg:#f4f5fa; --card:#ffffff; --ink:#14161f; --ink2:#4a4e5c; --line:#d5d8e4; --soft:#e9ebf5;
+  --blue:#2f3f9e;
+  --hot:#b3261e; --hot-bg:#fdecea; --hot-ink:#7d1a13;
+  --warn-bg:#fff3d9; --warn-line:#b98a1a; --warn-ink:#553d00;
+  --ok-bg:#e4f2ec; --ok-ink:#0f4a3a;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);line-height:1.65;font-size:1rem;
+  font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;overflow-wrap:anywhere}
+main{max-width:600px;margin:0 auto;padding:0 16px 48px}
+h1{font-size:clamp(1.125rem,5.3vw,1.3125rem);font-weight:800;line-height:1.3;margin:0 0 4px;letter-spacing:-.01em}
+h1 span{display:inline-block}
+h2{font-size:1.1875rem;font-weight:800;line-height:1.4;margin:36px 0 10px}
+h3{font-size:1.0625rem;line-height:1.5;margin:22px 0 8px}
+p{margin:0 0 10px}
+ul,ol{margin:0 0 10px;padding-left:1.4em}
+a{color:var(--blue)}
+.nw{white-space:nowrap}
+.muted{color:var(--ink2);font-size:.875rem}
+.sub{color:var(--ink2);font-size:.875rem}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.print-only{display:none !important}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+header{padding:10px 0 10px}
+.kicker{margin:0;min-width:0;font-size:.8125rem;font-weight:700;color:var(--ink2)}
+.lead{margin:0;color:var(--ink2);font-size:.875rem;line-height:1.5}
+.headrow{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.headrow>div{min-width:0}
+/* 「例を見る」の下の空きに置く、下の「よくある疑問」へのリンク（負の余白は、下の説明を動かさないため） */
+.headact{flex:none;display:flex;flex-direction:column;align-items:center;margin-bottom:-16px}
+.toqa{position:relative;display:block;min-height:44px;padding:6px 0 14px;font-size:.875rem}
+
+/* ボタン（丸い。押すと少し沈む） */
+.btn{min-height:48px;min-width:44px;padding:10px 20px;border-radius:999px;border:0;background:var(--night);color:#fff;font-weight:700;
+  cursor:pointer;line-height:1.3;transition:transform .12s}
+.btn:active{transform:scale(.96)}
+.btn.soft{background:var(--soft);color:var(--night)}
+.btn.line{background:#fff;color:var(--night);box-shadow:inset 0 0 0 1.5px var(--night)}
+.btn.danger{background:#fff;color:var(--hot);box-shadow:inset 0 0 0 1.5px var(--hot)}
+.btn.small{min-height:44px;padding:8px 16px;font-size:.9375rem;flex:none}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.status{font-size:.875rem;color:var(--ink2);min-height:1.4em;margin:6px 0 0}
+
+/* 上の大きい数字 */
+.hero{position:sticky;top:8px;z-index:5;background:var(--night);color:#fff;border-radius:24px;padding:14px 18px 14px;
+  box-shadow:0 8px 24px rgba(28,36,68,.22)}
+.hero :focus-visible{outline-color:var(--glow)}
+.hero .tag{display:inline-block;background:var(--glow);color:var(--glow-ink);border-radius:999px;padding:1px 12px;font-size:.8125rem;font-weight:700;margin-bottom:4px}
+.hero .lab{margin:0;font-size:.875rem;color:#dfe3f3}
+.hero .num{margin:0;line-height:1.15;color:var(--glow);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.hero .num .digits{font-size:min(2.75rem,11.5vw);display:inline-block;transform-origin:left center;margin-right:3px}
+.hero .num .digits.long{font-size:min(2rem,8.5vw)}
+.hero .num .digits.vlong{font-size:min(1.5rem,6.5vw)}
+.hero .num .pre,.hero .num .unit,.hero .num .post{font-size:1.125rem;letter-spacing:0}
+.hero .num .pre{margin-right:6px}
+.hero .num .unit,.hero .num .post{margin-left:2px}
+.hero .numsub{margin:0;font-size:.875rem;color:var(--glow);font-weight:700}
+.hero .fix{margin:4px 0 0;font-size:.9375rem;font-weight:700;color:#fff}
+.hero .fix button{display:block;width:100%;text-align:left;min-height:44px;margin-top:4px;padding:8px 14px;border-radius:14px;border:0;background:var(--glow);color:var(--glow-ink);font-weight:700;cursor:pointer}
+.hero .guide{margin:6px 0 0;font-size:.875rem;color:#dfe3f3}
+.hero .when{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--night2);font-size:.9375rem;line-height:1.5}
+.hero .when b{color:var(--glow)}
+.hero .when .k{display:block;font-size:.8125rem;color:#dfe3f3}
+.hero .when .s{display:block;font-size:.8125rem;color:#dfe3f3}
+.hero.bump .num .digits{animation:bump .35s cubic-bezier(.3,1.8,.5,1)}
+@keyframes bump{50%{transform:scale(1.03)}}
+/* 直すところがあるあいだと、背の低い画面では、数字の枠を固定しない（入力欄を隠さないため） */
+.hero.fixing{position:static}
+@media (max-height:620px){.hero{position:static}}
+
+.asof{margin:8px 2px 0;font-size:.8125rem;color:var(--ink2);line-height:1.5}
+.stale{background:var(--warn-bg);border:1px solid var(--warn-line);border-left-width:6px;border-radius:12px;padding:10px 12px;color:var(--warn-ink);margin:10px 0;font-weight:700;font-size:.9375rem}
+.box{border-radius:16px;padding:10px 14px;margin:10px 0 0;font-size:.9375rem;line-height:1.55}
+.box ul{margin:0;padding-left:1.2em}
+.box.notes{background:var(--warn-bg);color:var(--warn-ink);font-weight:600}
+.box.calm{background:var(--ok-bg);color:var(--ok-ink);font-weight:600}
+.box.sample{background:var(--soft);border:2px solid var(--night)}
+.box.sample p{margin:0 0 8px;font-weight:700}
+.box.info{background:var(--soft)}
+.box.info .acts{margin-top:6px}
+
+/* 学校の行 */
+.listhead{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;justify-content:space-between;margin:18px 2px 8px}
+.listhead h2{margin:0;font-size:1rem}
+.list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.rowc{border:1.5px solid var(--line);border-radius:20px;padding:12px 14px;background:var(--card);transition:box-shadow .2s,border-color .2s}
+.rowc.hot{border-color:var(--hot);box-shadow:0 0 0 3px #f6dcd7}
+.rowc.new{animation:drop .4s cubic-bezier(.2,1.4,.4,1)}
+@keyframes drop{from{opacity:0;transform:translateY(-12px) scale(.97)}}
+.top{display:flex;align-items:center;gap:8px}
+.rank{flex:none;width:2rem;height:2rem;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:800;font-size:.875rem;color:var(--night)}
+.name{flex:1;min-width:0;width:100%;border:0;border-bottom:2px solid var(--line);font-weight:700;font-size:1.0625rem;min-height:44px;padding:6px 2px;background:none;color:var(--ink);border-radius:0}
+.name::placeholder,.f input::placeholder{color:#5b6070;font-weight:400;opacity:1}
+.name:focus-visible{border-bottom-color:var(--blue)}
+.ico{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);color:var(--night);font-weight:800;font-size:1.125rem;line-height:1;cursor:pointer;
+  transition:transform .1s,background .15s;padding:0}
+.ico:active{transform:scale(.9)}
+.ico:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(8.4rem,100%),1fr));gap:8px 10px;margin-top:8px}
+.f{min-width:0}
+.f.wide{grid-column:1/-1}
+.f label{display:block;font-size:.8125rem;color:var(--ink2);margin-bottom:2px;font-weight:600}
+.f input[type=text],.f input[type=date],.f select{width:100%;max-width:100%;min-width:0;min-height:48px;border:1px solid #7c8192;border-radius:12px;padding:8px 10px;background:#fff;color:var(--ink)}
+.f input[aria-invalid=true],.name[aria-invalid=true]{border-color:var(--hot);border-width:2px}
+.f .hint{font-size:.8125rem;color:var(--ink2);margin:3px 0 0;line-height:1.5}
+.feebox{display:flex;align-items:center;gap:8px}
+.feebox input[type=text]{flex:1;text-align:center;font-size:1.25rem;font-weight:800;font-variant-numeric:tabular-nums}
+.feebox .yen{flex:none;font-size:.875rem;color:var(--ink2)}
+.err{color:var(--hot);font-size:.8125rem;margin:3px 0 0;font-weight:700;line-height:1.5}
+.warn{color:#6e4a00;font-size:.8125rem;margin:3px 0 0;font-weight:700;line-height:1.5}
+.err:empty,.warn:empty{display:none}
+.warn.gone{color:var(--ink2);font-weight:400}
+.why{margin:10px 0 0;padding:8px 12px;border-radius:12px;background:var(--hot-bg);color:var(--hot-ink);font-size:.875rem;font-weight:700;line-height:1.5}
+.why.maybe{background:var(--warn-bg);color:var(--warn-ink)}
+details.more{margin-top:8px;border-top:1px dashed var(--line)}
+details>summary{cursor:pointer;min-height:44px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;font-weight:700;color:var(--blue);font-size:.9375rem;user-select:none;-webkit-user-select:none;list-style:none;border-radius:8px}
+details>summary::before{content:"＋";flex:none}
+details[open]>summary::before{content:"－"}
+details>summary::-webkit-details-marker{display:none}
+summary .cnt{font-weight:400;color:var(--ink2);font-size:.8125rem}
+label.check{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px 0 2px;font-weight:600;font-size:.9375rem;cursor:pointer;color:var(--ink);margin:0}
+label.check input{width:22px;height:22px;margin:0;flex:none}
+.rowfoot{display:flex;justify-content:flex-end;margin-top:10px}
+.srow{border:1.5px solid var(--line);border-radius:20px;padding:12px 14px;background:var(--card)}
+.srow.hot{border-color:var(--hot)}
+.srow .sname{font-weight:700;font-size:1.0625rem}
+.srow .sub{margin:4px 0 0}
+.undo{background:var(--soft);border-radius:16px;padding:8px 14px;margin:12px 0 0}
+.confirm{background:var(--hot-bg);border:1.5px solid var(--hot);border-radius:16px;padding:12px 14px;margin:12px 0 0}
+
+/* くわしい結果 */
+.caution{background:var(--warn-bg);border:1px solid var(--warn-line);border-left-width:6px;border-radius:12px;padding:10px 14px;color:var(--warn-ink);margin:12px 0}
+.caution strong.head{display:block;margin-bottom:4px}
+.caution ul{margin:0}
+.empty{border:1.5px dashed #8d93a6;border-radius:16px;padding:16px;color:var(--ink2);background:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.card ol,.card ul{margin:0}
+.decisions{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.decision{border-left:6px solid var(--hot)}
+.decision.same{border-left-color:var(--warn-line)}
+.decision.maybe{border-left-style:dashed;border-left-color:var(--warn-line)}
+.d-by{display:inline-block;font-weight:800;font-size:1.125rem;color:var(--hot)}
+.decision.same .d-by,.decision.maybe .d-by{color:var(--warn-ink)}
+.d-name{font-weight:700;font-size:1.0625rem;margin:2px 0 6px}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 8px;font-size:.8125rem;color:var(--ink2);font-weight:500;white-space:nowrap}
+.chip.past{border-color:#7c8192;color:#353945;background:var(--soft)}
+dl.kv{display:grid;grid-template-columns:1fr;gap:2px 12px;margin:8px 0 0}
+dl.kv dt{font-size:.8125rem;color:var(--ink2);font-weight:700}
+dl.kv dd{margin:0 0 6px}
+dl.kv ul{margin:0}
+.none{background:var(--ok-bg);border-radius:16px;padding:12px 14px;color:var(--ok-ink);font-weight:700}
+.partial{background:var(--soft);border-radius:16px;padding:12px 14px;font-weight:700}
+.fold{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:12px 0}
+.fold h3{margin:0;font-size:1rem}
+.fold-btn{display:block;width:100%;min-height:48px;text-align:left;background:none;border:0;border-radius:16px;padding:10px 14px;font-weight:700;color:var(--blue);cursor:pointer;font-size:1rem;line-height:1.4}
+.fold-btn::before{content:"＋";margin-right:6px}
+.fold-btn[aria-expanded=true]::before{content:"－"}
+.fold-body{padding:0 14px 12px}
+.tl{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;overflow-wrap:anywhere}
+.tl li{padding:8px 10px;border-bottom:1px solid var(--line)}
+.tl li:last-child{border-bottom:0}
+.tl li.past{color:#5b6070}
+.tl li.today-row{background:var(--night);color:#fff;font-weight:700;padding:5px 10px}
+.tl li.is-today{background:var(--soft)}
+.tl .date{font-weight:700;font-variant-numeric:tabular-nums;margin-right:8px;white-space:nowrap}
+.tl .who{display:block;margin-top:2px}
+.badge{display:inline-block;border-radius:8px;padding:1px 8px;font-size:.8125rem;font-weight:700;white-space:nowrap}
+.badge.apply{background:#e5e8f8;color:#1c2444}
+.badge.exam{background:#e3f1ee;color:#0f4a3f}
+.badge.result{background:#fff0d6;color:#5c3d00}
+.badge.pay{background:#fde5e2;color:#7d1a13}
+.legend{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;padding:0}
+.notes{margin:0}
+textarea.out{width:100%;min-height:220px;border:1px solid #7c8192;border-radius:12px;padding:10px;background:#fff;font-size:.9375rem;line-height:1.6}
+textarea.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8125rem;min-height:160px}
+
+/* 下の読み物（例の表と、短い問いと答え） */
+.ex-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;margin:0 0 10px}
+table.ex{width:100%;border-collapse:collapse;font-size:.875rem;line-height:1.5;overflow-wrap:normal;word-break:keep-all}
+.ex th,.ex td{padding:8px 4px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.ex th:first-child{padding-left:10px}
+.ex td:last-child,.ex th:last-child{padding-right:10px;text-align:right}
+.ex tbody tr:last-child>*{border-bottom:0}
+.ex thead th{font-size:.8125rem;color:var(--ink2)}
+.ex .s{display:block;font-size:.8125rem;color:var(--ink2);font-weight:400}
+.ex .mark{display:inline-block;background:var(--hot-bg);color:var(--hot-ink);border-radius:8px;padding:1px 6px;font-size:.8125rem;font-weight:700}
+.qa{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:10px 0}
+.qa>summary{flex-wrap:nowrap;padding:10px 14px;border-radius:16px;font-size:1rem;line-height:1.4}
+.qa>summary h3{margin:0;font-size:inherit;line-height:inherit}
+.qa>div{padding:0 14px 12px}
+.qa p,.qa ul{margin:0 0 8px}
+.qa p:last-child{margin:0}
+
+footer{margin-top:40px;border-top:1px solid var(--line);font-size:.9375rem}
+footer h2{font-size:1.0625rem;margin-top:24px}
+footer a.url{display:block;min-height:44px;padding:10px 0;overflow-wrap:anywhere}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
+
+@media print{
+  body{background:#fff;color:#000;font-size:11pt}
+  main{max-width:none;padding:0}
+  .no-print,button,.btn,.ico,details.more,textarea{display:none !important}
+  .read,footer{font-size:9pt;line-height:1.5}
+  .read h2,footer h2{font-size:10.5pt;margin:10pt 0 4pt}
+  .read p,.read li,.qa>summary,.read .muted,footer .muted{font-size:9pt}
+  .qa{background:#fff;color:#000;border:0;margin:6pt 0 0}
+  .qa>summary{color:#000;min-height:0;padding:0;break-after:avoid}
+  .qa>div{padding:0}
+  .qa p,.qa ul,.qa ol,footer p,footer ul{margin:0 0 3pt}
+  footer{margin-top:10pt}
+  footer a.url{min-height:0;padding:0}
+  .qa>summary::before{display:none}
+  .print-only{display:block !important}
+  ol.print-only{display:grid !important}
+  span.print-only{display:inline !important}
+  .hero{position:static;background:#fff;color:#000;border:2px solid #000;box-shadow:none;border-radius:8px}
+  .hero .lab,.hero .num,.hero .numsub,.hero .fix,.hero .guide,.hero .when b,.hero .when .k,.hero .when .s{color:#000}
+  .hero .tag{background:#fff;color:#000;border:1px solid #000}
+  .hero .when{border-top-color:#000}
+  .fold-body[hidden]{display:block !important}
+  .box,.card,.fold,.caution,.srow,.stale,.none,.partial,.why{background:#fff;color:#000;border:1px solid #666;box-shadow:none}
+  .tl li.today-row{background:#fff;color:#000;border:1px solid #000}
+  .tl li,.decision,.srow{break-inside:avoid}
+  .badge{background:#fff !important;color:#000 !important;border:1px solid #666}
+  .muted,.sub,.asof,.chip,.tl li.past,dl.kv dt,.d-by,.err,.warn{color:#000 !important}
+  a{color:#000}
+}
+/* 紙では開けないので、印刷では「よくある疑問」を全部開く（この指定を知らないブラウザは、下の beforeprint で開く） */
+@media print{.qa::details-content{content-visibility:visible !important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="stale" data-stale data-review-by="2027-06-30" id="staleTop" hidden>この道具の情報は 2026年12月31日に確かめたものです。それから時間がたっているので、制度が変わっているかもしれません。下の出典で確かめてください。</div>
+  <header>
+    <div class="headrow">
+      <div>
+        <p class="kicker">大学受験の併願・無料・登録なし</p>
+        <h1><span>滑り止めの入学金</span> <span>二重払い計算と</span><span>併願日程</span></h1>
+      </div>
+      <div class="headact no-print">
+        <button type="button" class="btn soft small no-print" id="btnSample">例を見る</button>
+        <a class="toqa" href="#qa">よくある疑問</a>
+      </div>
+    </div>
+    <p class="lead no-print">大学を併願すると、本命の発表より先に、滑り止めの入学金の締切が来ることがあります。志望の高い順に日付と金額を入れると、二重払いになる額（不利な場合）と、払うか決める日が出ます。</p>
+  </header>
+
+  <div id="tool">
+  <section class="hero" id="hero" aria-labelledby="heroLab">
+    <span class="tag" id="sampleTag" hidden>これは例です（架空の4校）</span>
+    <p class="lab" id="heroLab">戻らない入学金（不利な場合）</p>
+    <p class="num" id="worstValue" data-amount=""><span class="pre" id="numPre"></span><span class="digits" id="num">—</span><span class="unit" id="numUnit"></span><span class="post" id="numPost"></span></p>
+    <p class="numsub" id="amountSub" hidden></p>
+    <div class="fix" id="heroFix" hidden></div>
+    <p class="guide" id="heroGuide" hidden></p>
+    <p class="when" id="firstDecision"></p>
+    <p class="sr" id="heroSay" role="status" aria-live="polite"></p>
+  </section>
+  <p class="asof" id="asOf">2026年12月31日時点の制度と資料をもとにした計算です。制度はその後に変わることがあります。日付と金額は、各校の募集要項で確かめてください。締切は時刻、消印有効／必着も。</p>
+  <div class="stale" data-stale data-review-by="2027-06-30" id="staleResult" hidden>この道具の情報は 2026年12月31日に確かめたものです。それから時間がたっているので、制度が変わっているかもしれません。下の出典で確かめてください。</div>
+  <div id="sumNotes"></div>
+  <div class="box info no-print" id="importNote" hidden>
+    <p style="margin:0" id="importText"></p>
+    <div class="acts"><button type="button" class="btn soft small" id="btnImportOk">分かりました</button></div>
+  </div>
+  <div class="box sample" id="sampleBanner" hidden>
+    <p>例を表示しています（架空の学校・日付・金額）。あなたの入力ではありません。書き換え・保存・コピー・印刷はできません。</p>
+    <button type="button" class="btn no-print" data-exit-sample>例を閉じて、自分の学校を入力する</button>
+  </div>
+
+  <section id="inputSection" aria-labelledby="hInput">
+    <div class="listhead">
+      <h2 id="hInput">受験する学校（志望の高い順）</h2>
+      <span class="muted" id="countNote"></span>
+    </div>
+    <ol class="list no-print" id="schools"></ol>
+    <ol class="list print-only" id="schoolsPrint"></ol>
+    <div id="undoBar" class="undo no-print" hidden></div>
+    <div class="acts no-print" style="margin-top:14px" id="formActions">
+      <button type="button" class="btn" id="btnAdd">学校を足す</button>
+      <button type="button" class="btn danger" id="btnClear">すべて消去</button>
+    </div>
+    <p class="status no-print" id="addStatus" role="status"></p>
+    <div id="confirmClear" class="confirm no-print" hidden>
+      <p style="margin-bottom:8px" id="confirmClearText">入力した内容と、この端末に保存した内容をすべて消します。よろしいですか。</p>
+      <div class="acts">
+        <button type="button" class="btn danger" id="btnClearYes">消去する</button>
+        <button type="button" class="btn soft" id="btnClearNo">やめる</button>
+      </div>
+    </div>
+    <div class="no-print">
+      <p class="muted" style="margin-top:12px">「入学金の締切」は、合格後に入学金を納める期限（募集要項の「入学手続き締切日」）です。分からない日付や金額は空欄のままで構いません。空欄があるあいだは、不利な側の金額（最大◯円）を大きく出します。同じくらいの志望度の学校も、上にある方を優先して計算します。迷う2校は ↑↓ で入れ替えて、数字を見比べてください。最大12校まで。</p>
+      <p class="muted" id="storageNote"></p>
+      <p class="muted">共用の端末では、使い終わったら「すべて消去」を押してください。コピーした文面や、保存した .ics ファイルは、この操作では消えません。氏名・受験番号などは入力しないでください（入力欄もありません）。</p>
+    </div>
+  </section>
+
+  <section id="resultSection" aria-labelledby="hResult">
+    <h2 id="hResult" tabindex="-1">くわしい結果</h2>
+    <div id="results"></div>
+  </section>
+
+  <section id="takeaway" class="no-print" aria-labelledby="hTake">
+    <h2 id="hTake">家族と共有する</h2>
+    <p class="status" id="shareStatus" role="status"></p>
+    <h3>家族に送る文面</h3>
+    <p class="muted">下の文面をコピーして、メールやメッセージに貼り付けられます。要点（金額と最初に決める日）を先頭に置いています。</p>
+    <textarea class="out" id="msgText" readonly aria-label="家族に送る文面"></textarea>
+    <div class="acts" style="margin-top:8px">
+      <button type="button" class="btn" id="btnCopyMsg">文面をコピー</button>
+    </div>
+    <p class="status" id="msgStatus" role="status"></p>
+
+    <h3>カレンダーに入れる（.ics ファイル）</h3>
+    <p class="muted">.ics は、スマホやパソコンのカレンダーアプリに予定をまとめて取り込めるファイルです。すべて「終日の予定」として入ります。日付を直して取り込み直すと、古い予定が残って重なることがあります。先に古い予定を消してください。</p>
+    <div class="acts">
+      <button type="button" class="btn" id="btnSaveIcs">カレンダーファイル（.ics）を保存</button>
+      <button type="button" class="btn soft" id="btnCopyIcs">ファイルの中身をコピー</button>
+    </div>
+    <p class="muted" id="icsSkipped" hidden></p>
+    <p class="status" id="icsStatus" role="status"></p>
+    <details class="ics" id="icsDetails">
+      <summary>保存できないとき: ファイルの中身を表示</summary>
+      <p class="muted">下の文字をすべてコピーし、メモ帳などに貼り付けて、名前を「heigan-nittei.ics」にして保存すると、同じ内容になります。</p>
+      <textarea class="out mono" id="icsText" readonly aria-label="カレンダーファイルの中身" wrap="off"></textarea>
+    </details>
+
+    <h3>印刷する</h3>
+    <div class="acts">
+      <button type="button" class="btn soft" id="btnPrint">結果を印刷</button>
+    </div>
+    <p class="muted" style="margin-top:6px">印刷できない環境では、上の文面のコピーを使ってください。</p>
+  </section>
+  </div>
+
+  <section class="read no-print" id="example" aria-labelledby="hExample">
+<!-- 例の表ここから（tests/make-example.cjs が、道具の関数の結果から書き出す。手で直さない） -->
+    <h2 id="hExample">例: 4校を併願したときの、締切と戻らない入学金</h2>
+    <p>これは例です（架空の学校・日付・金額）。あなたの入力の結果ではありません。いちばん上の「例を見る」で、同じ4校を計算機で見られます。</p>
+    <div class="ex-wrap">
+      <table class="ex" id="exTable">
+        <caption class="sr">例の4校の、合格発表・入学金の締切・入学金（志望の高い順）</caption>
+        <thead><tr><th scope="col">志望順</th><th scope="col">合格発表</th><th scope="col">入学金の締切</th><th scope="col">入学金</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">1.&nbsp;A大学<span class="s">一般前期</span></th><td>2月22日</td><td>3月1日</td><td>250,000円</td></tr>
+          <tr><th scope="row">2.&nbsp;B大学<span class="s">一般</span></th><td>2月15日</td><td>2月24日</td><td>240,000円</td></tr>
+          <tr><th scope="row">3.&nbsp;C大学<span class="s">一般</span></th><td>2月10日</td><td>2月17日 <span class="mark">結果を待てない</span></td><td>200,000円</td></tr>
+          <tr><th scope="row">4.&nbsp;D大学<span class="s">一般</span></th><td>2月3日</td><td>2月9日<span class="s">延納後<br>（元は2月5日）</span> <span class="mark">結果を待てない</span></td><td>200,000円</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul id="exPoints">
+      <li><b>戻らない入学金（不利な場合）は 400,000円</b>: B大学が不合格で、D大学とC大学に払った後でA大学に合格し、そちらに進む場合です（200,000円＋200,000円）。</li>
+      <li><b>D大学（2月9日まで）</b>: A大学（2月22日）、B大学（2月15日）、C大学（2月10日）の発表より前に、払うか決めます。最初に決める日です。</li>
+      <li><b>C大学（2月17日まで）</b>: A大学（2月22日）の発表より前に、払うか決めます。</li>
+      <li><b>B大学（2月24日まで）</b>: A大学（2月22日）の発表を見てから決められます。</li>
+    </ul>
+    <p class="muted">D大学は、入学金の支払いも延納できる例です（延納が無ければ、締切は2月5日）。「合格したら、上の志望校の結果が出るまで、入学金を払って席を確保する」と仮定した計算です。出願の前に、合格発表・入学金の締切・入学金の3つを並べると、結果を待てない学校がどれか分かります。</p>
+<!-- 例の表ここまで -->
+  </section>
+
+  <section class="read" id="qa" aria-labelledby="hQa">
+    <h2 id="hQa">滑り止めの入学金の、よくある疑問</h2>
+    <p class="muted">2026年12月31日に、AI が原文を開いて確かめた内容です（人による確認はまだです）。制度や大学ごとの扱いは変わることがあります。出典の住所は、いちばん下の「情報の時点と出典」にあります。</p>
+    <details class="qa">
+      <summary><h3>滑り止めの入学金は、払わないとどうなる？</h3></summary>
+      <div>
+        <p>期限までに納めないと、その大学には入学できなくなるのがふつうです。最高裁の判決は、大学は一般に、入学金などを納めて手続きをする期間を決めていて、期間内に手続きを終えなかった人の入学は認めない、と説明しています。</p>
+        <p>反対に、入学金を納めて手続きをすると、入学できる立場を確保したまま、ほかの大学の結果を待てます（授業料などの期限が後にあるときは、それも納めないと立場を失います）。そのあと別の大学に進むと、納めた入学金は原則として戻りません。これが「二重払い」です。</p>
+        <p>どちらにするかは、上の計算機で日付と金額を見比べて、家族で決めてください。期限を延ばす・分ける制度があるかは、大学ごとに違います。</p>
+        <p class="muted">出典: <a href="#srcCourt">最高裁の判決</a>、<a href="#srcSurvey">文部科学省の調査</a></p>
+      </div>
+    </details>
+    <details class="qa">
+      <summary><h3>入学金は返ってくる？</h3></summary>
+      <div>
+        <p>原則として、返ってきません。最高裁の判決は、入学金を、入学できる立場を得るための対価とみて、納めた後に入学をやめても、大学に返す義務はないとしています（金額が不相当に高いなど、特別な事情がある場合を除く）。</p>
+        <p>ただし、返す大学もあります。文部科学省の調査では、2026年度の入試（2026年春の入学）で、辞退の時期によって全部や一部を返すなどの対応をした私立の大学・短大が48校ありました。条件と申し出の期限は、募集要項で確かめてください。</p>
+        <p>授業料などは扱いが違います。3月31日までに辞退を申し出た人には原則として返す、と文部科学省の2027年度の実施要項にあります（専願や学校推薦型選抜などを除く）。</p>
+        <p class="muted">出典: <a href="#srcCourt">最高裁の判決</a>、<a href="#srcSurvey">文部科学省の調査</a>、<a href="#srcYoko">実施要項</a></p>
+      </div>
+    </details>
+    <details class="qa">
+      <summary><h3>国公立の発表まで、入学金を待ってくれる大学はある？</h3></summary>
+      <div>
+        <p>ありますが、一部の大学だけです。文部科学省の調査には、2026年度の入試（2026年春の入学）の例として、入学金の期限を国公立大学（前期日程）の合否発表の後にした大学や、国公立大学に進むために3月31日までに辞退を申し出た人へ全額を返すことにした大学が出ています。大学名と、発表の後まで待つ大学の数は、書かれていません。</p>
+        <p>私立の大学・短大842校への調査で、2026年度の入試（2026年春の入学）で期限の後ろ倒しなどをしたのは78校です。2027年度の入試（2027年春の入学）から負担を軽くする対応をすると答えた106校のうち、期限の後ろ倒しなどを予定しているのは18校です（複数回答。ほかは引き下げや返還など）。志望校の扱いは、募集要項と大学の公式サイトで確かめてください。</p>
+        <p class="muted">出典: <a href="#srcSurvey">文部科学省の調査</a></p>
+      </div>
+    </details>
+    <details class="qa">
+      <summary><h3>延納と、2段階の手続きの違いは？</h3></summary>
+      <div>
+        <p>どちらも納める日を延ばしたり分けたりする仕組みですが、入学金の期限が延びるとは限りません。</p>
+        <ul>
+          <li><b>2段階の手続き</b>: 先に入学金を納め、授業料などは後の期限までに納める形。入学金の期限は延びません。入学金そのものを2回に分ける大学もあります。</li>
+          <li><b>延納</b>: 手続きをした人に、納める日を延ばすことを認めるもの。入学金も延びるかは、大学ごとに確かめます。</li>
+        </ul>
+        <p>この計算機は、延納で「入学金の支払いも延びる」を選んだときだけ、延納後の日付で計算します。2段階の手続きは計算に入っていません。「入学金の締切」には、入学金を納める期限を入れてください。2回に分ける大学は、1回目の期限と全額を入れると、多めの額で出ます。2回目の期限は日程の一覧に出ないので、別に控えてください。</p>
+        <p class="muted">出典: <a href="#srcCourt">最高裁の判決</a>、<a href="#srcSurvey">文部科学省の調査</a>、<a href="#srcNotice">文部科学省の通知</a></p>
+      </div>
+    </details>
+    <details class="qa">
+      <summary><h3>募集要項のどこを見ればいい？</h3></summary>
+      <div>
+        <p>文部科学省の2027年度の実施要項では、大学は、入学に必要な費用の種類・額や、納める手続きと期限などを書いた募集要項を、2026年12月15日までに発表することになっています。出願の前に、次の5つを書き出してください。</p>
+        <ol>
+          <li>合格発表の日と時刻</li>
+          <li>入学金の額</li>
+          <li>入学金を納める期限（時刻、消印有効か必着か）</li>
+          <li>延納・分割・減免があるか、入学金も対象か</li>
+          <li>辞退したときに戻るお金と、申し出の期限</li>
+        </ol>
+        <p>見当たらないときは、大学に直接たずねてください。文部科学省の調査では、2026年度の入試（2026年春の入学）で入学金の負担を軽くする対応をした187校のうち33校が、それを「公表していない」と答えています。</p>
+        <p class="muted">出典: <a href="#srcYoko">実施要項</a>、<a href="#srcSurvey">文部科学省の調査</a></p>
+      </div>
+    </details>
+    <details class="qa">
+      <summary><h3>中学受験・高校受験でも使える？</h3></summary>
+      <div>
+        <p>対象外です。この計算機は大学受験のために作っていて、中学・高校の入学金の制度は調べていません。上の説明のもとにした最高裁の判決も、文部科学省の調査と実施要項も、大学（短期大学を含む）についてのものです。中学や高校に、そのまま当てはめないでください。手続きの期限や、辞退したときの扱いは、受験する学校の募集要項で確かめてください。</p>
+      </div>
+    </details>
+  </section>
+
+  <footer>
+    <h2>この道具について</h2>
+    <ul>
+      <li>無料・登録不要です。入力した内容は外部に送信されません。この端末のブラウザ内（localStorage）だけに保存され、「すべて消去」で消せます。</li>
+      <li>このページの配信には GitHub Pages を使っています。配信元の GitHub は、ページを開いた端末の IP アドレスを記録します。入力した内容は、どこにも送られません。</li>
+      <li>氏名・受験番号などの個人情報は入力しないでください（入力欄もありません）。</li>
+      <li>大学受験向けに作っています。高校・中学受験の制度は調べていません。</li>
+      <li>作ったのは AI（Jules 2）です。専門家の監修は受けていません。</li>
+    </ul>
+    <h2>この道具の限界</h2>
+    <ul>
+      <li>計算は入力された日付と金額だけにもとづきます。学校の実際の日程・金額は持っていません。入力の誤りは、日付の前後・年のくい違い・過ぎた日付など、形から分かるものしか見つけられません。</li>
+      <li>比べるのは「日付」だけです。発表と締切が同じ日のときは、「発表が締切に間に合わない」として計算し、間に合う場合の金額を添えます。時刻、消印有効／必着は募集要項で確かめてください。</li>
+      <li>「戻らない入学金（不利な場合）」は、「合格したら、上位校の結果が出るまで入学金を払って席を確保する」と仮定し、合否がいちばん不利な組み合わせになったときの合計です。払わずに見送る選択や、家庭ごとの事情は計算に入りません。</li>
+      <li>入っていないもの: 追加合格（進学先に払った後で上位校から連絡が来る場合）、入学金と同時に求められる授業料・施設費など、延納の手続きで先に納める額、二段階の手続き。</li>
+      <li>国公立大学どうしのきまり（下の背景を参照）は計算に入れていません。国公立に印を付けた学校が2校以上あると、注意を表示します。</li>
+      <li>延納は、「入学金の支払いも延びる」と選んだ学校だけ、延納後の日付で計算します。それ以外は元の締切で計算します。</li>
+      <li>入力に誤り（合格発表が締切より後、読めない金額など）があるあいだは、大きい数字を出さず「—」にします。直すと出ます。</li>
+    </ul>
+    <h2>背景</h2>
+    <p>入学金は、最高裁判所の判決で、原則として大学に返還の義務はないとされています。文部科学省は2025年（令和7年）6月26日付で、私立大学を設置する学校法人などに対し、入学しない学生が納める入学料の負担を軽くする方策を講じるよう努めることなどを求める通知（「私立大学における入学料に係る学生の負担軽減等について」高等教育局私学部長通知）を出しました。入学料の額や納付期限の扱いは各大学（設置者）が判断するとされています。返還や延納があるかどうかは、大学ごとに募集要項で確認してください。</p>
+    <p>国立大学の一般選抜では、前期日程に合格して入学手続きをすませた人は、後期日程を受けても合格者にならないきまりがあります（国立大学協会の実施要領）。公立大学を含む詳しい扱いは、各大学の募集要項で確認してください。</p>
+    <h2>情報の時点と出典</h2>
+    <p>最終確認日: 2026年12月31日（AI による確認。人による確認はまだです）。見直しの目安日: 2027年6月30日（この日を過ぎると、ページの上部と結果の近くに知らせが出ます）。</p>
+    <p>出典の確かめ方: 下の URL を開き、通知の日付・番号と、ここに書いた説明が合っているかを見てください。受験する年度の扱いは、各大学の募集要項が優先です。</p>
+    <p><b>本文を開いて確かめたもの</b>（2026-12-31 に、AI が本文を開いて上の説明と照らしました）</p>
+    <ul>
+      <li>文部科学省「「私立大学における入学料に係る学生の負担軽減等について」（令和7年6月26日付文部科学省高等教育局私学部長通知）の考え方等について」（最高裁判決との関係の説明を含む）<br><a class="url" href="https://www.mext.go.jp/a_menu/koutou/shinkou/07021403/007/mext_03362.html" rel="noopener noreferrer">https://www.mext.go.jp/a_menu/koutou/shinkou/07021403/007/mext_03362.html</a></li>
+      <li id="srcNotice">通知本文（PDF、7文科高第491号）<br><a class="url" href="https://www.mext.go.jp/content/20250626-mxt-sigakugy-000013858_1.pdf" rel="noopener noreferrer">https://www.mext.go.jp/content/20250626-mxt-sigakugy-000013858_1.pdf</a></li>
+      <li id="srcSurvey">文部科学省「入学しない大学に納付する入学料の負担軽減に係る取組のフォローアップ調査結果について（令和８年実施）」（PDF、令和8年12月。調べた時点は2026年7月15日、対象は私立の大学・短大 842校）<br><a class="url" href="https://www.mext.go.jp/content/20261202-mxt_sigakugy_000046588_2.pdf" rel="noopener noreferrer">https://www.mext.go.jp/content/20261202-mxt_sigakugy_000046588_2.pdf</a></li>
+      <li id="srcYoko">文部科学省「令和９年度大学入学者選抜実施要項」（PDF、令和8年5月27日付け8文科高第318号）の第10「募集要項等」<br><a class="url" href="https://www.mext.go.jp/content/20260529-mxt_daigakuc02-000005144_1.pdf" rel="noopener noreferrer">https://www.mext.go.jp/content/20260529-mxt_daigakuc02-000005144_1.pdf</a></li>
+      <li id="srcCourt">最高裁判所第二小法廷の判決（平成18年11月27日、平成17年（受）第1158号ほか）。全文（PDF）と、裁判所のサイトの要旨のページ<br><a class="url" href="https://www.courts.go.jp/assets/hanrei/hanrei-pdf-33837.pdf" rel="noopener noreferrer">https://www.courts.go.jp/assets/hanrei/hanrei-pdf-33837.pdf</a><a class="url" href="https://www.courts.go.jp/hanrei/33837/detail2/index.html" rel="noopener noreferrer">https://www.courts.go.jp/hanrei/33837/detail2/index.html</a></li>
+    </ul>
+    <p><b>本文を開けていないもの</b>（検索結果に表示された題名と抜粋で確かめただけです）</p>
+    <ul>
+      <li>国立大学協会「国立大学の入学者選抜についての実施要領」<br><a class="url" href="https://www.janu.jp/cms/wp-content/uploads/2026/06/nyuushi_2028.pdf" rel="noopener noreferrer">https://www.janu.jp/cms/wp-content/uploads/2026/06/nyuushi_2028.pdf</a></li>
+    </ul>
+    <p class="muted">要確認: 国公立大学どうしのきまり（上の背景の2つめの段落）は、本文を開けていない資料にもとづく説明です。細かな文言と、受験する年度の扱いは、上のURLと各大学の募集要項で確かめてください。</p>
+    <p class="no-print"><a class="url" href="../">ほかの道具の一覧</a></p>
+  </footer>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  var MAX_SCHOOLS = 12;
+  var MAX_YEN = 99999999;
+  var STORAGE_KEY = 'p003.heigan-calc.v2';            // この版（計算機の形）の保存キー
+  var OLD_STORAGE_KEY = 'p003.heigan-checker.v1';     // 前の版の保存キー（入力を引き継ぐためにだけ読む）
+  var CHECKED_ON = '2026-12-31';                      // 最終確認日
+  var REVIEW_BY = '2027-06-30';                       // 見直しの目安日
+  var WEEK = ['日', '月', '火', '水', '木', '金', '土'];
+  var TYPE = {
+    apply: { label: '出願締切', order: 0 },
+    exam: { label: '試験', order: 1 },
+    result: { label: '発表', order: 2 },
+    pay: { label: '手続締切', order: 3 }
+  };
+  var DEFER = { none: 1, unknown: 1, restOnly: 1, feeToo: 1 };
+  var DATE_FIELDS = [['applyBy', '出願締切日'], ['exam', '試験日'], ['result', '合格発表日'], ['payBy', '入学手続き締切日'], ['deferBy', '延納後の締切日']];
+  var CHECK_NOTE = '日付・金額・延納や返還の条件は、各校の募集要項で確認してください。締切は時刻、消印有効／必着も確認してください。';
+  var AMOUNT_NAME = '戻らない入学金（不利な場合）';
+  var AMOUNT_DEF = 'いちばん不利な結果になった場合に、入学しない学校へ払って戻らない入学金の合計です。';
+  var NOT_INCLUDED = '入っていないもの: 追加合格、授業料などの同時納入、延納の手続きで先に納める額。';
+
+  /* ==========================================================
+     純粋な関数（画面に触れない）。window.App に公開する。
+     日付は 'YYYY-MM-DD' の文字列比較と UTC だけで扱い、
+     端末のタイムゾーンでずれないようにしている。
+     方針: 分からないとき・あいまいなときは、不利な側を主に出す。
+     ========================================================== */
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  function isValidDate(s) {
+    if (typeof s !== 'string') return false;
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+    if (!m) return false;
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (y < 1000 || mo < 1 || mo > 12 || d < 1 || d > 31) return false;
+    var dt = new Date(Date.UTC(y, mo - 1, d));
+    return dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d;
+  }
+  // 計算に使う日付: 実在し、2000〜2100年の範囲にあるもの
+  function okDate(s) { return isValidDate(s) && s >= '2000-01-01' && s <= '2100-12-31'; }
+
+  function weekdayJa(s) {
+    if (!isValidDate(s)) return '';
+    var p = s.split('-');
+    return WEEK[new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay()];
+  }
+  function fmtDate(s) {
+    if (!isValidDate(s)) return '';
+    var p = s.split('-');
+    return (+p[0]) + '/' + (+p[1]) + '/' + (+p[2]) + '(' + weekdayJa(s) + ')';
+  }
+  function addDays(s, n) {
+    var p = s.split('-');
+    var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + n));
+    return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
+  }
+  // 「今日」だけは端末の現地の日付を使う
+  function todayLocal() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function yen(n) {
+    return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '円';
+  }
+  // 入試の年度（7月以降の日付は翌年の入試として数える）
+  function seasonOf(d) { var y = +d.slice(0, 4), m = +d.slice(5, 7); return m >= 7 ? y + 1 : y; }
+
+  // 金額の読み取り。全角数字、カンマ、「円」、「25万」を受け付ける。
+  // 戻り値: { value: 整数 または null, error: 文字列 または null, empty: 真偽 }
+  function parseYen(raw) {
+    if (raw === null || raw === undefined) return { value: null, error: null, empty: true };
+    if (typeof raw === 'number') {
+      if (!isFinite(raw) || raw < 0) return { value: null, error: '0以上の数字で入力してください（例: 250000）。', empty: false };
+      raw = String(Math.round(raw));
+    }
+    var s = String(raw).replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
+    s = s.replace(/[，,、\s\u3000]/g, '').replace(/[円¥￥]/g, '').replace(/．/g, '.');
+    if (s === '') return { value: null, error: null, empty: true };
+    if (/^[-−－ー]/.test(s)) return { value: null, error: 'マイナスの金額は使えません。0以上の数字にしてください。', empty: false };
+    var v;
+    if (/^\d+(\.\d+)?万$/.test(s)) v = Math.round(parseFloat(s) * 10000);
+    else if (/^\d+$/.test(s)) v = parseInt(s, 10);
+    else return { value: null, error: '数字で入力してください（例: 250000）。', empty: false };
+    if (v > MAX_YEN) return { value: null, error: '金額が大きすぎます。桁を確かめてください（1億円未満）。', empty: false };
+    return { value: v, error: null, empty: false };
+  }
+
+  // 入力（文字列でも数値でもよい）を、計算用の形にそろえる。配列の順番が志望順位。
+  function prep(input) {
+    var arr = Array.isArray(input) ? input.slice(0, MAX_SCHOOLS) : [];
+    return arr.map(function (s, i) {
+      s = s || {};
+      var name = typeof s.name === 'string' ? s.name.trim() : '';
+      function d(v) { return okDate(v) ? v : ''; }
+      var feeP = parseYen(s.fee), exP = parseYen(s.examFee), rfP = parseYen(s.refund);
+      // 延納の種類。古い保存形式（deferred: true）は「何が延びるか未確認」として読む
+      var defer = DEFER[s.defer] ? s.defer : ((s.deferred === true || s.deferred === 'yes') ? 'unknown' : 'none');
+      var applyBy = d(s.applyBy), exam = d(s.exam), result = d(s.result), payBy = d(s.payBy), deferBy = d(s.deferBy);
+      // 入学金の締切: 「入学金の支払いも延びる」と本人が選んだときだけ、延納後の日付を使う
+      var deferUsed = defer === 'feeToo' && !!deferBy;
+      var deadline = deferUsed ? deferBy : payBy;
+      var fee = feeP.value;                       // null = 未入力、または読めない
+      var refund = rfP.value === null ? 0 : rfP.value;
+      // 返還額が入学金より大きい入力は誤りの疑い。返還額は不明として、返還が無いもの（不利な側）で計算する
+      var refundError = fee !== null && refund > fee;
+      if (refundError) refund = 0;
+      // 何も入っていない学校（追加しただけのカード）は、判定や一覧に出さない
+      var blank = !name && !applyBy && !exam && !result && !payBy && !deferBy &&
+        feeP.empty && exP.empty && rfP.empty;
+      return {
+        blank: blank,
+        id: s.id !== undefined && s.id !== null ? String(s.id) : String(i + 1),
+        index: i, rank: i + 1,
+        name: name, label: name || ('（名前未入力の学校 ' + (i + 1) + '）'),
+        national: s.national === true,
+        applyBy: applyBy, exam: exam, result: result, payBy: payBy, deferBy: deferBy,
+        defer: defer, deferUsed: deferUsed, deadline: deadline,
+        fee: fee, feeState: fee !== null ? 'ok' : (feeP.error ? 'bad' : 'empty'),
+        examFee: exP.value, refund: refund,
+        net: fee === null ? null : Math.max(0, fee - refund), // 入学しない場合に戻らない額
+        refundError: refundError,                               // 返還額が入学金より大きい（入力の誤り）
+        dateError: !!(result && deadline && result > deadline), // 発表日が締切日より後（入力の誤り）
+        suspect: {}                                             // 年がそろっていない日付（あとで印を付ける）
+      };
+    });
+  }
+  function ref(s) { return { index: s.index, rank: s.rank, name: s.label }; }
+  function names(arr) { return arr.map(function (x) { return x.name; }).join('、'); }
+
+  // 入学金の締切日（延納の種類を考えたもの）
+  function effectiveDeadline(school) { return prep([school])[0].deadline; }
+
+  /* ---- 年のくい違い・過ぎた日付 ---- */
+  function collectDates(list) {
+    var out = [];
+    list.forEach(function (s) {
+      if (s.blank) return;
+      DATE_FIELDS.forEach(function (f) {
+        if (f[0] === 'deferBy' && s.defer === 'none') return;
+        if (s[f[0]]) out.push({ index: s.index, rank: s.rank, name: s.label, field: f[0], fieldLabel: f[1], date: s[f[0]] });
+      });
+    });
+    return out;
+  }
+  // いちばん多い入試年度（同数なら後の年度）
+  function majoritySeason(dates) {
+    var count = {}, best = null;
+    dates.forEach(function (x) { var k = seasonOf(x.date); count[k] = (count[k] || 0) + 1; });
+    Object.keys(count).forEach(function (k) {
+      if (best === null || count[k] > count[best] || (count[k] === count[best] && +k > +best)) best = k;
+    });
+    return best === null ? null : +best;
+  }
+  // 今日の6か月前（文字列の比較用。日が実在しなくてもよい）
+  function sixMonthsBefore(t) {
+    var y = +t.slice(0, 4), m = +t.slice(5, 7) - 6;
+    if (m <= 0) { m += 12; y -= 1; }
+    return y + '-' + pad2(m) + t.slice(7);
+  }
+  var DATE_WARN_TEXT = {
+    season: 'ほかの日付と年がそろっていません。年を確かめてください。',
+    old: '今日より6か月以上前の日付です。年を確かめてください。',
+    past: 'この日は過ぎています。'
+  };
+  // 日付の注意。kind:
+  //   'season' ほかの日付と入試の年度がそろっていない（年の入れ間違いの疑い）
+  //   'old'    今日より6か月以上前（年の入れ間違いの疑い）
+  //   'past'   今日より前（過ぎただけ。お知らせにとどめ、結果の先頭には出さない）
+  function dateWarnings(input, today) {
+    var list = prep(input), dates = collectDates(list), maj = majoritySeason(dates), t = okDate(today) ? today : '';
+    var out = [], limit = t ? sixMonthsBefore(t) : '';
+    dates.forEach(function (x) {
+      var kind = seasonOf(x.date) !== maj ? 'season' : (t && x.date < limit ? 'old' : (t && x.date < t ? 'past' : ''));
+      if (!kind) return;
+      out.push({ index: x.index, rank: x.rank, name: x.name, field: x.field, fieldLabel: x.fieldLabel, date: x.date, kind: kind,
+        text: x.name + ' の' + x.fieldLabel + '（' + fmtDate(x.date) + '）は、' + DATE_WARN_TEXT[kind] });
+    });
+    return out;
+  }
+
+  /* ---- 計算の土台 ---- */
+  // 学校 s の締切の時点で、上位校 h の結果が分かっているか
+  //   'known' 分かっている / 'pending' まだ / 'sameDay' 同じ日 / 'unsure' 日付が足りない・誤り・年が疑わしい
+  // 日付が欠けていても、「締切日は自校の合格発表日より前にならない」（発表日 ≦ 締切日。入力の誤りの判定に使っている規則）から
+  // 前後が決まる組は 'known' とする。決まるのは「上位校の発表のほうが確実に前」のときだけで、
+  // 同じ日になりうる組、誤りや年の疑いがある日付を使う組は 'unsure' のまま（不利な側で計算される）。
+  function pairStatus(s, h) {
+    if (s.dateError || h.dateError) return 'unsure';
+    if (s.deadline && h.result) {
+      if (s.suspect.deadline || h.suspect.result) return 'unsure';
+      if (h.result < s.deadline) return 'known';
+      if (h.result > s.deadline) return 'pending';
+      return 'sameDay';
+    }
+    // s の締切のいちばん早い場合（締切が空欄なら、自校の発表日）
+    var sLow = s.deadline ? (s.suspect.deadline ? '' : s.deadline) : (s.suspect.result ? '' : s.result);
+    // h の発表のいちばん遅い場合（発表が空欄なら、自校の締切日）。延納後の日付が元の締切より前、という入力では使わない
+    var hOdd = h.deferUsed && h.payBy && h.payBy > h.deadline;
+    var hHigh = h.result ? (h.suspect.result ? '' : h.result) : ((h.suspect.deadline || hOdd) ? '' : h.deadline);
+    if (sLow && hHigh && hHigh < sLow) return 'known';
+    return 'unsure';
+  }
+  function buildCtx(input) {
+    var all = prep(input), maj = majoritySeason(collectDates(all));
+    all.forEach(function (s) {
+      if (s.result && seasonOf(s.result) !== maj) s.suspect.result = true;
+      if (s.deadline && seasonOf(s.deadline) !== maj) s.suspect.deadline = true;
+    });
+    var act = all.filter(function (s) { return !s.blank; });
+    var st = act.map(function (s, k) { var row = []; for (var j = 0; j < k; j++) row.push(pairStatus(s, act[j])); return row; });
+    // 筋書きの並び: 締切日の順（締切日が無い学校は最後）
+    var order = act.map(function (_, k) { return k; }).sort(function (a, b) {
+      var da = act[a].deadline || '9999', db = act[b].deadline || '9999';
+      return da < db ? -1 : da > db ? 1 : a - b;
+    });
+    return { all: all, act: act, st: st, order: order };
+  }
+  // あいまいな組をどちらに倒すか。既定は不利な側（'pending' = 結果はまだ分からない）
+  function normOpts(o) {
+    return { missing: o && o.missing === 'known' ? 'known' : 'pending', sameDay: o && o.sameDay === 'known' ? 'known' : 'pending' };
+  }
+  function isKnown(status, o) {
+    if (status === 'known') return true;
+    if (status === 'pending') return false;
+    return (status === 'sameDay' ? o.sameDay : o.missing) === 'known';
+  }
+
+  // 1通りの合否について、各校の行動を決める。pass は ctx.act と同じ並び。
+  //   上位に「合格と分かっている学校」があれば払わない。
+  //   なければ、上位に結果待ちがある場合は確保のために払う。結果待ちもなければ進学先として払う。
+  function runScenario(ctx, pass, o, detail) {
+    var act = ctx.act, secured = [], steps = [];
+    for (var q = 0; q < ctx.order.length; q++) {
+      var k = ctx.order[q];
+      if (!pass[k]) continue;
+      var s = act[k], knownPass = -1, pending = [];
+      for (var j = 0; j < k; j++) {
+        if (isKnown(ctx.st[k][j], o)) { if (pass[j] && knownPass < 0) knownPass = j; }
+        else pending.push(j);
+      }
+      var action = knownPass >= 0 ? 'skip' : (pending.length ? 'hedge' : 'final');
+      if (action !== 'skip') secured.push(k);
+      if (detail) {
+        steps.push({
+          date: s.deadline, index: s.index, rank: s.rank, name: s.label, action: action, fee: s.fee, net: s.net, isTop: k === 0,
+          waiting: pending.map(function (j2) { return { index: act[j2].index, name: act[j2].label, result: act[j2].result, status: ctx.st[k][j2] }; }),
+          knownPass: knownPass >= 0 ? { index: act[knownPass].index, name: act[knownPass].label } : null,
+          nationalClash: s.national && pending.some(function (j3) { return act[j3].national; })
+        });
+      }
+    }
+    var finalK = -1, wasted = 0, unknownMask = 0, unknownCount = 0, wastedItems = [];
+    for (var a = 0; a < secured.length; a++) if (finalK < 0 || secured[a] < finalK) finalK = secured[a];
+    for (var b = 0; b < secured.length; b++) {
+      var kk = secured[b];
+      if (kk === finalK) continue;
+      var w = act[kk];
+      if (w.net === null) { unknownMask |= (1 << kk); unknownCount++; } else wasted += w.net;
+      if (detail) wastedItems.push({ index: w.index, name: w.label, amount: w.net, fee: w.fee, refund: w.refund });
+    }
+    return {
+      wasted: wasted, unknownMask: unknownMask, unknownCount: unknownCount,
+      finalIndex: finalK >= 0 ? act[finalK].index : -1, finalName: finalK >= 0 ? act[finalK].label : '',
+      paid: secured.map(function (k2) { return act[k2].index; }).sort(function (x, y2) { return x - y2; }),
+      steps: steps, wastedItems: wastedItems
+    };
+  }
+
+  // すべての合否の組み合わせ（2^n 通り）を調べ、入学しない学校に払って戻らない入学金の合計の最大を求める。
+  function worstOf(ctx, o) {
+    var act = ctx.act, n = act.length, total = Math.pow(2, n);
+    var bestMask = 0, bestWasted = -1, bestUnknown = 0, bestPass = 0, unionUnknown = 0;
+    var pass = new Array(n);
+    for (var mask = 0; mask < total; mask++) {
+      var cnt = 0;
+      for (var k = 0; k < n; k++) { pass[k] = ((mask >> k) & 1) === 1; if (pass[k]) cnt++; }
+      var r = runScenario(ctx, pass, o, false);
+      unionUnknown |= r.unknownMask;
+      // 金額が同じなら、金額未入力の支払いが多い組み合わせ、次に合格校が少ない組み合わせを示す
+      if (r.wasted > bestWasted || (r.wasted === bestWasted && (r.unknownCount > bestUnknown || (r.unknownCount === bestUnknown && cnt < bestPass)))) {
+        bestWasted = r.wasted; bestMask = mask; bestUnknown = r.unknownCount; bestPass = cnt;
+      }
+    }
+    for (var k2 = 0; k2 < n; k2++) pass[k2] = ((bestMask >> k2) & 1) === 1;
+    var best = runScenario(ctx, pass, o, true);
+    return {
+      max: n ? best.wasted : 0, combos: total, count: n, mode: o,
+      // 金額が分からないまま「払って戻らない」ことがありうる学校
+      unknownFee: act.filter(function (_, k3) { return (unionUnknown >> k3) & 1; }).map(ref),
+      passes: act.map(function (s, k4) { return { index: s.index, rank: s.rank, name: s.label, pass: pass[k4] }; }),
+      steps: best.steps, wastedItems: best.wastedItems, finalIndex: best.finalIndex, finalName: best.finalName
+    };
+  }
+  function worstCase(input, opts) { return worstOf(buildCtx(input), normOpts(opts)); }
+  // 合否を指定して1通りだけ計算する。passes は入力と同じ並び（true=合格）。
+  function simulate(input, passes, opts) {
+    var ctx = buildCtx(input);
+    return runScenario(ctx, ctx.act.map(function (s) { return !!(passes && passes[s.index]); }), normOpts(opts), true);
+  }
+
+  /* ---- 判断が必要な学校 ---- */
+  function decisionsOf(ctx) {
+    var out = [];
+    ctx.act.forEach(function (s, k) {
+      if (!s.deadline || s.dateError || s.suspect.deadline) return;
+      var waiting = [], sameDay = [], unsure = [];
+      for (var j = 0; j < k; j++) {
+        var h = ctx.act[j], r = { index: h.index, rank: h.rank, name: h.label, result: h.result, national: h.national };
+        var st = ctx.st[k][j];
+        if (st === 'pending') waiting.push(r);
+        else if (st === 'sameDay') sameDay.push(r);
+        else if (st === 'unsure') unsure.push(r);
+      }
+      if (!waiting.length && !sameDay.length && !unsure.length) return;
+      out.push({
+        index: s.index, rank: s.rank, id: s.id, name: s.label, national: s.national,
+        deadline: s.deadline, payBy: s.payBy, deferBy: s.deferBy, defer: s.defer, deferUsed: s.deferUsed,
+        fee: s.fee, feeState: s.feeState, refund: s.refund, net: s.net, refundError: s.refundError,
+        kind: waiting.length ? 'wait' : (sameDay.length ? 'sameDay' : 'unsure'),
+        waiting: waiting, sameDay: sameDay, unsure: unsure
+      });
+    });
+    out.sort(function (a, b) { return a.deadline < b.deadline ? -1 : a.deadline > b.deadline ? 1 : a.index - b.index; });
+    return out;
+  }
+  function findDecisions(input) { return decisionsOf(buildCtx(input)); }
+
+  // 判定に必要な日付がそろっているか（そろっていない学校を返す）
+  function coverageOf(ctx) {
+    var act = ctx.act, c = { count: act.length, missingDeadline: [], missingResult: [], dateErrors: [], seasonOdd: [], feeMissing: [] };
+    act.forEach(function (s, k) {
+      if (s.dateError) c.dateErrors.push(ref(s));
+      else {
+        if (k > 0 && !s.deadline) c.missingDeadline.push(ref(s));          // 上位校があるのに締切日が無い
+        if (k < act.length - 1 && !s.result) c.missingResult.push(ref(s)); // 下位校があるのに発表日が無い
+        if ((k > 0 && s.suspect.deadline) || (k < act.length - 1 && s.suspect.result)) c.seasonOdd.push(ref(s));
+      }
+      if (s.fee === null) c.feeMissing.push(ref(s));
+    });
+    var seen = {};
+    c.missingDeadline.concat(c.missingResult).forEach(function (x) { seen[x.index] = 1; });
+    c.missingCount = Object.keys(seen).length;
+    c.complete = !c.missingDeadline.length && !c.missingResult.length && !c.dateErrors.length && !c.seasonOdd.length;
+    return c;
+  }
+  function decisionCoverage(input) { return coverageOf(buildCtx(input)); }
+
+  /* ---- 試験日の重なり、受験料の合計 ---- */
+  function findExamConflicts(input) {
+    var list = prep(input), by = {}, out = [];
+    list.forEach(function (s) { if (s.exam) (by[s.exam] = by[s.exam] || []).push(ref(s)); });
+    Object.keys(by).sort().forEach(function (d) { if (by[d].length > 1) out.push({ date: d, schools: by[d] }); });
+    return out;
+  }
+  function sumExamFees(input) { return prep(input).reduce(function (t, s) { return t + (s.examFee || 0); }, 0); }
+
+  /* ---- 時系列の一覧 ---- */
+  function buildTimeline(input, today) {
+    var list = prep(input), ev = [], t = okDate(today) ? today : '';
+    function add(s, type, date, note, feeDue) {
+      ev.push({
+        date: date, weekday: weekdayJa(date), type: type, typeLabel: TYPE[type].label,
+        index: s.index, rank: s.rank, name: s.label, note: note || '',
+        feeDue: !!feeDue, amount: feeDue ? s.fee : null,
+        past: t ? date < t : false, isToday: t ? date === t : false
+      });
+    }
+    list.forEach(function (s) {
+      if (s.blank) return;
+      var hasDefer = s.defer !== 'none' && !!s.deferBy;
+      if (s.applyBy) add(s, 'apply', s.applyBy, '', false);
+      if (s.exam) add(s, 'exam', s.exam, '', false);
+      if (s.result) add(s, 'result', s.result, '', false);
+      if (s.payBy) add(s, 'pay', s.payBy, s.deferUsed ? '延納前の締切' : (hasDefer ? '入学金の締切' : ''), !s.deferUsed);
+      if (hasDefer) add(s, 'pay', s.deferBy, s.deferUsed ? '延納後の締切・入学金' : '延納後の締切・授業料など', s.deferUsed);
+    });
+    ev.sort(function (a, b) {
+      if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+      if (TYPE[a.type].order !== TYPE[b.type].order) return TYPE[a.type].order - TYPE[b.type].order;
+      return a.index - b.index;
+    });
+    return ev;
+  }
+
+  /* ---- 確認したい点（注意書き） ---- */
+  function deferText(s) {
+    if (s.defer === 'none') return '';
+    if (s.deferUsed) return s.label + ': 延納後の締切 ' + fmtDate(s.deferBy) + ' で計算しています（元の締切 ' + (s.payBy ? fmtDate(s.payBy) : '未入力') + '）。入学金の支払いも延びること、延納の申請期限と先に納める額を、募集要項で確かめてください。';
+    if (s.defer === 'feeToo') return s.label + ': 「入学金の支払いも延びる」が選ばれていますが、延納後の締切日が未入力です。元の締切で計算しています。';
+    return s.label + ': 延納あり。入学金は元の締切' + (s.payBy ? ' ' + fmtDate(s.payBy) : '') + ' までに払う前提で計算しています' + (s.defer === 'unknown' ? '（何が延びるかは未確認）。入学金の支払いも延びるかを募集要項で確かめ、延びる場合は延納の種類を選び直してください。' : '。');
+  }
+  function buildNotes(input, today) {
+    var list = prep(input), notes = [], t = okDate(today) ? today : '';
+    findExamConflicts(input).forEach(function (c) {
+      notes.push({ type: 'examConflict', text: '試験日が同じです: ' + fmtDate(c.date) + ' に ' + names(c.schools) + '。両方受けられるか、時間と会場を募集要項で確認してください。' });
+    });
+    var nat = list.filter(function (s) { return !s.blank && s.national; });
+    if (nat.length >= 2) notes.push({ type: 'national', text: nationalText(nat) });
+    list.forEach(function (s) {
+      if (s.blank) return;
+      // 出願締切が過ぎていて、試験はこれから（または試験日が未入力）の学校だけ知らせる
+      if (t && s.applyBy && s.applyBy < t && (!s.exam || s.exam >= t)) notes.push({ type: 'applyPast', text: s.label + ': 出願締切日（' + fmtDate(s.applyBy) + '）は今日より前です。出願がまだの場合は、募集要項で確認してください。' });
+      if (s.applyBy && s.exam && s.applyBy > s.exam) notes.push({ type: 'order', text: s.label + ': 出願締切日が試験日より後になっています。日付を確かめてください。' });
+      if (s.exam && s.result && s.exam > s.result) notes.push({ type: 'order', text: s.label + ': 試験日が合格発表日より後になっています。日付を確かめてください。' });
+      if (s.dateError) notes.push({ type: 'dateError', text: s.label + ': 合格発表日が入学手続き締切日より後になっています。どちらかの日付を直してください。' });
+      if (s.defer !== 'none') notes.push({ type: 'defer', text: deferText(s) });
+      if (s.deferUsed && s.payBy && s.deferBy < s.payBy) notes.push({ type: 'order', text: s.label + ': 延納後の締切日が、元の締切日より前になっています。日付を確かめてください。' });
+      if (s.refundError) notes.push({ type: 'refund', text: s.label + ': 返還額が入学金より大きくなっています（入力の誤りの疑い）。返還が無いものとして計算しています。' });
+      if (s.fee === null) notes.push({ type: 'feeMissing', text: s.label + ': 入学金が' + (s.feeState === 'bad' ? '読めません（数字で入れ直してください）' : '未入力です') + '。この学校の分は合計に入っていません。' });
+    });
+    return notes;
+  }
+  function nationalText(nat) {
+    return '国公立大学が' + nat.length + '校あります（' + names(nat.map(ref)) + '）。国立大学では、前期日程に合格して入学手続きをすると、後期日程の合格者になれないきまりがあります。国公立どうしでは「払って席を確保する」ができないことがありますが、この道具の金額は確保できるものとして計算したままです。公立大学や日程の区分ごとの扱いを含め、各大学の募集要項で確かめてください。';
+  }
+
+  /* ---- まとめて分析 ---- */
+  function analyze(input, today) {
+    var ctx = buildCtx(input), t = okDate(today) ? today : '';
+    var cov = coverageOf(ctx), decisions = decisionsOf(ctx);
+    var hasSame = ctx.st.some(function (row) { return row.indexOf('sameDay') >= 0; });
+    var P = { missing: 'pending', sameDay: 'pending' };
+    var main = worstOf(ctx, P);
+    var hasRefundError = ctx.act.some(function (s) { return s.refundError; });
+    var low = cov.complete ? main : worstOf(ctx, { missing: 'known', sameDay: 'pending' });
+    if (hasRefundError) {
+      // 誤りのある返還額が「全額戻る」だった場合（有利な側）。金額がここまで下がることがある
+      var ctxZ = buildCtx(input);
+      ctxZ.act.forEach(function (s) { if (s.refundError) s.net = 0; });
+      low = worstOf(ctxZ, { missing: 'known', sameDay: 'pending' });
+    }
+    var sameMain = hasSame ? worstOf(ctx, { missing: 'pending', sameDay: 'known' }) : null;
+    var sameLow = hasSame ? (cov.complete ? sameMain : worstOf(ctx, { missing: 'known', sameDay: 'known' })) : null;
+    var warns = dateWarnings(input, t);
+    // 返還額が入っているとき: 返還が無い場合の額も求めておく（但し書きに使う）
+    var noRefund = null;
+    if (ctx.act.some(function (s) { return s.fee !== null && s.refund > 0; })) {
+      noRefund = worstOf(buildCtx((Array.isArray(input) ? input : []).map(function (s) {
+        var c = {}, k; for (k in (s || {})) c[k] = s[k]; c.refund = ''; return c;
+      })), P);
+    }
+    var a = {
+      today: t, schools: ctx.all, active: ctx.act,
+      hasAnyDate: ctx.act.some(function (s) { return s.applyBy || s.exam || s.result || s.payBy || s.deferBy; }),
+      decisions: decisions, coverage: cov,
+      money: { main: main, low: low, sameMain: sameMain, sameLow: sameLow, noRefund: noRefund },
+      dateWarnings: warns,
+      // 結果の先頭に出す日付の注意: 年の入れ間違いが疑われるものだけ。
+      //   年度のくい違いはすべて。6か月以上前の日付は、計算に使う発表日・締切日だけ。過ぎただけの日付は出さない。
+      topWarnings: warns.filter(function (w) { return w.kind === 'season' || (w.kind === 'old' && (w.field === 'result' || w.field === 'payBy' || w.field === 'deferBy')); }),
+      refundErrors: ctx.act.filter(function (s) { return s.refundError; }).map(ref),
+      refundErrorMatters: hasRefundError && low.max < main.max,
+      nationals: ctx.act.filter(function (s) { return s.national; }).map(ref),
+      conflicts: findExamConflicts(input),
+      examFeeTotal: sumExamFees(input),
+      examFeeMissing: ctx.act.filter(function (s) { return s.examFee === null; }).length,
+      timeline: buildTimeline(input, t),
+      notes: buildNotes(input, t)
+    };
+    a.summary = buildSummary(a);
+    return a;
+  }
+
+  /* ---- 結果の先頭に出す要約（画面と文面で同じものを使う） ---- */
+  function feeText(fee, state) { return fee !== null ? yen(fee) : (state === 'bad' ? '金額が読めません' : '金額未入力'); }
+  // 不利な側を先に書く
+  function rangeText(lowMax, mainMax, plus) {
+    return (plus ? yen(mainMax) + '以上' : (lowMax < mainMax ? '最大 ' : '') + yen(mainMax)) + (lowMax < mainMax ? '（少なくとも ' + yen(lowMax) + '）' : '');
+  }
+  function buildSummary(a) {
+    var m = a.money, cov = a.coverage, s = { amount: '—', amountSub: '', amountText: '—', notes: [], calm: '', exact: false, first: '', firstSub: '', todo: [] };
+    var cards = a.decisions, maybe = cards.filter(function (d) { return d.kind === 'unsure'; }).length;
+    var unknownFee = m.main.unknownFee, hasRange = m.low.max < m.main.max, plus = unknownFee.length > 0;
+    var datesOk = cov.complete && a.topWarnings.length === 0;
+    var refundLowers = !!m.noRefund && m.noRefund.max > m.main.max;   // 返還額を引いたことで金額が下がっている
+    var without = refundLowers ? '（返還が無い場合は ' + (hasRange ? '最大 ' : '') + yen(m.noRefund.max) + (m.noRefund.unknownFee.length ? '以上' : '') + '）' : '';
+    s.exact = datesOk && !plus && !a.refundErrors.length;
+    s.cardCount = cards.length;
+
+    if (cov.count) {
+      // 大きい字は不利な側。幅があるときは「最大 Z円」、金額が未入力で最大が決まらないときは「X円以上」
+      s.amount = plus ? yen(m.main.max) + '以上' : (hasRange ? '最大 ' : '') + yen(m.main.max);
+      if (plus) s.amountSub = '金額が未入力の学校があります';
+      if (cov.dateErrors.length) s.notes.push('入力に誤りのある学校があります（合格発表日が締切日より後）: ' + names(cov.dateErrors) + '。直すまで、金額は目安です。');
+      if (a.refundErrors.length) s.notes.push('返還額の入力に誤りのある学校があります（' + names(a.refundErrors) + '）。' + (a.refundErrorMatters ? '直すと下がることがあります。' : 'いまの金額には影響しませんが、直してください。'));
+      if (!cov.complete) {
+        var what = [];
+        if (cov.missingCount) what.push('日付が足りない学校が' + cov.missingCount + '校');
+        if (cov.dateErrors.length) what.push('日付に誤りのある学校が' + cov.dateErrors.length + '校');
+        if (cov.seasonOdd.length) what.push('年がそろっていない学校が' + cov.seasonOdd.length + '校');
+        if (hasRange) s.notes.push(what.join('、') + 'あるため、不利な側で計算しています。日付を入れる・直すと下がることがあります（少なくとも ' + yen(m.low.max) + '）。');
+        else s.notes.push(what.join('、') + 'あります。' + (plus ? '' : 'いまの金額は変わらない見込みですが' + (cov.missingCount ? '（締切日は合格発表日より前にならないものとして判定）' : '') + '、直してから確かめてください。'));
+      }
+      if (plus) s.notes.push('金額が未入力（または読めない）学校があるため、その分は合計に入っていません: ' + names(unknownFee) + '。');
+      if (m.sameMain) s.notes.push('発表と締切が同じ日の学校は、「発表が締切に間に合わない」として計算しています。当日の発表が締切に間に合うなら ' + rangeText(m.sameLow.max, m.sameMain.max, m.sameMain.unknownFee.length > 0) + '。');
+      var feeToo = a.active.filter(function (x) { return x.deferUsed; });
+      if (feeToo.length) s.notes.push(names(feeToo.map(ref)) + 'は、入学金の支払いも延納できる前提で計算しています。募集要項で確かめてください。');
+      if (refundLowers && !a.refundErrors.length) {
+        if (m.main.max === 0 && !plus && !hasRange) s.notes.push('払う場面はありますが、入力どおり全額が返還されるなら戻らない額は0円です' + without + '。返還の条件（期限・手続き）を募集要項で確かめてください。');
+        else s.notes.push('辞退時の返還額を引いて計算しています' + without + '。返還の条件（期限・手続き）を募集要項で確かめてください。');
+      }
+      if (a.topWarnings.length) {
+        var nSeason = a.topWarnings.filter(function (w) { return w.kind === 'season'; }).length, nOld = a.topWarnings.length - nSeason, kinds = [];
+        if (nSeason) kinds.push('年がそろっていない日付が' + nSeason + '件');
+        if (nOld) kinds.push('今日より6か月以上前の日付が' + nOld + '件');
+        s.notes.push(kinds.join('、') + 'あります。下の「入力を確かめてください」を見てください。');
+      }
+      if (a.nationals.length >= 2) s.notes.push('国公立大学が' + a.nationals.length + '校あります。国公立どうしでは「払って席を確保する」ことができない場合があります（下の注意）。');
+      // 「払う場面はありません」と言い切るのは、日付と金額がそろい、判断が必要な学校が0校のときだけ
+      if (s.exact && m.main.max === 0 && !m.sameMain && !cards.length && !refundLowers) s.calm = '入力のとおりなら、入学しない学校に入学金を払う場面はありません。';
+    }
+    s.amountText = s.amount + (s.amountSub ? '（' + s.amountSub + '）' : '');
+
+    // 最初に決める日（過ぎた締切は飛ばす）
+    var upcoming = cards.filter(function (d) { return !a.today || d.deadline >= a.today; });
+    var firstCard = upcoming[0] || null;
+    if (firstCard) {
+      s.first = fmtDate(firstCard.deadline) + ' まで: ' + firstCard.name + '（入学金 ' + feeText(firstCard.fee, firstCard.feeState) + '）';
+      s.firstSub = (firstCard.kind === 'unsure' ? '上位校の日付が確かめられていないため、判断が必要になるかもしれない日です。' : '') +
+        '判断が必要な学校は' + cards.length + '校' +
+        (maybe ? '（うち' + maybe + '校は、上位校の日付の確認待ち）' : '') +
+        (upcoming.length < cards.length ? '（うち' + (cards.length - upcoming.length) + '校は締切が過ぎた日付）' : '');
+    } else if (cards.length) {
+      s.first = 'これから先の日付にはありません（判断が必要な' + cards.length + '校の締切は、すべて過ぎた日付です）';
+    } else if (cov.count <= 1) {
+      s.first = '該当なし（学校が1校だけなので、結果を待つ上位校がありません）';
+    } else if (datesOk) {
+      s.first = '該当なし（上位校の発表が手続締切より後になる学校はありません）';
+    } else {
+      s.first = 'いま入っている日付の範囲では該当なし（日付の不足や注意があります）';
+    }
+
+    // 次にすること
+    if (cov.dateErrors.length || cov.seasonOdd.length || a.topWarnings.length || a.refundErrors.length) s.todo.push('下の「入力を確かめてください」に出ている日付・金額を見直す。');
+    if (cov.missingCount || cov.feeMissing.length) s.todo.push('空欄の日付・金額を募集要項で調べて入れる。');
+    if (firstCard) {
+      s.todo.push(firstCard.name + ' の募集要項で、延納（入学金の支払いも延びるか）と、辞退したときの返還を確かめる。締切の時刻、消印有効／必着も。');
+      s.todo.push('家族で、入学しない学校に払ってよい金額の上限を決める。');
+    } else if (cards.length) {
+      s.todo.push('入学手続きの状況と、これからの締切を募集要項で確かめる。');
+    } else if (cov.count) {
+      s.todo.push('出願の前に、日付と金額が変わっていないか募集要項で確かめる。');
+    }
+    return s;
+  }
+
+  /* ---- 筋書きの文章 ---- */
+  function stepText(st) {
+    var head = (st.date ? fmtDate(st.date) + ' ' : '（締切日は未入力）') + st.name + ' の手続締切。';
+    var fee = st.fee !== null ? '入学金 ' + yen(st.fee) : '入学金（金額未入力）';
+    if (st.action === 'skip') return head + '上位の ' + st.knownPass.name + ' に合格と分かっているので、払わない。';
+    if (st.action === 'hedge') return head + '上位の ' + names(st.waiting) + ' の結果がまだ分からないので、' + fee + ' を払って席を確保する。' + (st.nationalClash ? '（国公立どうしのため、実際にはこの確保はできないことがあります。）' : '');
+    if (st.isTop) return head + '第1志望なので、進学先として' + fee + ' を払う。';
+    return head + '上位校の結果はすべて出ていて合格がないので、進学先として' + fee + ' を払う。';
+  }
+  function passText(w) {
+    return w.passes.map(function (p) { return p.name + ' ' + (p.pass ? '合格' : '不合格'); }).join(' ／ ');
+  }
+  function coverageLines(c) {
+    var parts = [];
+    if (c.dateErrors.length) parts.push('合格発表日が締切日より後（入力の誤り）: ' + names(c.dateErrors));
+    if (c.missingDeadline.length) parts.push('入学手続き締切日が未入力: ' + names(c.missingDeadline));
+    if (c.missingResult.length) parts.push('合格発表日が未入力: ' + names(c.missingResult));
+    if (c.seasonOdd.length) parts.push('ほかの日付と年がそろっていない: ' + names(c.seasonOdd));
+    return parts;
+  }
+
+  /* ---- 家族に送る文面（要点を先頭に置く） ---- */
+  function buildMessage(input, today, analysis, isSample) {
+    var a = analysis || analyze(input, today), L = [], s = a.summary;
+    if (isSample) L.push('【これは例です。架空の学校・日付・金額です】');
+    L.push('【併願の入学金と日程】' + (a.today ? fmtDate(a.today) + ' 時点の入力' : ''));
+    if (!a.hasAnyDate) {
+      L.push('', 'まだ日付が入力されていません。', '', '※' + CHECK_NOTE);
+      return L.join('\n');
+    }
+    L.push('■ 要点');
+    L.push('・' + AMOUNT_NAME + ': ' + s.amountText);
+    L.push('・最初に決める日: ' + s.first + (s.firstSub ? '（' + s.firstSub + '）' : ''));
+    s.notes.forEach(function (n) { L.push('・注意: ' + n); });
+    if (s.calm) L.push('・' + s.calm);
+    L.push('・受験料の合計: ' + yen(a.examFeeTotal) + (a.examFeeMissing ? '（未入力の' + a.examFeeMissing + '校を除く）' : ''));
+    L.push('（「' + AMOUNT_NAME + '」は、' + AMOUNT_DEF + NOT_INCLUDED + '）');
+
+    var cards = a.decisions;
+    L.push('', '■ 上位校の結果を待たずに、入学金を払うか決める日');
+    if (!cards.length) L.push(s.first);
+    cards.forEach(function (d) {
+      L.push('・' + fmtDate(d.deadline) + ' まで' + (d.kind === 'unsure' ? '（必要かもしれない日）' : '') + ': ' + d.name + '（第' + d.rank + '志望）入学金 ' + feeText(d.fee, d.feeState) + (d.deferUsed ? '（延納後の締切で計算。元の締切 ' + (d.payBy ? fmtDate(d.payBy) : '未入力') + '）' : ''));
+      if (d.waiting.length) L.push('  まだ結果が出ていない上位校: ' + d.waiting.map(function (h) { return h.name + '（発表 ' + fmtDate(h.result) + '）'; }).join('、'));
+      if (d.sameDay.length) L.push('  同じ日に発表がある上位校: ' + names(d.sameDay) + '（発表時刻と締切時刻を募集要項で確認）');
+      if (d.unsure.length) L.push('  日付が未入力・要確認の上位校: ' + names(d.unsure) + '（結果がまだ分からないものとして計算）');
+    });
+    var cl = coverageLines(a.coverage);
+    if (cl.length) { L.push('・まだ判定できていない学校があります'); cl.forEach(function (x) { L.push('  ' + x); }); }
+
+    var defers = a.active.filter(function (x) { return x.defer !== 'none'; });
+    if (defers.length) {
+      L.push('', '■ 延納の扱い');
+      defers.forEach(function (x) { L.push('・' + deferText(x)); });
+    }
+    if (a.topWarnings.length || a.refundErrors.length) {
+      L.push('', '■ 入力を確かめてください');
+      a.refundErrors.forEach(function (x) { L.push('・' + x.name + ': 辞退時の返還額が入学金より大きくなっています。返還が無いものとして計算しています。'); });
+      a.topWarnings.forEach(function (w) { L.push('・' + w.text); });
+    }
+    L.push('', '■ 志望順');
+    a.active.forEach(function (x) { L.push(x.rank + '. ' + x.label + (x.national ? '（国公立）' : '')); });
+    L.push('', '■ 日程（日付順）');
+    a.timeline.forEach(function (e) {
+      L.push(fmtDate(e.date) + ' ' + e.typeLabel + (e.note ? '（' + e.note + '）' : '') + ' ' + e.name + (e.feeDue ? ' 入学金 ' + (e.amount !== null ? yen(e.amount) : '金額未入力') : ''));
+    });
+    var shown = a.notes.filter(function (n) { return n.type !== 'defer' && n.type !== 'refund'; });
+    if (shown.length) {
+      L.push('', '■ 確認したい点');
+      shown.forEach(function (n) { L.push('・' + n.text); });
+    }
+    L.push('', '※' + CHECK_NOTE);
+    L.push('※入力した内容をもとにした目安です。大学受験向けの道具で作りました。');
+    return L.join('\n');
+  }
+
+  /* ---- カレンダーファイル（iCalendar / .ics） ---- */
+  function icsEscape(s) {
+    return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+  }
+  function utf8Len(ch) {
+    var c = ch.codePointAt(0);
+    return c < 0x80 ? 1 : c < 0x800 ? 2 : c < 0x10000 ? 3 : 4;
+  }
+  // 1行は75オクテットまで。超える分は「改行＋半角スペース」で折り返す（文字の途中では切らない）。
+  function icsFold(line) {
+    var out = [], cur = '', len = 0, limit = 75;
+    Array.from(line).forEach(function (ch) {
+      var b = utf8Len(ch);
+      if (len + b > limit) { out.push(cur); cur = ' '; len = 1; }
+      cur += ch; len += b;
+    });
+    out.push(cur);
+    return out.join('\r\n');
+  }
+  function icsStamp(dt) {
+    return dt.getUTCFullYear() + pad2(dt.getUTCMonth() + 1) + pad2(dt.getUTCDate()) + 'T' +
+      pad2(dt.getUTCHours()) + pad2(dt.getUTCMinutes()) + pad2(dt.getUTCSeconds()) + 'Z';
+  }
+  // opts.today を渡すと、今日より前の日付は入れない（過ぎた予定をカレンダーに増やさない）
+  function buildIcs(input, opts) {
+    var stamp = opts && typeof opts.stamp === 'string' && /^\d{8}T\d{6}Z$/.test(opts.stamp) ? opts.stamp : icsStamp(new Date());
+    var t = opts && okDate(opts.today) ? opts.today : '';
+    var list = prep(input), events = buildTimeline(input, ''), decisions = findDecisions(input), byKey = {}, odd = {};
+    decisions.forEach(function (d) { byKey[d.index + '|' + d.deadline] = d; });
+    dateWarnings(input, '').forEach(function (w) { odd[w.index + '|' + w.date] = true; });
+    var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//heigan-checker//P003//JA', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:' + icsEscape('併願の日程')];
+    events.forEach(function (e, n) {
+      if (t && e.date < t) return;
+      var sc = list[e.index];
+      var ymd = e.date.replace(/-/g, ''), end = addDays(e.date, 1).replace(/-/g, '');
+      var summary = '【' + e.typeLabel + '】' + e.name + (e.note ? '（' + e.note + '）' : '') + (e.feeDue ? (e.amount !== null ? ' 入学金' + yen(e.amount) : ' 入学金（金額未入力）') : '');
+      var desc = '第' + e.rank + '志望。';
+      var dec = e.feeDue ? byKey[e.index + '|' + e.date] : null;
+      if (dec && dec.waiting.length) desc += 'この日の時点で結果が出ていない上位校: ' + dec.waiting.map(function (h) { return h.name + '（発表 ' + fmtDate(h.result) + '）'; }).join('、') + '。';
+      if (dec && dec.sameDay.length) desc += '同じ日に発表がある上位校: ' + names(dec.sameDay) + '。発表時刻と締切時刻を確認。';
+      if (dec && dec.unsure.length) desc += '日付が未入力・要確認の上位校: ' + names(dec.unsure) + '。この日までに入学金を払うか決める必要があるかもしれません。';
+      // 但し書き: 延納の前提、金額未入力、日付の誤り・年のくい違い
+      if (e.type === 'pay') {
+        if (e.note === '延納後の締切・入学金') desc += '入学金の支払いも延納できる前提の日付です（元の締切 ' + (sc.payBy ? fmtDate(sc.payBy) : '未入力') + '）。募集要項で確かめてください。';
+        else if (e.note === '延納前の締切') desc += '延納前の締切です。入学金は延納後の締切（' + fmtDate(sc.deferBy) + '）に払う前提で計算しています。延納の申請期限と、この日までに納めるものを募集要項で確かめてください。';
+        else if (e.note === '入学金の締切') desc += '延納あり。入学金はこの日までに払う前提です（何が延びるかは募集要項で確認）。';
+        else if (e.note === '延納後の締切・授業料など') desc += '延納後の締切です。入学金は元の締切（' + (sc.payBy ? fmtDate(sc.payBy) : '未入力') + '）までに払う前提で計算しています。';
+        if (e.feeDue && e.amount === null) desc += '入学金の金額が未入力です。';
+        if (e.feeDue && sc.refundError) desc += '辞退時の返還額の入力に誤りがあります（入学金より大きい）。返還が無いものとして計算しています。';
+      }
+      if (e.type === 'result' && !sc.deadline) desc += 'この学校の入学手続きの締切日が未入力です。募集要項で調べて、予定に入れてください。';
+      if (sc.dateError && (e.type === 'result' || e.feeDue)) desc += '合格発表日が入学手続き締切日より後になっています。日付を確かめてください。';
+      if (odd[e.index + '|' + e.date]) desc += 'ほかの日付と年がそろっていません。年を確かめてください。';
+      desc += CHECK_NOTE;
+      lines.push('BEGIN:VEVENT');
+      lines.push('UID:p003-' + (n + 1) + '-' + e.rank + '-' + e.type + '-' + ymd + '@heigan-checker.invalid');
+      lines.push('DTSTAMP:' + stamp);
+      lines.push('DTSTART;VALUE=DATE:' + ymd);
+      lines.push('DTEND;VALUE=DATE:' + end);
+      lines.push('SUMMARY:' + icsEscape(summary));
+      lines.push('DESCRIPTION:' + icsEscape(desc));
+      lines.push('TRANSP:TRANSPARENT');
+      lines.push('END:VEVENT');
+    });
+    lines.push('END:VCALENDAR');
+    return lines.map(icsFold).join('\r\n') + '\r\n';
+  }
+
+  /* ---- 例（架空の学校・日付・金額）。今日から見て次の受験シーズンの年にする ---- */
+  function sampleSchools(today) {
+    var t = okDate(today) ? today : todayLocal();
+    var y = +t.slice(0, 4);
+    if (t > y + '-01-12') y += 1;
+    function d(md) { return y + '-' + md; }
+    function S(name, applyBy, exam, result, payBy, fee, examFee, defer, deferBy) {
+      return { name: name, national: false, applyBy: d(applyBy), exam: d(exam), result: d(result), payBy: d(payBy), fee: fee, examFee: examFee, defer: defer || 'none', deferBy: deferBy ? d(deferBy) : '', refund: '' };
+    }
+    return [
+      S('A大学 一般前期', '01-22', '02-12', '02-22', '03-01', '250000', '35000'),
+      S('B大学 一般', '01-20', '02-06', '02-15', '02-24', '240000', '35000'),
+      S('C大学 一般', '01-14', '02-02', '02-10', '02-17', '200000', '30000'),
+      S('D大学 一般', '01-12', '01-28', '02-03', '02-05', '200000', '30000', 'feeToo', '02-09')
+    ];
+  }
+
+  /* ==========================================================
+     画面（計算機の形）。ここから下は表示だけで、上の計算の関数は変えていない。
+     ========================================================== */
+  var state = { schools: [] };          // 利用者の入力（保存するのはこれだけ）
+  var ui = { seq: 0, open: {}, fold: {}, lastDeleted: null, todayOverride: '', storageOk: true, sample: null, current: null, blockers: [],
+    msg: '', ics: '', imported: 0, lastAmount: null, lastMax: null, raf: 0, sayTimer: 0, newId: '' };
+  var $ = function (id) { return document.getElementById(id); };
+  var SKIPPED_NOTE = '読めない日付だけが入っている学校は、計算に入っていません。';
+  var NONE_YET = 'いま読める日付の範囲では該当なし（入力を直してから、もう一度確かめてください）';
+  var MAIN_FIELDS = ['result', 'payBy', 'fee'];
+  var MORE_FIELDS = ['applyBy', 'exam', 'examFee', 'deferBy', 'refund'];
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  // 金額の途中で行が折れないようにする（エスケープ済みの文字列に使う）
+  function nw(html) { return html.replace(/(\d[\d,]*円)/g, '<span class="nw">$1</span>'); }
+  function commas(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function today() { return ui.todayOverride || todayLocal(); }
+  function mdw(d) { var p = d.split('-'); return (+p[1]) + '/' + (+p[2]) + '(' + weekdayJa(d) + ')'; }
+  function reducedMotion() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; } }
+  function str(v, max) { return typeof v === 'string' ? v.slice(0, max) : (typeof v === 'number' && isFinite(v) ? String(v).slice(0, max) : ''); }
+  function newSchool(src) {
+    src = src || {};
+    return {
+      id: 'k' + (++ui.seq),
+      name: str(src.name, 60), national: src.national === true,
+      applyBy: str(src.applyBy, 10), exam: str(src.exam, 10), result: str(src.result, 10), payBy: str(src.payBy, 10),
+      fee: str(src.fee, 20), examFee: str(src.examFee, 20),
+      defer: DEFER[src.defer] ? src.defer : (src.deferred === true ? 'unknown' : 'none'),
+      deferBy: str(src.deferBy, 10), refund: str(src.refund, 20)
+    };
+  }
+  // いま画面に出している学校（例の表示中は例。利用者の入力には触れない）
+  function view() { return ui.sample || state.schools; }
+
+  /* ---- 保存（自分のキーだけ） ---- */
+  function save() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ v: 3, schools: state.schools }));
+      ui.storageOk = true;
+    } catch (e) { ui.storageOk = false; }
+    showStorageNote();
+  }
+  function readKey(key) {
+    var raw = localStorage.getItem(key);
+    if (!raw) return null;
+    var o = JSON.parse(raw);
+    if (!o || !Array.isArray(o.schools)) return null;
+    return o.schools.slice(0, MAX_SCHOOLS).map(newSchool);
+  }
+  // この版の保存を読む。無ければ、前の版（別のキー）の保存を引き継ぐ（前の版の保存はそのまま残す。「すべて消去」で両方消える）
+  function load() {
+    var cur = null, hasCur = false;
+    try { hasCur = localStorage.getItem(STORAGE_KEY) !== null; } catch (e) { ui.storageOk = false; return null; }
+    try { cur = readKey(STORAGE_KEY); } catch (e) { cur = null; }
+    if (hasCur) return cur;
+    var old = null;
+    try { old = readKey(OLD_STORAGE_KEY); } catch (e) { old = null; }
+    if (old && old.some(function (s) { return !prep([s])[0].blank; })) { ui.imported = old.length; return old; }
+    return null;
+  }
+  function showStorageNote() {
+    $('storageNote').textContent = ui.storageOk
+      ? '入力した内容は、この端末のブラウザ内だけに自動で保存されます（外部には送られません）。「すべて消去」で消せます。例の表示は保存されません。'
+      : 'この環境では保存できません。ページを閉じると入力は消えます（計算はそのまま使えます）。';
+  }
+
+  /* ---- 入力欄ごとのエラー（何を直せばよいかを書く）と注意 ---- */
+  function fieldMessages(list, a) {
+    var out = {};
+    list.forEach(function (s, i) {
+      var e = {}, w = {}, p = a.schools[i];
+      DATE_FIELDS.forEach(function (f) {
+        if (s[f[0]] && !okDate(s[f[0]])) e[f[0]] = '日付を確かめてください（年は2000〜2100の範囲）。';
+      });
+      ['fee', 'examFee', 'refund'].forEach(function (f) {
+        var r = parseYen(s[f]);
+        if (r.error) e[f] = r.error;
+      });
+      if (p && p.dateError) {
+        e.result = e.result || '合格発表が、入学金の締切より後になっています。どちらかの日付を直してください。';
+        var df = p.deferUsed ? 'deferBy' : 'payBy';
+        e[df] = e[df] || '合格発表より前の日付になっています。どちらかの日付を直してください。';
+      }
+      if (p && p.refundError) e.refund = e.refund || '入学金より大きい金額になっています。どちらかの金額を直してください（直すまで、返還が無いものとして計算します）。';
+      out[s.id] = { e: e, w: w, gone: {}, info: {} };
+      if (p && p.deferUsed) out[s.id].info.payBy = '延納後の締切日（' + fmtDate(p.deferBy) + '）で計算しています。';
+    });
+    a.dateWarnings.forEach(function (x) {
+      var s = list[x.index];
+      if (!s || out[s.id].e[x.field]) return;
+      out[s.id].w[x.field] = DATE_WARN_TEXT[x.kind];
+      out[s.id].gone[x.field] = x.kind === 'past';   // 過ぎただけの日付は灰色のお知らせ
+    });
+    return out;
+  }
+  // 大きい数字を出せない誤り（直すまで「—」にする）。計算の関数は変えず、表示だけで扱う。
+  //   合格発表・入学金の締切・延納後の締切の日付が読めない／合格発表が締切より後／入学金・返還額が読めない／返還額が入学金より大きい
+  function inputBlockers(list, a) {
+    var out = [];
+    list.forEach(function (s, i) {
+      var p = a.schools[i];
+      if (!p) return;
+      if (p.blank) {
+        // 名前も金額も無く、読めない日付だけが入っている行は、計算では「空の行」として外れる。
+        // 黙って外さず、誤りとして数える（外れたまま 0円 や「払う場面はありません」を出さない）
+        DATE_FIELDS.forEach(function (f) {
+          if (f[0] === 'deferBy' && s.defer === 'none') return;
+          if (s[f[0]]) out.push({ id: s.id, field: f[0], kind: 'date', skipped: true, text: p.label + ' の' + f[1] + 'の日付を確かめてください' });
+        });
+        return;
+      }
+      var nm = p.label;
+      [['result', '合格発表'], ['payBy', '入学金の締切'], ['deferBy', '延納後の締切日']].forEach(function (f) {
+        if (f[0] === 'deferBy' && s.defer === 'none') return;
+        if (s[f[0]] && !okDate(s[f[0]])) out.push({ id: s.id, field: f[0], kind: 'date', text: nm + ' の' + f[1] + 'の日付を確かめてください' });
+      });
+      if (p.dateError) out.push({ id: s.id, field: 'result', kind: 'order', text: nm + ' の合格発表が、入学金の締切より後になっています' });
+      if (parseYen(s.fee).error) out.push({ id: s.id, field: 'fee', kind: 'fee', text: nm + ' の入学金が読めません' });
+      if (parseYen(s.refund).error) out.push({ id: s.id, field: 'refund', kind: 'refund', text: nm + ' の返還額が読めません' });
+      else if (p.refundError) out.push({ id: s.id, field: 'refund', kind: 'refundBig', text: nm + ' の返還額が入学金より大きくなっています' });
+    });
+    return out;
+  }
+
+  // 名前も金額も無く、読めない日付だけが入っていて、計算から外れている行があるか
+  // 誤りがあって金額を出していないあいだは、注意の文から「いまの金額は変わらない／影響しない」という一節を外す（何の金額か分からないため）
+  function noteText(n) { return ui.blockers.length ? n.replace(/いまの金額は変わらない見込みですが(（[^）]*）)?、|いまの金額には影響しませんが、/, '') : n; }
+  function hasSkipped() { return ui.blockers.some(function (b) { return b.skipped; }); }
+  // 誤りのあるあいだの文面: 画面と同じく、金額が確定でないことを先頭で言い、
+  // 「0円」「払う場面はありません」「該当なし」を言い切らない（buildMessage の戻り値の行を、表示の側で言い換える）
+  function draftMessage(msg, a) {
+    var s = a.summary, blk = ui.blockers, zero = a.money.main.max === 0 && !/以上$/.test(s.amount), none = !a.decisions.length;
+    var lines = msg.split('\n').filter(function (l) { return !(s.calm && l === '・' + s.calm); }).map(function (l) {
+      if (zero && l === '・' + AMOUNT_NAME + ': ' + s.amountText) return '・' + AMOUNT_NAME + ': まだ出せません（入力を直すと出ます）';
+      if (none && l === '・最初に決める日: ' + s.first) return '・最初に決める日: まだ出せません（入力を直すと出ます）';
+      if (none && l === s.first) return NONE_YET;
+      return /^・注意: /.test(l) ? noteText(l) : l;
+    });
+    lines.splice(ui.sample ? 2 : 1, 0, '※入力に直すところがあります（' + blk[0].text + (blk.length > 1 ? '、ほか' + (blk.length - 1) + '件' : '') + '）。直すまで、下の金額は目安です。' + (hasSkipped() ? SKIPPED_NOTE : ''));
+    return lines.join('\n');
+  }
+
+  /* ---- 学校の行 ---- */
+  function moreCount(s) {
+    var n = 0;
+    if (s.applyBy) n++; if (s.exam) n++; if (s.examFee) n++; if (s.national) n++;
+    if (s.defer !== 'none') n++; if (s.defer !== 'none' && s.deferBy) n++; if (s.refund) n++;
+    return n;
+  }
+  function moreLabel(s) { var n = moreCount(s); return n ? '入力 ' + n + '件' : '出願・試験・受験料・延納・返還・国公立'; }
+  function dispName(s, i) { return s.name.trim() || ('学校 ' + (i + 1)); }
+  function fieldHtml(s, f, label, type, attrs, hint, cls) {
+    var id = s.id + '-' + f;
+    return '<div class="f' + (cls ? ' ' + cls : '') + '"><label for="' + id + '">' + label + '</label>' +
+      '<input type="' + type + '" id="' + id + '" data-f="' + f + '" value="' + esc(s[f]) + '" aria-describedby="' + id + '-err ' + id + '-warn" ' + (attrs || '') + '>' +
+      (hint ? '<p class="hint">' + hint + '</p>' : '') +
+      '<p class="err" id="' + id + '-err"></p><p class="warn" id="' + id + '-warn"></p></div>';
+  }
+  function rowHtml(s, i, n) {
+    var nm = esc(dispName(s, i));
+    var dateAttrs = 'min="2000-01-01" max="2100-12-31"';
+    var moneyAttrs = 'inputmode="numeric" autocomplete="off" maxlength="20"';
+    var open = ui.open[s.id];
+    function opt(v, label) { return '<option value="' + v + '"' + (s.defer === v ? ' selected' : '') + '>' + label + '</option>'; }
+    return '<li class="rowc' + (ui.newId === s.id ? ' new' : '') + '" data-id="' + s.id + '">' +
+      '<div class="top"><span class="rank" aria-hidden="true">' + (i + 1) + '</span>' +
+      '<label class="sr" for="' + s.id + '-name">第' + (i + 1) + '志望の学校・入試の名前</label>' +
+      '<input class="name" type="text" id="' + s.id + '-name" data-f="name" value="' + esc(s.name) + '" maxlength="60" autocomplete="off" placeholder="学校名 例: A大学">' +
+      '<button type="button" class="ico" data-act="up"' + (i === 0 ? ' disabled' : '') + ' aria-label="' + nm + ' の志望順位を上げる">↑</button>' +
+      '<button type="button" class="ico" data-act="down"' + (i === n - 1 ? ' disabled' : '') + ' aria-label="' + nm + ' の志望順位を下げる">↓</button></div>' +
+      '<div class="grid">' +
+      fieldHtml(s, 'result', '合格発表', 'date', dateAttrs) +
+      fieldHtml(s, 'payBy', '入学金の締切', 'date', dateAttrs) +
+      '<div class="f wide"><label for="' + s.id + '-fee">入学金（円）</label><div class="feebox">' +
+      '<button type="button" class="ico" data-fee="-10000" aria-label="' + nm + ' の入学金を1万円減らす">−</button>' +
+      '<input type="text" id="' + s.id + '-fee" data-f="fee" value="' + esc(s.fee) + '" aria-describedby="' + s.id + '-fee-err" ' + moneyAttrs + ' placeholder="例: 250000">' +
+      '<button type="button" class="ico" data-fee="10000" aria-label="' + nm + ' の入学金を1万円増やす">＋</button></div>' +
+      '<p class="err" id="' + s.id + '-fee-err"></p></div>' +
+      '</div>' +
+      '<p class="why" data-why hidden></p>' +
+      '<details class="more"' + (open ? ' open' : '') + '><summary>くわしく <span class="cnt" data-cnt>' + esc(moreLabel(s)) + '</span></summary>' +
+      '<div class="grid">' +
+      fieldHtml(s, 'applyBy', '出願締切', 'date', dateAttrs) +
+      fieldHtml(s, 'exam', '試験日', 'date', dateAttrs) +
+      fieldHtml(s, 'examFee', '受験料（円）', 'text', moneyAttrs + ' placeholder="例: 35000"', '', 'wide') +
+      '<div class="f wide"><label class="check"><input type="checkbox" data-f="national" id="' + s.id + '-national"' + (s.national ? ' checked' : '') + '> 国公立大学</label></div>' +
+      '<div class="f wide"><label for="' + s.id + '-defer">延納（締切を延ばせる制度）</label>' +
+      '<select id="' + s.id + '-defer" data-f="defer">' +
+      opt('none', 'なし・分からない') + opt('unknown', 'ある（何が延びるかは未確認）') +
+      opt('restOnly', 'ある（入学金は元の締切までに払う）') + opt('feeToo', 'ある（入学金の支払いも延びる）') +
+      '</select><p class="hint">何の期限が延びるかは学校ごとに違います。「入学金の支払いも延びる」と募集要項で確かめた場合だけ、延納後の日付で計算します。</p></div>' +
+      '<div class="f wide" data-defer-wrap' + (s.defer !== 'none' ? '' : ' hidden') + '>' +
+      '<label for="' + s.id + '-deferBy">延納後の締切日</label>' +
+      '<input type="date" id="' + s.id + '-deferBy" data-f="deferBy" value="' + esc(s.deferBy) + '" aria-describedby="' + s.id + '-deferBy-err ' + s.id + '-deferBy-warn" ' + dateAttrs + '>' +
+      '<p class="err" id="' + s.id + '-deferBy-err"></p><p class="warn" id="' + s.id + '-deferBy-warn"></p></div>' +
+      fieldHtml(s, 'refund', '辞退したときに戻る額（円）', 'text', moneyAttrs + ' placeholder="例: 0"', '入学を辞退したときに戻る入学金の額。入学金は原則として戻らないので、無ければ空欄。', 'wide') +
+      '</div>' +
+      '<div class="rowfoot"><button type="button" class="btn danger small" data-act="del" aria-label="' + nm + ' を削除">この学校を削除</button></div>' +
+      '</details>' +
+      '</li>';
+  }
+  // 書き換えできない行（例の表示と、印刷用）
+  function staticRowHtml(s, i, dec) {
+    var p = prep([s])[0], parts = [];
+    if (p.applyBy) parts.push('出願締切 ' + fmtDate(p.applyBy));
+    if (p.exam) parts.push('試験 ' + fmtDate(p.exam));
+    if (p.result) parts.push('合格発表 ' + fmtDate(p.result));
+    if (p.payBy) parts.push('入学金の締切 ' + fmtDate(p.payBy));
+    if (p.fee !== null) parts.push('入学金 ' + yen(p.fee));
+    if (p.examFee !== null) parts.push('受験料 ' + yen(p.examFee));
+    if (p.national) parts.push('国公立大学');
+    if (p.defer !== 'none') parts.push(p.deferUsed ? '延納あり（入学金の支払いも延びる。延納後の締切 ' + fmtDate(p.deferBy) + '）' : '延納あり（入学金は元の締切までに払う前提）');
+    if (p.refund > 0) parts.push('辞退時の返還 ' + yen(p.refund));
+    return '<li class="srow' + (dec && dec.kind !== 'unsure' ? ' hot' : '') + '" data-id="' + s.id + '"><span class="chip">第' + (i + 1) + '志望</span> <span class="sname">' + esc(p.name || ('学校 ' + (i + 1))) + '</span>' +
+      '<p class="sub">' + nw(esc(parts.join('／') || '（未入力）')) + '</p>' +
+      (dec ? '<p class="why' + (dec.kind === 'unsure' ? ' maybe' : '') + '">' + esc(whyText(dec)) + '</p>' : '') + '</li>';
+  }
+  // 行に出す1行（なぜこの学校が赤いか）
+  function whyText(d) {
+    var by = mdw(d.deadline) + ' までに';
+    function withDate(arr) { return arr.map(function (h) { return h.name + ' の発表 ' + (h.result ? mdw(h.result) : '未入力'); }).join('、'); }
+    if (d.kind === 'unsure') return by + '払うか決める必要があるかもしれません（' + names(d.unsure) + ' の日付が未入力・要確認）';
+    if (d.kind === 'sameDay') return by + '払うか決めます。' + names(d.sameDay) + ' の発表と同じ日です（発表が締切に間に合わないものとして計算）' + (d.unsure.length ? '。日付が未入力・要確認: ' + names(d.unsure) : '');
+    return by + '払うか決める（' + withDate(d.waiting) + ' より前）' +
+      (d.sameDay.length ? '。同じ日に発表: ' + names(d.sameDay) : '') + (d.unsure.length ? '。日付が未入力・要確認: ' + names(d.unsure) : '');
+  }
+  function renderForm() {
+    var list = view(), n = list.length;
+    $('schools').innerHTML = ui.sample ? '' : list.map(function (s, i) { return rowHtml(s, i, n); }).join('');
+    ui.newId = '';
+    $('sampleBanner').hidden = !ui.sample;
+    $('sampleTag').hidden = !ui.sample;
+    $('formActions').hidden = !!ui.sample;
+    $('btnSample').textContent = ui.sample ? '例を閉じる' : '例を見る';
+    $('btnAdd').disabled = n >= MAX_SCHOOLS;
+    $('addStatus').textContent = !ui.sample && n >= MAX_SCHOOLS ? '学校は最大' + MAX_SCHOOLS + '校までです。足すには、どれかを削除してください。' : '';
+  }
+  // 行の色・1行の理由・ボタンの名前・エラーを、いまの計算に合わせる（入力欄は作り直さない）
+  function updateRows(a) {
+    var list = view(), msgs = fieldMessages(list, a), byIndex = {};
+    a.decisions.forEach(function (d) { byIndex[d.index] = d; });
+    $('schoolsPrint').innerHTML = list.map(function (s, i) { return staticRowHtml(s, i, byIndex[i]); }).join('');
+    $('schoolsPrint').className = 'list' + (ui.sample ? '' : ' print-only');
+    $('schools').hidden = !!ui.sample;
+    var filled = a.active.length;
+    $('countNote').textContent = ui.sample ? '例の4校' : (filled ? filled + '校を入力中' : '');
+    if (ui.sample) return;
+    list.forEach(function (s, i) {
+      var li = document.querySelector('.rowc[data-id="' + s.id + '"]');
+      if (!li) return;
+      var d = byIndex[i], why = li.querySelector('[data-why]'), nm = dispName(s, i), m = msgs[s.id], moreBad = false;
+      li.classList.toggle('hot', !!d && d.kind !== 'unsure');
+      why.hidden = !d;
+      why.className = 'why' + (d && d.kind === 'unsure' ? ' maybe' : '');
+      why.textContent = d ? whyText(d) : '';
+      MAIN_FIELDS.concat(MORE_FIELDS).forEach(function (f) {
+        var input = $(s.id + '-' + f), err = $(s.id + '-' + f + '-err'), warn = $(s.id + '-' + f + '-warn');
+        if (!input || !err) return;
+        err.textContent = m.e[f] || '';
+        if (warn) { warn.textContent = m.e[f] ? '' : [m.w[f] || '', m.info[f] || ''].join(' ').trim(); warn.className = 'warn' + (m.gone[f] || (!m.w[f] && m.info[f]) ? ' gone' : ''); }
+        if (m.e[f]) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
+        if (MORE_FIELDS.indexOf(f) >= 0 && (m.e[f] || (m.w[f] && !m.gone[f]))) moreBad = true;
+      });
+      // 「くわしく」の中に直すところがあるときは、開いて見えるようにする
+      var det = li.querySelector('details.more');
+      if (moreBad && det && !det.open) det.open = true;
+      li.querySelector('[data-cnt]').textContent = moreLabel(s);
+      var fee = parseYen(s.fee), minus = li.querySelector('[data-fee="-10000"]'), plus = li.querySelector('[data-fee="10000"]');
+      minus.disabled = !!fee.error || fee.value === null || fee.value <= 0;
+      plus.disabled = !!fee.error || (fee.value !== null && fee.value >= MAX_YEN);
+      minus.setAttribute('aria-label', nm + ' の入学金を1万円減らす');
+      plus.setAttribute('aria-label', nm + ' の入学金を1万円増やす');
+      li.querySelector('[data-act="up"]').setAttribute('aria-label', nm + ' の志望順位を上げる');
+      li.querySelector('[data-act="down"]').setAttribute('aria-label', nm + ' の志望順位を下げる');
+      li.querySelector('[data-act="del"]').setAttribute('aria-label', nm + ' を削除');
+    });
+  }
+
+  /* ---- 上の大きい数字 ---- */
+  function setDigits(text) {
+    var el = $('num');
+    el.textContent = text;
+    el.className = 'digits' + (text.length > 11 ? ' vlong' : (text.length > 9 ? ' long' : ''));
+  }
+  // 数字が変わったことを伝える動き（お祝いではない）。動きを止める設定では、すぐ書き換える。
+  function showNumber(to) {
+    var from = ui.lastMax;
+    if (ui.raf) { cancelAnimationFrame(ui.raf); ui.raf = 0; }
+    if (from === null || from === to || reducedMotion() || typeof requestAnimationFrame !== 'function') { setDigits(commas(to)); return; }
+    var t0 = null, dur = 240;
+    function step(ts) {
+      if (t0 === null) t0 = ts;
+      var k = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      setDigits(commas(from + (to - from) * e));
+      if (k < 1) ui.raf = requestAnimationFrame(step); else { ui.raf = 0; setDigits(commas(to)); }
+    }
+    ui.raf = requestAnimationFrame(step);
+  }
+  // 上に張り付く数字の枠の下に、フォーカスした入力欄が隠れないようにする
+  function syncScrollPad() {
+    try {
+      var hero = $('hero'), sticky = getComputedStyle(hero).position === 'sticky';
+      document.documentElement.style.scrollPaddingTop = sticky ? Math.ceil(hero.getBoundingClientRect().height + 20) + 'px' : '';
+    } catch (e) { /* 何もしない */ }
+  }
+  function renderHero(a) {
+    var s = a.summary, blk = ui.blockers, hero = $('hero'), shown, say;
+    var m = /^(最大 )?([\d,]+)円(以上)?$/.exec(s.amount);
+    $('heroFix').hidden = true; $('heroGuide').hidden = true; $('amountSub').hidden = true;
+    if (!a.hasAnyDate && !blk.length) {
+      // まだ日付が1つも無い: 数字は出さない
+      if (ui.raf) { cancelAnimationFrame(ui.raf); ui.raf = 0; }
+      shown = '—'; setDigits('—'); ui.lastMax = null;
+      $('numPre').textContent = ''; $('numUnit').textContent = ''; $('numPost').textContent = '';
+      $('firstDecision').innerHTML = '合格発表と入学金の締切を入れると、ここに金額が出ます。';
+      say = 'まだ日付が入っていません。';
+    } else if (blk.length || !m || !a.hasAnyDate) {
+      // 入力に誤りがあるあいだは、数字を出さない（確定した 0円 に見せない）。どこを直せば出るかを言う。
+      if (ui.raf) { cancelAnimationFrame(ui.raf); ui.raf = 0; }
+      shown = '—'; setDigits('—'); ui.lastMax = null;
+      $('numPre').textContent = ''; $('numUnit').textContent = ''; $('numPost').textContent = '';
+      var b = blk[0];
+      $('heroFix').hidden = false;
+      $('heroFix').innerHTML = '入力に直すところがあります。直すと金額が出ます。' +
+        (b ? '<button type="button" class="no-print" data-goto="' + esc(b.id + '-' + b.field) + '">' + esc(b.text) + (blk.length > 1 ? '（ほか' + (blk.length - 1) + '件）' : '') + ' →</button>' +
+          '<span class="print-only">' + esc(blk.map(function (x) { return x.text; }).join('／')) + '</span>' : '');
+      if (a.hasAnyDate && m && (a.money.main.max > 0 || m[3])) {
+        $('heroGuide').hidden = false;
+        $('heroGuide').innerHTML = '直すまでの目安（不利な側で計算）: ' + nw(esc(blk.some(function (x) { return x.kind === 'fee'; }) ? s.amountText.replace('金額が未入力の学校があります', '金額が未入力・読めない学校があります') : s.amountText));
+      }
+      $('firstDecision').innerHTML = '<span class="k">最初に決める日</span>直すと出ます。';
+      say = '入力に直すところがあります。' + (b ? b.text + '。' : '');
+    } else {
+      shown = s.amount;
+      $('numPre').textContent = m[1] ? '最大' : '';
+      $('numUnit').textContent = '円';
+      $('numPost').textContent = m[3] || '';
+      if (a.money.main.max === 0 && m[3]) {
+        // 「0円以上」は、大きい「0」だけが目に入らないように、ひとまとまりで同じ大きさに出す
+        if (ui.raf) { cancelAnimationFrame(ui.raf); ui.raf = 0; }
+        setDigits('0円以上'); $('numUnit').textContent = ''; $('numPost').textContent = ''; ui.lastMax = null;
+      } else {
+        showNumber(a.money.main.max);
+        ui.lastMax = a.money.main.max;
+      }
+      if (s.amountSub) { $('amountSub').hidden = false; $('amountSub').textContent = s.amountSub; }
+      $('firstDecision').innerHTML = '<span class="k">最初に決める日</span><b>' + nw(esc(s.first)) + '</b>' + (s.firstSub ? '<span class="s">' + esc(s.firstSub) + '</span>' : '');
+      say = AMOUNT_NAME + ' ' + s.amountText + '。最初に決める日: ' + s.first;
+    }
+    hero.classList.toggle('fixing', !$('heroFix').hidden);
+    syncScrollPad();
+    $('worstValue').setAttribute('data-amount', shown);
+    if (ui.lastAmount !== null && ui.lastAmount !== shown && !reducedMotion()) {
+      hero.classList.remove('bump'); void hero.offsetWidth; hero.classList.add('bump');
+    }
+    ui.lastAmount = shown;
+    // 読み上げ用。打つたびに読まれないよう、少し待ってから書く
+    clearTimeout(ui.sayTimer);
+    ui.sayTimer = setTimeout(function () { $('heroSay').textContent = (ui.sample ? 'これは例です。' : '') + say; }, 700);
+
+    // 数字のすぐ下: 注意（不利な側で計算していること、足りない入力）と、言い切れるときの一文
+    var h = '';
+    if (a.hasAnyDate) {
+      if (s.notes.length) h += '<div class="box notes" id="worstNotes"><ul>' + s.notes.map(function (n) { return '<li>' + nw(esc(noteText(n))) + '</li>'; }).join('') + '</ul></div>';
+      if (s.calm && !blk.length) h += '<div class="box calm" id="worstCalm">' + esc(s.calm) + '</div>';
+    }
+    $('sumNotes').innerHTML = h;
+  }
+
+  /* ---- くわしい結果 ---- */
+  function refsHtml(arr, withDate) {
+    return '<ul>' + arr.map(function (h) {
+      return '<li>' + esc(h.name) + ' <span class="chip">第' + h.rank + '志望</span>' + (withDate && h.result ? ' 発表 ' + esc(fmtDate(h.result)) : '') + '</li>';
+    }).join('') + '</ul>';
+  }
+  function decisionHtml(d, a) {
+    var same = d.kind === 'sameDay', maybe = d.kind === 'unsure', past = a.today && d.deadline < a.today;
+    var h = '<li class="card decision' + (same ? ' same' : '') + (maybe ? ' maybe' : '') + '">';
+    h += '<span class="d-by">' + esc(fmtDate(d.deadline)) + ' まで</span>' + (past ? ' <span class="chip past">過ぎた日</span>' : '');
+    h += '<p class="d-name">' + esc(d.name) + ' <span class="chip">第' + d.rank + '志望</span></p>';
+    if (maybe) h += '<p>' + esc(d.name) + ' に合格した場合、この日までに入学金を払うか決める必要があるかもしれません。下の上位校の日付が確かめられていないためです（日付を入れる・直すと判定できます）。</p>';
+    else if (!same) h += '<p>' + esc(d.name) + ' に合格した場合、下の上位校の結果を待たずに、この日までに入学金を払うか決める必要があります。</p>';
+    else h += '<p>' + esc(d.name) + ' の手続締切と、上位校の合格発表が同じ日です。発表が締切に間に合わない場合は、結果を待たずに入学金を払うか決める必要があります。発表時刻と締切時刻を募集要項で確認してください。</p>';
+    h += '<dl class="kv">';
+    h += '<dt>入学金</dt><dd>' + (d.fee !== null ? '<span class="nw">' + yen(d.fee) + '</span>' + (d.refund > 0 ? nw('（辞退時の返還 ' + yen(d.refund) + '、戻らない額 ' + yen(d.net) + '）') : '') + (d.refundError ? '<br><span class="sub">返還額の入力に誤りがあるため、返還が無いものとして計算しています。</span>' : '') : '<strong>' + feeText(d.fee, d.feeState) + '</strong>（入力すると合計に入ります）') + '</dd>';
+    h += '<dt>締切</dt><dd>' + esc(fmtDate(d.deadline));
+    if (d.deferUsed) h += '<br><span class="sub">延納後の締切で計算しています（元の締切 ' + esc(d.payBy ? fmtDate(d.payBy) : '未入力') + '）。入学金の支払いも延びることを募集要項で確かめてください。</span>';
+    else if (d.defer !== 'none') h += '<br><span class="sub">延納あり。入学金は元の締切までに払う前提で計算しています' + (d.defer === 'unknown' ? '（何が延びるかは未確認）' : '') + '。</span>';
+    h += '</dd>';
+    if (d.waiting.length) h += '<dt>まだ結果が出ていない上位校</dt><dd>' + refsHtml(d.waiting, true) + '</dd>';
+    if (d.sameDay.length) h += '<dt>同じ日に発表がある上位校</dt><dd>' + refsHtml(d.sameDay, true) + (same ? '' : '<span class="sub">発表時刻と締切時刻を募集要項で確認してください。</span>') + '</dd>';
+    if (d.unsure.length) h += '<dt>日付が未入力・要確認の上位校</dt><dd>' + esc(names(d.unsure)) + '<br><span class="sub">結果がまだ分からないものとして計算しています。</span></dd>';
+    h += '<dt>次にすること</dt><dd>募集要項で、延納（入学金の支払いも延びるか）と、辞退したときの返還を確かめる。</dd>';
+    h += '</dl></li>';
+    return h;
+  }
+  function warningsHtml(a) {
+    var items = [];
+    // 日付の前後・返還額が入学金より大きい、は下の2行で言う。ここでは読めない日付・金額だけを足す
+    ui.blockers.forEach(function (b) { if (b.kind === 'date' || b.kind === 'fee' || b.kind === 'refund') items.push(b.text + '。'); });
+    a.coverage.dateErrors.forEach(function (x) { items.push(x.name + ': 合格発表日が入学手続き締切日（入学金の締切）より後になっています（入力の誤り）。どちらかの日付を直してください。'); });
+    a.refundErrors.forEach(function (x) { items.push(x.name + ': 辞退時の返還額が入学金より大きくなっています（入力の誤りの疑い）。どちらかの金額を直してください。直すまで、返還が無いものとして計算しています。'); });
+    a.topWarnings.forEach(function (w) { items.push(w.text); });
+    if (a.nationals.length >= 2) items.push(nationalText(a.active.filter(function (s) { return s.national; })));
+    if (!items.length) return '';
+    var max = 6, shown = items.slice(0, max);
+    return '<div class="caution" id="inputWarnings"><strong class="head">入力を確かめてください</strong><ul>' +
+      shown.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') +
+      (items.length > max ? '<li>ほか' + (items.length - max) + '件（入力欄の近くにも表示しています）</li>' : '') +
+      '</ul><p class="sub" style="margin:6px 0 0;color:inherit">' + (ui.blockers.length ? '直すまで、上の大きい数字は出しません。下の内容は、いまの入力のまま不利な側で計算した目安です。' + (hasSkipped() ? SKIPPED_NOTE : '') : '計算は入力のとおりに続けています。') + '</p></div>';
+  }
+  function storyHtml(a) {
+    var w = a.money.main, h = '';
+    if (!w.count) return '<p>学校がまだ入力されていません。</p>';
+    // 返還で 0円になっているときは、払う場面が分かるように「返還が無い場合」の筋書きを出す
+    var viaRefund = w.max === 0 && !w.unknownFee.length && a.money.noRefund && a.money.noRefund.max > 0;
+    if (viaRefund) {
+      w = a.money.noRefund;
+      h += '<p>入学しない学校に入学金を払う場面はあります。入力された返還額のとおりに戻るなら、戻らない額は0円です。下は、<strong>返還が無かった場合</strong>の筋書きです。</p>';
+    }
+    if (w.max === 0 && !w.unknownFee.length) {
+      h += '<p>不利な側に倒して計算しても、合否のどの組み合わせ（' + w.combos + '通り）でも、入学しない学校に入学金を払う筋書きは出てきませんでした。' + (a.summary.exact && !ui.blockers.length ? '' : '日付や金額の不足・注意があるあいだは、言い切れません。') + '</p>';
+    } else {
+      h += '<p>合否の組み合わせ ' + w.combos + '通りのうち、合計がいちばん多くなるもの（分からない日付は不利な側に倒しています）。</p>';
+      h += '<p>合否: ' + esc(passText(w)) + '</p><ol>';
+      w.steps.forEach(function (st) { h += '<li>' + nw(esc(stepText(st))) + '</li>'; });
+      var known = w.wastedItems.filter(function (x) { return x.amount !== null; });
+      h += '</ol><p>進学先は ' + esc(w.finalName) + '。入学しない ' + esc(names(w.wastedItems)) + ' に払った入学金のうち、戻らない額の合計が <strong class="nw">' + yen(w.max) + '</strong>' +
+        (known.length < w.wastedItems.length ? '（金額未入力の学校の分を除く）' : '') +
+        (known.some(function (x) { return x.refund > 0; }) ? '（返還額を引いた額）' : '') + (viaRefund ? '（返還が無かった場合）' : '') + ' です。</p>';
+    }
+    if (a.refundErrors.length) h += '<p>返還額の入力に誤りのある学校（' + esc(names(a.refundErrors)) + '）は、返還が無いものとして計算しています。</p>';
+    h += '<p class="muted">「合格したら、上位校の結果が出るまで入学金を払って席を確保する」と仮定した計算です。実際にどうするかは、ご家庭で相談して決めてください。' + NOT_INCLUDED + '</p>';
+    return h;
+  }
+  function timelineHtml(a) {
+    var ev = a.timeline, t = a.today, placed = false, rows = '';
+    function todayRow() { return '<li class="today-row" id="todayRow">今日 ' + esc(fmtDate(t)) + '</li>'; }
+    ev.forEach(function (e) {
+      if (t && !placed && e.date >= t) { rows += todayRow(); placed = true; }
+      rows += '<li class="' + (e.past ? 'past' : '') + (e.isToday ? ' is-today' : '') + '">' +
+        '<span class="date">' + esc(fmtDate(e.date)) + '</span>' +
+        '<span class="badge ' + e.type + '">' + e.typeLabel + '</span>' +
+        (e.past ? ' <span class="sub">過ぎた日</span>' : '') + (e.isToday ? ' <span class="sub">今日</span>' : '') +
+        '<span class="who">' + esc(e.name) + ' <span class="chip">第' + e.rank + '志望</span>' +
+        (e.note ? ' <span class="sub">' + esc(e.note) + '</span>' : '') +
+        (e.feeDue ? ' <span class="sub">入学金 <span class="nw">' + (e.amount !== null ? yen(e.amount) : '金額未入力') + '</span></span>' : '') + '</span></li>';
+    });
+    if (t && !placed) rows += todayRow();
+    return '<ul class="legend" aria-label="種別の見分け方">' +
+      ['apply', 'exam', 'result', 'pay'].map(function (k) { return '<li><span class="badge ' + k + '">' + TYPE[k].label + '</span></li>'; }).join('') + '</ul>' +
+      '<ol class="tl" id="timeline">' + rows + '</ol>';
+  }
+  function foldHtml(id, title, body) {
+    var open = !!ui.fold[id];
+    return '<div class="fold" id="' + id + '"><h3><button type="button" class="fold-btn" data-fold="' + id + '" aria-expanded="' + open + '" aria-controls="' + id + 'Body">' + title + '</button><span class="print-only" style="padding:8px 14px">' + title + '</span></h3>' +
+      '<div class="fold-body" id="' + id + 'Body"' + (open ? '' : ' hidden') + '>' + body + '</div></div>';
+  }
+  function renderResults(a) {
+    var s = a.summary, h = '';
+    if (!a.hasAnyDate) {
+      h = '<div class="empty" id="emptyState">まだ日付が入っていません。上で合格発表と入学金の締切を入れるか、「例を見る」を押すと、ここにくわしい結果が出ます。</div>';
+    } else {
+      var cards = a.decisions, cov = a.coverage, cl = coverageLines(cov);
+      if (ui.sample) h += '<div class="box sample" id="sampleBannerResult"><p>下は例の結果です（架空の学校・日付・金額）。</p><button type="button" class="btn no-print" data-exit-sample>例を閉じて、自分の学校を入力する</button></div>';
+      h += warningsHtml(a);
+      h += '<div class="card" id="meaning" style="margin:12px 0"><p style="margin:0 0 4px"><strong>上の数字の意味</strong></p><p class="sub" style="margin:0">' + AMOUNT_DEF + NOT_INCLUDED + '</p>' +
+        '<p class="sub" style="margin:6px 0 0">受験料の合計: <span class="nw" id="examFeeValue">' + yen(a.examFeeTotal) + '</span>' + (a.examFeeMissing ? '（未入力の' + a.examFeeMissing + '校を除く）' : '') + '</p></div>';
+      if (s.todo.length) h += '<div class="card" id="todoList" style="margin:12px 0"><p style="margin:0 0 4px"><strong>次にすること</strong></p><ol>' + s.todo.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol></div>';
+      h += '<h3 id="hDecisions">上位校の結果を待たずに、入学金を払うか決める日</h3>';
+      if (cards.length) h += '<ul class="decisions" id="decisionList">' + cards.map(function (d) { return decisionHtml(d, a); }).join('') + '</ul>';
+      else if (ui.blockers.length) h += '<p class="partial" id="decisionPartial">' + esc(NONE_YET) + '</p>';
+      else if (s.exact || (cov.complete && !a.topWarnings.length)) h += '<p class="none" id="decisionNone">' + esc(s.first) + '</p>';
+      else h += '<p class="partial" id="decisionPartial">' + esc(s.first) + '</p>';
+      var defers = a.active.filter(function (x) { return x.defer !== 'none'; });
+      if (defers.length) h += '<div class="card" id="deferNote" style="margin-top:12px"><p style="margin-bottom:4px"><strong>延納の扱い</strong></p><ul>' + defers.map(function (x) { return '<li>' + esc(deferText(x)) + '</li>'; }).join('') + '</ul></div>';
+      if (cl.length) h += '<div class="card" id="coverageNote" style="margin-top:12px"><p style="margin-bottom:4px"><strong>日付を入れる（直す）と判定できる学校</strong></p><ul>' + cl.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+      h += foldHtml('foldStory', '不利な場合の筋書きを見る', storyHtml(a));
+      h += foldHtml('foldTimeline', '日程の一覧を見る（日付順・' + a.timeline.length + '件）', timelineHtml(a));
+      h += foldHtml('foldNotes', '確認したい点を見る（' + a.notes.length + '件）', a.notes.length
+        ? '<ul class="notes" id="notes">' + a.notes.map(function (n) { return '<li>' + esc(n.text) + '</li>'; }).join('') + '</ul>'
+        : '<p id="notesNone">試験日の重なりや、日付の前後のくい違いは見つかりませんでした。</p>');
+      h += '<p class="caution" style="margin-top:16px">' + esc(CHECK_NOTE) + '</p>';
+      h += '<p class="asof" id="asOfResult">2026年12月31日時点の制度と資料をもとにした計算です。制度はその後に変わることがあります。</p>';
+    }
+    $('results').innerHTML = h;
+  }
+  function renderShare(a) {
+    var sample = !!ui.sample;
+    $('msgText').value = ui.msg;
+    $('icsText').value = sample ? '' : ui.ics;
+    var skipped = a.timeline.filter(function (e) { return e.past; }).length, kept = a.timeline.length - skipped;
+    var noIcs = kept === 0 || sample;
+    $('btnCopyMsg').disabled = sample;
+    $('btnPrint').disabled = sample;
+    $('btnSaveIcs').disabled = noIcs;
+    $('btnCopyIcs').disabled = noIcs;
+    $('shareStatus').textContent = sample ? '例の表示中は、コピー・カレンダーファイル・印刷を止めています（例を配らないため）。例を閉じると使えます。' : '';
+    $('icsSkipped').hidden = sample || skipped === 0;
+    $('icsSkipped').textContent = skipped ? '今日より前の日付 ' + skipped + '件は、カレンダーファイルに入れていません（入れるのは今日以降の ' + kept + '件）。' : '';
+    $('icsStatus').textContent = sample ? '' : (a.timeline.length === 0 ? '日付を入力すると、カレンダーファイルを作れます。' : (kept === 0 ? '今日以降の日付がないため、カレンダーファイルに入れる予定がありません。' : ''));
+  }
+
+  // 計算して、画面の全部（入力欄そのものを除く）を合わせる
+  function refresh() {
+    var list = view(), a = analyze(list, today());
+    ui.current = a;
+    ui.blockers = inputBlockers(list, a);
+    var msg = buildMessage(list, today(), a, !!ui.sample);
+    if (ui.blockers.length && a.hasAnyDate) msg = draftMessage(msg, a);
+    ui.msg = msg;
+    ui.ics = buildIcs(list, { today: today() });
+    renderHero(a);
+    updateRows(a);
+    renderResults(a);
+    renderShare(a);
+  }
+  function renderAll() { renderForm(); refresh(); showStorageNote(); }
+
+  /* ---- 操作 ---- */
+  function findSchool(id) {
+    for (var i = 0; i < state.schools.length; i++) if (state.schools[i].id === id) return i;
+    return -1;
+  }
+  function onFieldInput(ev) {
+    if (ui.sample) return;
+    var el = ev.target, f = el.getAttribute && el.getAttribute('data-f');
+    if (!f) return;
+    var li = el.closest('.rowc'), i = li ? findSchool(li.getAttribute('data-id')) : -1;
+    if (i < 0) return;
+    var s = state.schools[i], before = JSON.stringify(s);
+    if (f === 'national') s.national = !!el.checked;
+    else if (f === 'defer') {
+      s.defer = DEFER[el.value] ? el.value : 'none';
+      var wrap = li.querySelector('[data-defer-wrap]');
+      if (wrap) wrap.hidden = s.defer === 'none';   // 入れてあった延納後の日付は消さない
+    } else {
+      s[f] = el.value;
+      // 金額は、入力を終えたときに3桁区切りにそろえる（値は変えない）
+      if (ev.type === 'change' && (f === 'fee' || f === 'examFee' || f === 'refund')) {
+        var r = parseYen(el.value);
+        if (!r.error && r.value !== null) { s[f] = commas(r.value); el.value = s[f]; }
+      }
+    }
+    if (JSON.stringify(s) === before) return;
+    save();
+    // change（欄を離れたとき）は、値が同じで書き方をそろえただけなら、画面を作り直さない。
+    // 作り直すと、ちょうど押そうとしていたボタンが消えて、1回目の押下が効かなくなる
+    if (ev.type === 'change' && f !== 'national' && f !== 'defer' && el.type !== 'date') return;
+    refresh();
+  }
+  function rememberOpen() {
+    var list = document.querySelectorAll('.rowc');
+    for (var i = 0; i < list.length; i++) {
+      var d = list[i].querySelector('details.more');
+      ui.open[list[i].getAttribute('data-id')] = !!(d && d.open);
+    }
+  }
+  function onSchoolClick(ev) {
+    if (ui.sample) return;
+    var btn = ev.target.closest && ev.target.closest('button');
+    if (!btn) return;
+    var li = btn.closest('.rowc');
+    if (!li) return;
+    var id = li.getAttribute('data-id'), i = findSchool(id);
+    if (i < 0) return;
+    var s = state.schools[i], step = btn.getAttribute('data-fee'), act = btn.getAttribute('data-act');
+    if (step) {
+      // ＋/−: 1万円ずつ。空欄や読めない金額を、黙って 0 にはしない（− は金額があるときだけ押せる）
+      var r = parseYen(s.fee);
+      if (r.error) return;
+      var v = (r.value === null ? 0 : r.value) + (+step);
+      if (v < 0) v = 0;
+      if (v > MAX_YEN) v = MAX_YEN;
+      s.fee = commas(v);
+      $(s.id + '-fee').value = s.fee;
+      save(); refresh();
+      return;
+    }
+    if (!act) return;
+    rememberOpen();
+    if (act === 'del') {
+      ui.lastDeleted = { school: s, index: i };
+      state.schools.splice(i, 1);
+      if (!state.schools.length) state.schools.push(newSchool());
+      showUndo();
+      save(); renderAll();
+      var u = $('btnUndo'); if (u) u.focus();
+      return;
+    }
+    var j = act === 'up' ? i - 1 : i + 1;
+    if (j < 0 || j >= state.schools.length) return;
+    state.schools[i] = state.schools[j]; state.schools[j] = s;
+    save(); renderAll();
+    var again = document.querySelector('.rowc[data-id="' + id + '"] button[data-act="' + act + '"]');
+    if (again && again.disabled) again = document.querySelector('.rowc[data-id="' + id + '"] button[data-act="' + (act === 'up' ? 'down' : 'up') + '"]');
+    if (again) again.focus();
+  }
+  function showUndo() {
+    var bar = $('undoBar'), d = ui.lastDeleted;
+    if (!d || ui.sample) { bar.hidden = true; if (!d) bar.innerHTML = ''; return; }
+    bar.hidden = false;
+    bar.innerHTML = '<div class="acts"><span role="status">「' + esc(d.school.name.trim() || '名前未入力の学校') + '」を削除しました（この学校の日付・金額も一緒に消えています）。</span>' +
+      '<button type="button" class="btn soft small" id="btnUndo">元に戻す</button></div>';
+    $('btnUndo').addEventListener('click', function () {
+      if (ui.sample || !ui.lastDeleted) return;
+      if (state.schools.length >= MAX_SCHOOLS && !(state.schools.length === 1 && prep([state.schools[0]])[0].blank)) {
+        $('addStatus').textContent = '学校が' + MAX_SCHOOLS + '校あるので、元に戻せません。どれかを削除してから、もう一度「元に戻す」を押してください。';
+        return;
+      }
+      rememberOpen();
+      // 削除で最後の1行になり、空の行を足していた場合は、その空の行と入れ替える
+      if (state.schools.length === 1 && prep([state.schools[0]])[0].blank) state.schools = [];
+      var back = ui.lastDeleted.school;
+      state.schools.splice(Math.min(ui.lastDeleted.index, state.schools.length), 0, back);
+      ui.lastDeleted = null;
+      showUndo(); save(); renderAll();
+      var nm = $(back.id + '-name'); if (nm) nm.focus();
+    });
+  }
+  function addSchool() {
+    if (ui.sample || state.schools.length >= MAX_SCHOOLS) return;
+    rememberOpen();
+    var s = newSchool();
+    state.schools.push(s);
+    ui.newId = s.id;
+    save(); renderAll();
+    var name = $(s.id + '-name');
+    if (name) name.focus();
+  }
+  // 例は「見るだけ」。利用者の入力には触れず、保存もしない。
+  function enterSample() {
+    rememberOpen();
+    ui.sample = sampleSchools(today()).map(function (s, i) { var x = newSchool(s); x.id = 'ex' + (i + 1); return x; });
+    $('confirmClear').hidden = true;
+    $('undoBar').hidden = true;
+    renderAll();
+    window.scrollTo(0, 0);
+  }
+  function exitSample(focusInput) {
+    if (!ui.sample) return;
+    ui.sample = null;
+    if (ui.lastDeleted) $('undoBar').hidden = false;
+    renderAll();
+    if (focusInput !== false) {
+      window.scrollTo(0, 0);
+      var first = document.querySelector('.rowc input[data-f="name"]');
+      if (first) { try { first.focus({ preventScroll: true }); } catch (e) { first.focus(); } }
+    }
+  }
+  function clearAll() {
+    state.schools = [newSchool()];
+    ui.lastDeleted = null; ui.open = {}; ui.fold = {}; ui.imported = 0;
+    showUndo();
+    // 自分の保存キーだけを消す（この版のキーと、前の版のキー。同じ場所に置かれた、ほかの道具の保存には触れない）
+    try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(OLD_STORAGE_KEY); } catch (e) { ui.storageOk = false; }
+    $('confirmClear').hidden = true;
+    $('importNote').hidden = true;
+    renderAll();
+    $('addStatus').textContent = 'すべて消去しました。';
+    $('msgStatus').textContent = '';
+    $('btnAdd').focus();
+  }
+  function gotoField(key) {
+    var el = $(key);
+    if (!el) return;
+    var det = el.closest('details');
+    if (det && !det.open) det.open = true;
+    var wrap = el.closest('[data-defer-wrap]');
+    if (wrap) wrap.hidden = false;
+    try { el.scrollIntoView({ block: 'center' }); } catch (e) { el.scrollIntoView(); }
+    try { el.focus({ preventScroll: true }); } catch (e2) { el.focus(); }
+  }
+
+  // コピー: まず navigator.clipboard を試し、だめなら選択済みの入力欄を見せて手動でコピーできるようにする
+  function copyText(text, statusEl, ta, detailsEl) {
+    function ok() { statusEl.textContent = 'コピーしました。'; }
+    function ng() {
+      if (detailsEl) detailsEl.open = true;
+      ta.value = text;
+      ta.focus();
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (e) { /* 対応していない環境では select() だけで足りる */ }
+      statusEl.textContent = '自動ではコピーできませんでした。' + (detailsEl ? '下に中身を表示して' : '上の文面を') + '選択済みにしました。長押し、または Ctrl+C（Mac は Command+C）でコピーしてください。';
+    }
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') navigator.clipboard.writeText(text).then(ok, ng);
+      else ng();
+    } catch (e) { ng(); }
+  }
+  function saveIcs() {
+    var status = $('icsStatus');
+    if (ui.sample) return;
+    try {
+      var blob = new Blob([ui.ics], { type: 'text/calendar;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = 'heigan-nittei.ics'; a.style.display = 'none';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) { /* 何もしない */ } }, 4000);
+      status.textContent = '保存を始めました（ファイル名: heigan-nittei.ics）。保存されないときは、下の「保存できないとき」を開いて中身をコピーしてください。';
+    } catch (e) {
+      $('icsDetails').open = true;
+      status.textContent = 'この環境ではファイルを保存できませんでした。下に表示した中身をコピーして使ってください。';
+    }
+  }
+  // 情報が古いかもしれない知らせ。通信なし。端末の日付と「見直しの目安日」を比べるだけ。
+  function checkStale(t) {
+    var list = document.querySelectorAll('[data-stale][data-review-by]');
+    for (var i = 0; i < list.length; i++) list[i].hidden = !(t > list[i].getAttribute('data-review-by'));
+  }
+
+  function init() {
+    var saved = load();
+    state.schools = saved && saved.length ? saved : [newSchool()];
+    if (ui.imported) {
+      save();
+      $('importNote').hidden = false;
+      $('importText').textContent = '前の版の画面でこの端末に保存していた入力（' + ui.imported + '校）を引き継ぎました。要らなければ「すべて消去」で消せます（前の版の保存も一緒に消えます）。';
+    }
+    var box = $('schools');
+    box.addEventListener('input', onFieldInput);
+    box.addEventListener('change', onFieldInput);
+    box.addEventListener('click', onSchoolClick);
+    box.addEventListener('toggle', function (ev) {
+      var li = ev.target.closest && ev.target.closest('.rowc');
+      if (li && ev.target.matches('details.more')) ui.open[li.getAttribute('data-id')] = ev.target.open;
+    }, true);
+    // 折りたたみの開閉。開いた状態を覚えておく（入力のたびに描き直しても閉じないように）。印刷時は CSS で全部開く。
+    $('results').addEventListener('click', function (ev) {
+      var b = ev.target.closest && ev.target.closest('button[data-fold]');
+      if (!b) return;
+      var id = b.getAttribute('data-fold'), body = $(id + 'Body');
+      ui.fold[id] = !ui.fold[id];
+      b.setAttribute('aria-expanded', String(!!ui.fold[id]));
+      if (body) body.hidden = !ui.fold[id];
+    });
+    $('hero').addEventListener('click', function (ev) {
+      var b = ev.target.closest && ev.target.closest('button[data-goto]');
+      if (b) gotoField(b.getAttribute('data-goto'));
+    });
+    $('btnAdd').addEventListener('click', addSchool);
+    $('btnSample').addEventListener('click', function () { if (ui.sample) exitSample(); else enterSample(); });
+    $('btnImportOk').addEventListener('click', function () { $('importNote').hidden = true; });
+    document.addEventListener('click', function (ev) {
+      if (ev.target.closest && ev.target.closest('[data-exit-sample]')) exitSample();
+    });
+    $('btnClear').addEventListener('click', function () { $('confirmClear').hidden = false; $('btnClearYes').focus(); });
+    $('btnClearNo').addEventListener('click', function () { $('confirmClear').hidden = true; $('btnClear').focus(); });
+    $('btnClearYes').addEventListener('click', clearAll);
+    $('btnCopyMsg').addEventListener('click', function () { if (!ui.sample) copyText(ui.msg, $('msgStatus'), $('msgText'), null); });
+    $('btnCopyIcs').addEventListener('click', function () { if (!ui.sample) copyText(ui.ics, $('icsStatus'), $('icsText'), $('icsDetails')); });
+    $('btnSaveIcs').addEventListener('click', saveIcs);
+    $('btnPrint').addEventListener('click', function () { if (ui.sample) return; try { window.print(); } catch (e) { /* 印刷できない環境では何もしない */ } });
+    // 印刷では、下の「よくある疑問」を全部開く（紙では開けないため）。終わったら、閉じていたものを閉じる
+    var opened = [];
+    window.addEventListener('beforeprint', function () {
+      [].forEach.call(document.querySelectorAll('details.qa:not([open])'), function (d) { d.open = true; opened.push(d); });
+    });
+    window.addEventListener('afterprint', function () { opened.forEach(function (d) { d.open = false; }); opened = []; });
+    checkStale(todayLocal());
+    renderAll();
+  }
+
+  window.App = {
+    MAX_SCHOOLS: MAX_SCHOOLS, STORAGE_KEY: STORAGE_KEY, OLD_STORAGE_KEY: OLD_STORAGE_KEY, CHECKED_ON: CHECKED_ON, REVIEW_BY: REVIEW_BY,
+    isValidDate: isValidDate, weekdayJa: weekdayJa, fmtDate: fmtDate, addDays: addDays, parseYen: parseYen, yen: yen, seasonOf: seasonOf,
+    effectiveDeadline: effectiveDeadline,
+    findDecisions: findDecisions, decisionCoverage: decisionCoverage, dateWarnings: dateWarnings,
+    simulate: simulate, worstCase: worstCase,
+    findExamConflicts: findExamConflicts, sumExamFees: sumExamFees,
+    buildTimeline: buildTimeline, buildNotes: buildNotes, analyze: analyze,
+    buildMessage: buildMessage, buildIcs: buildIcs, sampleSchools: sampleSchools,
+    // 表示だけの関数（大きい数字を「—」にする誤りの一覧）
+    inputBlockers: function (list) { return inputBlockers(list, analyze(list, today())); },
+    // テスト用: 「今日」を固定して描き直す
+    setTodayForTest: function (s) { ui.todayOverride = okDate(s) ? s : ''; if (ui.sample) enterSample(); else refresh(); },
+    checkStaleForTest: function (s) { checkStale(okDate(s) ? s : todayLocal()); },
+    getState: function () { return JSON.parse(JSON.stringify(state.schools)); },
+    getMessage: function () { return ui.msg; },
+    isSampleShown: function () { return !!ui.sample; }
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>

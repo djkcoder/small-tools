@@ -1,0 +1,2942 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>当番表を自動作成｜PTA・少年団・自治会向け 無料・登録なし</title>
+<meta name="claude:search" content="PTA・少年スポーツ・自治会・サークルの当番表を作る無料の道具です。メンバー、日程、都合の悪い日を入れると、回数をできるだけそろえ、同じ人が続きにくい当番表が数秒ででき、LINEに貼れる文面やCSVをコピーできます。入力欄と当番表が縦に並ぶ1ページで、登録不要、名前は端末の外に送られません。日本語と英語を切り替えられます。">
+<meta name="description" content="名前と都合の悪い日を入れると、その日を避けて回数がそろうように当番を割り振り、配る用の文面も作ります。PTA、スポーツ少年団、自治会の当番に。無料・登録なし。AI が作成しました。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root {
+  --bg: #f3f5f2; --card: #ffffff; --ink: #1d2730; --muted: #55616b; --line: #cdd5da;
+  --accent: #1e5a73; --accent-dark: #154356; --accent-soft: #e3eef2;
+  --bad-bg: #fbeaea; --bad-ink: #8c1d1d; --warn-bg: #fdf3dc; --warn-ink: #6b4500;
+  --ok-bg: #e6f2ec; --ok-ink: #1b5237;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif;
+  font-size: 16px; line-height: 1.7; overflow-wrap: anywhere;
+}
+body.has-bar { padding-bottom: 150px; }
+.wrap { max-width: 880px; margin: 0 auto; padding: 12px 12px 48px; }
+header.top { padding: 4px 4px 8px; }
+.lang { display: flex; justify-content: flex-end; gap: 6px; }
+.lang button { min-height: 44px; min-width: 76px; }
+h1 { font-size: 1.55rem; line-height: 1.35; margin: 8px 0 8px; }
+h2 { font-size: 1.15rem; line-height: 1.4; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+h3 { font-size: 1rem; margin: 18px 0 6px; }
+.step {
+  display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+  width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 0.9rem; font-weight: 700;
+}
+p { margin: 6px 0; }
+.lead { font-size: 1.02rem; }
+.sub, .hint { color: var(--muted); font-size: 0.92rem; }
+.strong { font-weight: 600; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 14px; margin: 14px 0; }
+label, legend { font-weight: 600; }
+.field { margin: 10px 0; }
+.field > label { display: block; margin-bottom: 4px; }
+textarea, input[type="number"], input[type="date"], input[type="text"], select {
+  font: inherit; color: inherit; background: #fff; border: 1px solid #8795a0; border-radius: 8px;
+  padding: 9px 10px; min-height: 44px; max-width: 100%;
+}
+textarea, input[type="text"] { width: 100%; }
+textarea { resize: vertical; line-height: 1.5; }
+input[type="number"] { width: 6.5em; }
+select { min-width: 8em; }
+fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 10px 0; padding: 10px 12px 12px; min-width: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; }
+.row .field { margin: 0; min-width: 0; max-width: 100%; }
+button { font: inherit; cursor: pointer; }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn, .lang button {
+  min-height: 44px; padding: 9px 16px; border-radius: 8px; border: 1px solid var(--accent);
+  background: #fff; color: var(--accent-dark); font-weight: 600; line-height: 1.3;
+}
+.btn:hover:not(:disabled), .lang button:hover { background: var(--accent-soft); }
+.btn.primary { background: var(--accent); color: #fff; }
+.btn.primary:hover:not(:disabled) { background: var(--accent-dark); }
+.btn.big { font-size: 1.1rem; padding: 12px 22px; min-height: 52px; width: 100%; max-width: 420px; }
+.btn.quiet { border-color: #8795a0; color: var(--ink); font-weight: 500; }
+.btn.danger { border-color: var(--bad-ink); color: var(--bad-ink); background: #fff; }
+.lang button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus-visible {
+  outline: 3px solid #e0a100; outline-offset: 2px;
+}
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+.seg { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
+.seg label, .wds label {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 12px;
+  border: 1px solid #8795a0; border-radius: 8px; background: #fff; font-weight: 500; cursor: pointer;
+}
+.wds { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+.wds label { padding: 6px 10px; min-width: 52px; justify-content: center; }
+input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-color: var(--accent); margin: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 8px 0; }
+.datechip {
+  display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 8px; background: #fafbfa; padding-left: 10px;
+}
+.datechip button {
+  min-height: 44px; min-width: 44px; margin-left: 6px; border: 0; border-left: 1px solid var(--line);
+  background: transparent; color: var(--bad-ink); border-radius: 0 8px 8px 0; padding: 0 10px; font-size: 0.9rem;
+}
+#memberList { list-style: none; padding: 0; margin: 8px 0; }
+#memberList li { display: flex; align-items: center; gap: 6px; margin: 4px 0; }
+#memberList span.no { flex: 0 0 2em; text-align: right; color: var(--muted); font-size: 0.9rem; }
+#memberList li { flex-wrap: wrap; }
+#memberList .mname { flex: 1 1 8em; width: auto; min-width: 0; }
+#memberList .confirm { flex: 1 1 100%; margin: 4px 0 8px; }
+#memberList .mdel { flex: 0 0 auto; padding: 9px 12px; color: var(--bad-ink); }
+.pick, .tog, .cand, .person, .exch {
+  min-height: 44px; min-width: 44px; padding: 8px 12px; border-radius: 8px; border: 1px solid #8795a0;
+  background: #fff; color: var(--ink); line-height: 1.3;
+}
+.pick[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+.tog[aria-pressed="true"] { background: var(--bad-bg); border-color: var(--bad-ink); color: var(--bad-ink); font-weight: 700; }
+.person { border-color: var(--accent); background: var(--accent-soft); margin: 2px 4px 2px 0; font-weight: 600; display: inline-flex; align-items: center; }
+.person.sel { background: var(--accent); color: #fff; }
+.person.locked { border-style: dashed; border-width: 2px; }
+span.person { cursor: default; }
+.cand.warnc, .exch.warnc { border-color: var(--warn-ink); background: var(--warn-bg); }
+.cand[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+.msg { margin: 8px 0; padding: 8px 12px; border-radius: 8px; background: var(--accent-soft); }
+.msg:empty { display: none; }
+.msg.bad { background: var(--bad-bg); color: var(--bad-ink); border: 1px solid var(--bad-ink); }
+.msg.ok { background: var(--ok-bg); color: var(--ok-ink); }
+.msg ul { margin: 0; padding-left: 1.2em; }
+.alert { border-radius: 8px; padding: 8px 12px; margin: 8px 0; border: 1px solid; }
+.alert.bad { background: var(--bad-bg); color: var(--bad-ink); border-color: var(--bad-ink); }
+.alert.warn { background: var(--warn-bg); color: var(--warn-ink); border-color: var(--warn-ink); }
+.alert.info { background: #fff; color: var(--ink); border-color: var(--line); }
+.alert strong { display: block; }
+.alert ul { margin: 4px 0 0; padding-left: 1.2em; }
+.fair { background: var(--ok-bg); color: var(--ok-ink); border: 1px solid #9cc4b0; border-radius: 8px; padding: 10px 12px; margin: 10px 0; font-weight: 600; }
+.fair.uneven { background: var(--warn-bg); color: var(--warn-ink); border-color: var(--warn-ink); }
+.staff { border: 2px dashed #8795a0; border-radius: 8px; padding: 6px 12px 10px; margin: 12px 0; background: #fafbfa; }
+.staff h3 { margin: 6px 0; }
+.example-banner { border: 2px solid var(--warn-ink); background: var(--warn-bg); color: var(--warn-ink); border-radius: 8px; padding: 10px 12px; margin: 0 0 12px; }
+.example-banner strong { font-size: 1.1rem; }
+.stats { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0; padding: 0; font-size: 0.9rem; color: var(--muted); }
+.stats div { display: inline-flex; gap: 4px; }
+.stats dt { font-weight: 500; }
+.stats dd { margin: 0; font-weight: 700; color: var(--ink); }
+.table-wrap { overflow-x: auto; max-width: 100%; border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: middle; }
+thead th { background: #eef2f3; font-size: 0.92rem; white-space: nowrap; }
+tbody tr:last-child > * { border-bottom: 0; }
+tbody th { white-space: nowrap; font-weight: 600; }
+td.num { white-space: nowrap; font-weight: 700; }
+tr.short-row > * { background: var(--bad-bg); }
+.shortmark { display: inline-block; color: var(--bad-ink); font-weight: 700; border: 1px solid var(--bad-ink); border-radius: 6px; padding: 2px 8px; background: #fff; }
+tr.swap-row td { background: #f6f9fa; }
+#matrix th, #matrix td { text-align: center; padding: 3px; }
+#matrix thead th { font-weight: 600; font-size: 0.82rem; }
+#matrix tbody th { text-align: left; padding: 3px 8px; position: sticky; left: 0; background: #fff; }
+.cell { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--bad-ink); font-weight: 700; font-size: 1.1rem; padding: 0; }
+.cell[aria-pressed="true"] { background: var(--bad-bg); border-color: var(--bad-ink); }
+details { margin: 10px 0; }
+summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; color: var(--accent-dark); }
+summary::before { content: "＋"; margin-right: 6px; }
+details[open] > summary::before { content: "－"; }
+summary::-webkit-details-marker { display: none; }
+details.fold { margin: 14px 0 6px; }
+details.fold > summary { color: var(--ink); font-size: 1rem; font-weight: 700; }
+.pairlist { list-style: none; padding: 0; margin: 8px 0; }
+.pairlist li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 0; }
+.stepper { display: inline-flex; align-items: center; gap: 6px; }
+.stepper .btn { min-width: 44px; padding: 9px 0; font-size: 1.2rem; }
+.confirm { border: 2px solid var(--warn-ink); background: var(--warn-bg); border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
+#staleBar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--warn-bg); border-top: 2px solid var(--warn-ink);
+  padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: center;
+}
+#staleBar p { margin: 0; color: var(--warn-ink); font-weight: 600; font-size: 0.92rem; flex: 1 1 220px; max-width: 520px; }
+footer.foot { color: var(--muted); font-size: 0.9rem; padding: 0 6px; }
+footer.foot h2 { font-size: 1rem; color: var(--ink); margin-top: 14px; }
+footer.foot ul { padding-left: 1.2em; margin: 6px 0; }
+.print-only, .print-note { display: none; }
+.chlist { max-height: 15em; overflow-y: auto; }
+@media (min-width: 720px) {
+  .wrap { padding: 20px 20px 60px; }
+  .card { padding: 20px 22px; }
+  h1 { font-size: 1.9rem; }
+}
+@media print {
+  body { background: #fff; font-size: 11pt; padding: 0 !important; }
+  .noprint, .msg, .confirm, header.top, #inputs, footer.foot, #storeCard, #staleBar { display: none !important; }
+  body.print-blocked #result { display: none !important; }
+  body.print-blocked .print-note { display: block; font-size: 12pt; }
+  .print-only { display: block; }
+  .card { border: 0; padding: 0; margin: 0; }
+  .wrap { max-width: none; padding: 0; }
+  .table-wrap { overflow: visible; border: 0; }
+  .person { border: 0 !important; background: transparent; padding: 0; min-height: 0; min-width: 0; margin-right: 0.8em; color: #000; }
+  tr.swap-row { display: none; }
+  th, td, tbody tr:last-child > * { border: 1px solid #666; padding: 4px 8px; }
+  #printTitle { font-size: 16pt; font-weight: 700; margin: 0 0 2pt; }
+  h2.res-h { display: none; }
+  details.fold > summary { min-height: 0; margin: 8pt 0 3pt; }
+  details.fold > summary::before { content: none; }
+  tr { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div class="lang" role="group" data-i18n-aria="langAria" aria-label="言語">
+    <button type="button" id="langJa" lang="ja" aria-pressed="true">日本語</button>
+    <button type="button" id="langEn" lang="en" aria-pressed="false">English</button>
+  </div>
+  <h1 data-i18n="title">公平な当番表メーカー</h1>
+  <p class="lead" data-i18n="lead">PTA・少年スポーツ・自治会・サークルの当番係の方へ。メンバーと日程、都合の悪い日を入れると、回数をできるだけそろえ、同じ人が続きにくい当番表が数秒でできます。LINEに貼れる文面もコピーできます。</p>
+  <p class="sub" data-i18n="sub">無料・登録不要。入力は3分ほど。名前はこの端末の外に送られません。</p>
+  <div class="actions">
+    <button type="button" id="exampleBtn" class="btn" data-i18n="exampleBtn">例を見る</button>
+    <span class="hint" data-i18n="exampleHint">架空の8人・土曜6回の例を、見るだけで試せます。あなたの入力は変わりません。</span>
+  </div>
+</header>
+
+<main>
+<div id="inputs">
+
+<section class="card" aria-labelledby="h-members">
+  <h2 id="h-members"><span class="step">1</span><span data-i18n="s1Title">メンバー</span></h2>
+  <div class="field">
+    <label for="pasteBox" data-i18n="pasteLabel">名前をまとめて貼り付け（1行に1人）</label>
+    <textarea id="pasteBox" rows="4" autocomplete="off" spellcheck="false" data-i18n-ph="pastePh" placeholder="例:&#10;佐藤&#10;鈴木&#10;高橋"></textarea>
+  </div>
+  <div class="actions">
+    <button type="button" id="pasteAdd" class="btn">名簿に入れる</button>
+    <button type="button" id="pasteReplace" class="btn quiet" data-i18n="pasteReplaceBtn" hidden>いまの名簿と入れ替える</button>
+  </div>
+  <div id="pastePreview" class="confirm" hidden></div>
+  <p id="pasteMsg" class="msg" role="status"></p>
+  <p class="hint" data-i18n="privacyTip">子どもの名前を入れる必要はありません。保護者の名字や「1番さん」のような番号で使えます。</p>
+
+  <h3 id="memberCount">名簿（0人）</h3>
+  <p class="hint" data-i18n="listHelp">名前はここで直せます。直しても、その人の × と組は残ります。</p>
+  <div id="memberWarn" class="msg bad" role="alert"></div>
+  <ol id="memberList"></ol>
+  <div id="memberConfirm" class="confirm" hidden></div>
+  <div class="actions">
+    <button type="button" id="addMember" class="btn quiet" data-i18n="addMemberBtn">＋ 1人追加</button>
+  </div>
+  <div class="row">
+    <div class="field">
+      <label for="autoCount" data-i18n="autoLabel">人数だけ決めて番号で入れる</label>
+      <input type="number" id="autoCount" min="2" max="60" value="8" inputmode="numeric">
+    </div>
+    <button type="button" id="autoFill" class="btn quiet" data-i18n="autoBtn">1番さん〜を入れる</button>
+  </div>
+  <div id="autoConfirm" class="confirm" hidden></div>
+  <p id="autoMsg" class="msg" role="status"></p>
+</section>
+
+<section class="card" aria-labelledby="h-slots">
+  <h2 id="h-slots"><span class="step">2</span><span data-i18n="s2Title">日程</span></h2>
+  <div class="seg" role="radiogroup" aria-labelledby="h-slots">
+    <label><input type="radio" name="mode" id="modeDates" value="dates" checked><span data-i18n="modeDates">日付で作る</span></label>
+    <label><input type="radio" name="mode" id="modeCount" value="count"><span data-i18n="modeCount">回数だけ決める（第1回〜）</span></label>
+  </div>
+  <p class="hint" data-i18n="modeHint">切り替えても、それぞれの方式で付けた × は残ります。</p>
+
+  <div id="datesBox">
+    <fieldset>
+      <legend data-i18n="bulkLegend">期間と曜日でまとめて入れる</legend>
+      <div class="row">
+        <div class="field"><label for="startDate" data-i18n="startLabel">開始日</label><input type="date" id="startDate"></div>
+        <div class="field"><label for="endDate" data-i18n="endLabel">終了日</label><input type="date" id="endDate"></div>
+      </div>
+      <p id="wdLegend" class="strong" style="margin-top:10px" data-i18n="wdLegend">曜日（当番のある曜日を選ぶ）</p>
+      <div id="wdBox" class="wds" role="group" aria-labelledby="wdLegend"></div>
+      <button type="button" id="genDates" class="btn" data-i18n="genBtn">この条件の日をまとめて追加</button>
+      <p class="hint" data-i18n="holidayNote">祝日や行事の日は自動では除きません。追加した後、下の一覧から不要な日を1つずつ消してください。</p>
+    </fieldset>
+    <div class="row">
+      <div class="field"><label for="oneDate" data-i18n="oneLabel">1日ずつ追加</label><input type="date" id="oneDate"></div>
+      <button type="button" id="addDate" class="btn quiet" data-i18n="addDateBtn">この日を追加</button>
+    </div>
+    <p id="dateMsg" class="msg" role="status"></p>
+    <p id="dateCount" class="strong"></p>
+    <ul id="dateList" class="chips"></ul>
+    <div id="dateConfirm" class="confirm" hidden></div>
+    <button type="button" id="clearDates" class="btn quiet" data-i18n="clearDatesBtn" hidden>日程をすべて消す</button>
+  </div>
+
+  <div id="countBox" hidden>
+    <div class="field">
+      <label for="rounds" data-i18n="roundsLabel">回数（1〜120）</label>
+      <input type="number" id="rounds" min="1" max="120" value="6" inputmode="numeric">
+    </div>
+    <p class="hint" data-i18n="roundsHint">日付を決めずに「第1回、第2回…」の順番だけを作ります。</p>
+  </div>
+</section>
+
+<section class="card" aria-labelledby="h-per">
+  <h2 id="h-per"><span class="step">3</span><span data-i18n="s3Title">1回あたりの当番の人数</span></h2>
+  <div class="field">
+    <label for="perSlot" data-i18n="perLabel">1回に何人で当番をしますか（1〜10）</label>
+    <span class="stepper">
+      <button type="button" id="perMinus" class="btn quiet" data-i18n-aria="perMinus" aria-label="1人減らす">－</button>
+      <input type="number" id="perSlot" min="1" max="10" value="2" inputmode="numeric">
+      <button type="button" id="perPlus" class="btn quiet" data-i18n-aria="perPlus" aria-label="1人増やす">＋</button>
+    </span>
+  </div>
+</section>
+
+<section class="card" aria-labelledby="h-unavail">
+  <h2 id="h-unavail"><span class="step">4</span><span data-i18n="s4Title">都合の悪い日</span></h2>
+  <p data-i18n="unavailHelp">メンバーを選んでから、都合の悪い日をタップして × を付けます。なければ飛ばしてかまいません。</p>
+  <p class="hint" data-i18n="unavailPrivacy">× は係の画面だけに出ます。印刷・コピーの文面・CSV には入りません。</p>
+  <p id="unavailEmpty" class="hint" data-i18n="unavailEmpty">先にメンバーと日程を入れると、ここで選べます。</p>
+  <div id="unavailBody" hidden>
+    <p class="strong" data-i18n="unavailStep1">① メンバーを選ぶ</p>
+    <div id="unavailMembers" class="chips"></div>
+    <p id="unavailWho" class="strong"></p>
+    <div id="unavailDates" class="chips"></div>
+    <details id="matrixDetails">
+      <summary data-i18n="matrixSummary">全員分を表で見る・直す</summary>
+      <p class="hint" data-i18n="matrixHint">マスをタップすると × が付きます。表は横にスクロールできます。</p>
+      <div class="table-wrap"><table id="matrix"></table></div>
+    </details>
+  </div>
+</section>
+
+<section class="card" aria-labelledby="h-pairs">
+  <h2 id="h-pairs"><span class="step">5</span><span data-i18n="s5Title">組の希望（任意）</span></h2>
+  <p class="hint" data-i18n="pairsHelp">「同じ回に入れない」2人、「同じ回にしたい」2人がいれば指定します（それぞれ5組まで）。なければ飛ばしてかまいません。この希望も、印刷・コピーの文面・CSV には入りません。</p>
+  <div class="row">
+    <div class="field"><label for="pairType" data-i18n="pairTypeLabel">希望</label>
+      <select id="pairType">
+        <option value="apart" data-i18n="pairApart">同じ回に入れない</option>
+        <option value="together" data-i18n="pairTogether">同じ回にしたい</option>
+      </select>
+    </div>
+    <div class="field"><label for="pairA" data-i18n="pairALabel">1人目</label><select id="pairA"></select></div>
+    <div class="field"><label for="pairB" data-i18n="pairBLabel">2人目</label><select id="pairB"></select></div>
+    <button type="button" id="addPair" class="btn quiet" data-i18n="addPairBtn">この組を追加</button>
+  </div>
+  <p id="pairMsg" class="msg" role="status"></p>
+  <ul id="pairList" class="pairlist"></ul>
+  <div id="pairWarn" class="alert warn" role="status" hidden></div>
+</section>
+
+<section class="card" data-i18n-aria="makeAria" aria-label="当番表を作る">
+  <div id="inputErrors" class="msg bad" role="alert"></div>
+  <div class="actions">
+    <button type="button" id="makeBtn" class="btn primary big">当番表を作る</button>
+    <button type="button" id="freshBtn" class="btn quiet" data-i18n="freshBtn" hidden>最初から作り直す</button>
+  </div>
+  <div id="makeConfirm" class="confirm" hidden></div>
+  <p id="makeHint" class="hint"></p>
+  <p id="makeMsg" class="msg" role="status"></p>
+</section>
+
+</div><!-- /inputs -->
+
+<section class="card" id="result" aria-labelledby="h-result" hidden>
+  <div id="exampleBanner" class="example-banner" hidden>
+    <strong data-i18n="exBanner">これは例です。あなたの入力ではありません。</strong>
+    <p id="exampleCond"></p>
+    <p class="noprint" data-i18n="exNote">例は見るだけです。コピー・CSV・印刷はできません。入力欄を操作すると、例は閉じます。</p>
+    <button type="button" id="exampleClose" class="btn noprint" data-i18n="exClose">例を閉じる</button>
+  </div>
+  <div class="print-only">
+    <p id="printTitle"></p>
+    <p id="printRange"></p>
+    <p id="printCount"></p>
+  </div>
+  <h2 id="h-result" class="res-h" tabindex="-1" data-i18n="resTitle">当番表</h2>
+  <div id="summary" class="noprint"></div>
+  <div class="actions noprint" id="resultActions">
+    <button type="button" id="anotherBtn" class="btn" data-i18n="anotherBtn">別の案を出す</button>
+    <button type="button" id="undoBtn" class="btn quiet" data-i18n="undoBtn" hidden>前の表に戻す</button>
+    <button type="button" id="toExport" class="btn quiet" data-i18n="toExportBtn">コピー・印刷へ進む</button>
+  </div>
+  <div id="resultConfirm" class="confirm noprint" hidden></div>
+  <p id="anotherMsg" class="msg noprint" role="status"></p>
+
+  <div id="staffBox" class="staff noprint">
+    <h3 data-i18n="staffTitle">係だけに見える情報（印刷・コピー・CSV には入りません）</h3>
+    <div id="changesBox" hidden></div>
+    <div id="staffBody"></div>
+    <dl id="stats" class="stats"></dl>
+  </div>
+
+  <p id="foldNote" class="msg noprint" hidden data-i18n="foldNote">表が長いので折りたたんでいます。「＋ 日程順」「＋ 人ごと」を押すと開きます。</p>
+  <details id="byDateBox" class="fold" open>
+    <summary><span><span data-i18n="byDateTitle">日程順</span><span id="byDateN"></span></span></summary>
+    <p id="swapHint" class="hint noprint" data-i18n="swapHint">名前をタップすると、ほかの人と当番日を交代できます。点線の枠は、手で入れ替えた所です。</p>
+    <div class="table-wrap"><table id="scheduleTable"></table></div>
+  </details>
+  <details id="byPersonBox" class="fold" open>
+    <summary><span><span data-i18n="byPersonTitle">人ごと（自分の当番日を探す）</span><span id="byPersonN"></span></span></summary>
+    <div class="table-wrap"><table id="memberTable"></table></div>
+  </details>
+
+  <div class="noprint" id="exportBox">
+    <h3 data-i18n="exportTitle">コピー・印刷</h3>
+    <p class="hint" data-i18n="exportHelp">配るものに入るのは、当番表と各自の回数だけです。× や組の希望は入りません。</p>
+    <div class="field">
+      <label for="rosterTitle" data-i18n="titleLabel">当番の名前（任意。文面と印刷の先頭に入ります）</label>
+      <input type="text" id="rosterTitle" maxlength="40" autocomplete="off" data-i18n-ph="titlePh" placeholder="例: 校庭開放の当番">
+    </div>
+    <div class="actions">
+      <button type="button" id="copyByDate" class="btn primary" data-i18n="copyByDate">日程順の文面をコピー</button>
+      <button type="button" id="copyByPerson" class="btn" data-i18n="copyByPerson">人ごとの文面をコピー</button>
+      <button type="button" id="copyCsv" class="btn" data-i18n="copyCsv">CSVをコピー</button>
+      <button type="button" id="saveCsv" class="btn quiet" data-i18n="saveCsv">CSVファイルを保存</button>
+      <button type="button" id="printBtn" class="btn quiet" data-i18n="printBtn">印刷する</button>
+    </div>
+    <p id="exportNote" class="msg bad" role="alert" hidden></p>
+    <p id="copyMsg" class="msg" role="status"></p>
+    <div class="field">
+      <label for="outText" data-i18n="outLabel">コピーされる文面（LINEなどに貼れます）</label>
+      <textarea id="outText" rows="9" readonly></textarea>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="storeCard" aria-labelledby="h-store">
+  <h2 id="h-store" data-i18n="storeTitle">保存と消去</h2>
+  <p data-i18n="storeText">入力した内容は、この端末のこのブラウザの中だけに保存されます（次に開いたとき続きから使えます）。どこにも送信されません。保存できる当番表は1つです。家族や職場と共用の端末では、使い終わったら下のボタンで消してください。</p>
+  <button type="button" id="clearBtn" class="btn danger" data-i18n="clearBtn">入力と当番表をすべて消す</button>
+  <div id="clearConfirm" class="confirm" hidden></div>
+  <p id="clearMsg" class="msg ok" role="status"></p>
+</section>
+</main>
+<p id="printNote" class="print-note"></p>
+
+<footer class="foot">
+  <h2 data-i18n="footAboutTitle">この道具について</h2>
+  <ul>
+    <li data-i18n="footFree">無料・登録不要です。広告や解析の仕組みは入っていません。</li>
+    <li data-i18n="footLocal">名前や日程はこの端末の中だけで処理され、外部には送信されません。保存先はこのブラウザだけです。</li>
+    <li data-i18n="footHost">このページの配信には GitHub Pages を使っています。GitHub の説明では、配信元はページを開いた端末の IP アドレスを記録します。入力した内容は、どこにも送られません。</li>
+    <li data-i18n="footAi">この道具は AI が作りました。</li>
+  </ul>
+  <h2 data-i18n="footLimitsTitle">この道具の限界</h2>
+  <ul>
+    <li data-i18n="footLimit1">乱数を使って多くの案を試し、評価の良いものを選ぶ方式です。条件が厳しいときは、もっと良い組み合わせを見落とすことがあります。回数の差や連続が残るときは、結果にそのまま表示します。</li>
+    <li data-i18n="footLimit2">「間隔」は回の順番で数えます。日付の間が何日あくかは見ていません。祝日も自動では除きません。</li>
+    <li data-i18n="footLimit3">経験の差、学年、送り迎えの都合などは考慮しません。できた表は当番係の方が目で確かめ、必要なら名前をタップして直してください。</li>
+    <li data-i18n="footLimit4">メンバーは60人、日程は120回までです。保存できる当番表は1つです。</li>
+    <li data-i18n="footLimit5">内容の確認は、AIによる自動テストと別のAIによる検品までです。人による確認や、実際のスマートフォンでの確認はしていません。</li>
+  </ul>
+  <p data-i18n="footChecked">最終確認日: 2026年12月31日</p>
+</footer>
+
+</div>
+
+<div id="staleBar" class="noprint" hidden>
+  <p id="staleText"></p>
+  <button type="button" id="staleFix" class="btn primary" data-i18n="fixBtn">当番表を直す（変更を最小に）</button>
+</div>
+
+<script>
+(function () {
+'use strict';
+
+/* =====================================================================
+   1. 割り当ての中心（純粋関数）
+   ===================================================================== */
+
+// 種から決まる乱数（同じ種なら同じ並び）
+function mulberry32(seed) {
+  var a = seed >>> 0;
+  return function () {
+    a = (a + 0x6D2B79F5) >>> 0;
+    var t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// problem = { members: 人数 or 名前の配列, slots: 回数 or 配列, perSlot,
+//             unavailable: [[人, 回], ...], pairs: [[人, 人], ...]（同じ回に入れない）, together: [[人, 人], ...]（同じ回にしたい） }
+function normalizeProblem(problem) {
+  var M = typeof problem.members === 'number' ? problem.members : (problem.members || []).length;
+  var S = typeof problem.slots === 'number' ? problem.slots : (problem.slots || []).length;
+  M = Math.max(0, Math.floor(M)); S = Math.max(0, Math.floor(S));
+  var k = Math.max(1, Math.floor(problem.perSlot || 1));
+  var avail = new Uint8Array(S * M), s, m;
+  avail.fill(1);
+  (problem.unavailable || []).forEach(function (u) {
+    if (u[0] >= 0 && u[0] < M && u[1] >= 0 && u[1] < S) avail[u[1] * M + u[0]] = 0;
+  });
+  var pairMat = null, pairs = [];
+  (problem.pairs || []).forEach(function (p) {
+    var a = p[0], b = p[1];
+    if (!(a >= 0 && a < M && b >= 0 && b < M) || a === b) return;
+    if (!pairMat) pairMat = new Uint8Array(M * M);
+    if (pairMat[a * M + b]) return;
+    pairMat[a * M + b] = 1; pairMat[b * M + a] = 1;
+    pairs.push([a, b]);
+  });
+  var togMat = null, togPairs = [], partners = [], hasTog = new Uint8Array(M);
+  for (m = 0; m < M; m++) partners.push([]);
+  (problem.together || []).forEach(function (p) {
+    var a = p[0], b = p[1];
+    if (!(a >= 0 && a < M && b >= 0 && b < M) || a === b) return;
+    if (pairMat && pairMat[a * M + b]) return;          // 「入れない」と重なるときは「入れない」を優先
+    if (!togMat) togMat = new Uint8Array(M * M);
+    if (togMat[a * M + b]) return;
+    togMat[a * M + b] = 1; togMat[b * M + a] = 1;
+    togPairs.push([a, b]); partners[a].push(b); partners[b].push(a); hasTog[a] = 1; hasTog[b] = 1;
+  });
+  var availInSlot = new Int32Array(S), availCount = new Int32Array(M), cap = new Int32Array(S);
+  var F = 0, totalAvail = 0;
+  for (s = 0; s < S; s++) {
+    for (m = 0; m < M; m++) if (avail[s * M + m]) { availInSlot[s]++; availCount[m]++; totalAvail++; }
+    cap[s] = Math.min(k, availInSlot[s]);
+    F += cap[s];
+  }
+  // 「同じ回にしたい」相手がいる人は、相手も入れる回だけを「入りやすい回」として数える
+  var joint = avail, jointCount = availCount;
+  if (togMat) {
+    joint = avail.slice(); jointCount = new Int32Array(M);
+    for (s = 0; s < S; s++) for (m = 0; m < M; m++) {
+      if (!avail[s * M + m]) continue;
+      var ok = true;
+      for (var q = 0; q < partners[m].length; q++) if (!avail[s * M + partners[m][q]]) ok = false;
+      if (ok) jointCount[m]++; else joint[s * M + m] = 0;
+    }
+  }
+  // 1回1人のときは「同じ回にしたい」を満たせない。解く側では使わず、結果の報告（evalTog…）にだけ使う
+  var evalTogMat = togMat, evalPartners = partners, togActive = k >= 2 && !!togMat;
+  if (!togActive) {
+    togMat = null; togPairs = []; hasTog = new Uint8Array(M); joint = avail; jointCount = availCount;
+    partners = partners.map(function () { return []; });
+  }
+  return {
+    M: M, S: S, k: k, avail: avail, pairMat: pairMat, pairs: pairs,
+    togMat: togMat, togPairs: togPairs, partners: partners, hasTog: hasTog, joint: joint, jointCount: jointCount,
+    evalTogMat: evalTogMat, evalPartners: evalPartners, togActive: togActive,
+    availInSlot: availInSlot, availCount: availCount, cap: cap, F: F, totalAvail: totalAvail,
+    G: Math.max(1, Math.floor(M / k))   // 全員が順番に回るときの理想の間隔
+  };
+}
+
+// 間隔の罰点: 連続(間隔1)は大きく、理想より短い間隔は短いほど大きく
+function gapPenalty(g, G) {
+  var p = g === 1 ? 1e4 : 0;
+  if (g < G) { var r = (G - g) / G; p += r * r; }
+  return p;
+}
+function listCost(list, G) {
+  var c = 0;
+  for (var i = 1; i < list.length; i++) c += gapPenalty(list[i] - list[i - 1], G);
+  return c;
+}
+// list から removeS を除き addS を足したときの罰点（-1 は「なし」）
+function listCostReplace(list, removeS, addS, G) {
+  var c = 0, prev = -1, inserted = addS < 0;
+  for (var i = 0; i < list.length; i++) {
+    var v = list[i];
+    if (v === removeS) continue;
+    if (!inserted && addS < v) {
+      if (prev >= 0) c += gapPenalty(addS - prev, G);
+      prev = addS; inserted = true;
+    }
+    if (prev >= 0) c += gapPenalty(v - prev, G);
+    prev = v;
+  }
+  if (!inserted && prev >= 0) c += gapPenalty(addS - prev, G);
+  return c;
+}
+
+// 評価の内訳を作る（解く側と画面の両方で使う）
+function evaluateP(P, sched) {
+  var M = P.M, S = P.S, k = P.k, G = P.G;
+  var counts = new Array(M).fill(0), last = new Array(M).fill(-1);
+  var filled = 0, consecutive = 0, minGap = null, gapCost = 0, shortageTotal = 0, repeatPartners = 0;
+  var shortage = [], pairViolations = [], unavailableViolations = [], consecutiveList = [], togetherMisses = [];
+  var together = new Uint16Array(M * M);   // 同じ2人が一緒になった回数（同じ顔ぶれの繰り返しを数える）
+  for (var s = 0; s < S; s++) {
+    var row = sched[s] || [];
+    var seen = {}, n = 0;
+    for (var i = 0; i < row.length; i++) {
+      var m = row[i];
+      if (!(m >= 0 && m < M) || seen[m]) continue;
+      seen[m] = 1; n++; counts[m]++; filled++;
+      if (!P.avail[s * M + m]) unavailableViolations.push({ slot: s, member: m });
+      if (last[m] >= 0) {
+        var g = s - last[m];
+        if (minGap === null || g < minGap) minGap = g;
+        if (g === 1) { consecutive++; consecutiveList.push({ member: m, slot: s }); }
+        if (g < G) { var r = (G - g) / G; gapCost += r * r; }
+      }
+      last[m] = s;
+      for (var j = 0; j < i; j++) {
+        var o = row[j];
+        if (!(o >= 0 && o < M) || o === m) continue;
+        if (P.pairMat && P.pairMat[m * M + o]) pairViolations.push({ slot: s, a: o, b: m });
+        if (P.evalTogMat && P.evalTogMat[m * M + o]) continue;
+        var tk = m < o ? m * M + o : o * M + m;
+        if (together[tk]++ > 0) repeatPartners++;
+      }
+    }
+    if (P.evalTogMat) {
+      for (var x = 0; x < row.length; x++) {
+        var ps = P.evalPartners[row[x]] || [];
+        for (var y = 0; y < ps.length; y++) if (!seen[ps[y]]) togetherMisses.push({ slot: s, member: row[x], partner: ps[y] });
+      }
+    }
+    if (k - n > 0) { shortage.push({ slot: s, missing: k - n, available: P.availInSlot[s] }); shortageTotal += k - n; }
+  }
+  var minCount = 0, maxCount = 0, sumSq = 0;
+  if (M > 0) {
+    minCount = Infinity; maxCount = -Infinity;
+    var mean = filled / M;
+    for (var q = 0; q < M; q++) {
+      if (counts[q] < minCount) minCount = counts[q];
+      if (counts[q] > maxCount) maxCount = counts[q];
+      sumSq += (counts[q] - mean) * (counts[q] - mean);
+    }
+  }
+  var diff = maxCount - minCount;
+  var idealMin = M > 0 ? Math.floor(filled / M) : 0, idealMax = M > 0 ? Math.ceil(filled / M) : 0;
+  var gc = Math.round(gapCost * 1000) / 1000;
+  return {
+    totalSeats: S * k, filled: filled,
+    counts: counts, minCount: minCount, maxCount: maxCount, diff: diff,
+    idealMin: idealMin, idealMax: idealMax, idealDiff: idealMax - idealMin,
+    availCounts: Array.prototype.slice.call(P.availCount),
+    minGap: minGap, idealGap: G, consecutive: consecutive, consecutiveList: consecutiveList, gapCost: gc,
+    shortage: shortage, shortageTotal: shortageTotal,
+    pairViolations: pairViolations, togetherMisses: togetherMisses, unavailableViolations: unavailableViolations, repeatPartners: repeatPartners,
+    // 小さいほど良い。比較は rank の辞書順、score は目安の合計点
+    rank: [unavailableViolations.length, shortageTotal, pairViolations.length, P.togActive ? togetherMisses.length : 0, diff, sumSq, consecutive, gapCost, repeatPartners],
+    score: unavailableViolations.length * 1e9 + shortageTotal * 1e7 + pairViolations.length * 1e5 + (P.togActive ? togetherMisses.length * 1e4 : 0) + diff * 1e3 + consecutive * 10 + gc
+  };
+}
+function rankLess(a, b) {
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] < b[i] - 1e-9) return true;
+    if (a[i] > b[i] + 1e-9) return false;
+  }
+  return false;
+}
+function apartHit(P, c, row) {
+  if (!P.pairMat) return false;
+  for (var i = 0; i < row.length; i++) if (P.pairMat[c * P.M + row[i]]) return true;
+  return false;
+}
+// 「同じ回にしたい」相手がいる人を回 s に入れるときの加減点
+function togPenalty(P, c, row, s, seatsLeft) {
+  var ps = P.partners[c], pen = 0;
+  for (var i = 0; i < ps.length; i++) {
+    var p = ps[i];
+    if (row.indexOf(p) >= 0) pen -= 100;                                            // 相手がもう入っている → 一緒に入れる
+    else if (P.avail[s * P.M + p] && seatsLeft >= 2 && !apartHit(P, p, row)) pen += 0; // 相手も続けて入れられる
+    else pen += 50;                                                                  // 片方だけになる → できるだけ避ける
+  }
+  return pen;
+}
+
+// 乱数つきの貪欲法で1案を作る
+function greedy(P, rng, w) {
+  var M = P.M, S = P.S, avail = P.avail, G = P.G;
+  var count = new Int32Array(M), last = new Int32Array(M).fill(-100000);
+  var remaining = Int32Array.from(P.jointCount);
+  var demand = P.F, supply = P.totalAvail;
+  var key = new Float64Array(M);
+  var sched = new Array(S);
+  for (var s = 0; s < S; s++) {
+    var base = s * M, rate = supply > 0 ? demand / supply : 0;
+    var cands = [], row = [];
+    for (var m = 0; m < M; m++) {
+      if (!avail[base + m]) continue;
+      var gap = s - last[m], pen = 0;
+      if (gap === 1) pen = w.adj; else if (gap < G) pen = w.short * (G - gap) / G;
+      // 「今の回数 ＋ 残りの入れる回数 × 平均の当たりやすさ」が小さい人ほど先に入れる
+      key[m] = count[m] + remaining[m] * rate + pen + rng() * w.jitter;
+      cands.push(m);
+    }
+    var need = P.cap[s];
+    while (row.length < need) {
+      var best = -1, bestKey = Infinity, seatsLeft = need - row.length;
+      for (var j = 0; j < cands.length; j++) {
+        var c = cands[j];
+        if (c < 0) continue;
+        var kk = key[c];
+        if (P.pairMat && apartHit(P, c, row)) kk += 1000;
+        if (P.togMat && P.hasTog[c]) kk += togPenalty(P, c, row, s, seatsLeft);
+        if (kk < bestKey) { bestKey = kk; best = j; }
+      }
+      if (best < 0) break;
+      var pick = cands[best]; cands[best] = -1;
+      row.push(pick); count[pick]++; last[pick] = s;
+    }
+    for (var m2 = 0; m2 < M; m2++) if (P.joint[base + m2]) remaining[m2]--;
+    demand -= need; supply -= P.availInSlot[s];
+    sched[s] = row;
+  }
+  return sched;
+}
+
+function makeState(P, sched) {
+  var M = P.M, has = new Uint8Array(P.S * M), slotsOf = [], count = new Int32Array(M);
+  for (var m = 0; m < M; m++) slotsOf.push([]);
+  for (var s = 0; s < P.S; s++) {
+    for (var i = 0; i < sched[s].length; i++) { var x = sched[s][i]; has[s * M + x] = 1; slotsOf[x].push(s); count[x]++; }
+  }
+  return { sched: sched, has: has, slotsOf: slotsOf, count: count, lock: null };
+}
+function cloneState(P, st) {
+  var c = makeState(P, st.sched.map(function (r) { return r.slice(); }));
+  c.lock = st.lock;
+  return c;
+}
+function diffOf(count) {
+  if (!count.length) return 0;
+  var mn = Infinity, mx = -Infinity;
+  for (var i = 0; i < count.length; i++) { if (count[i] < mn) mn = count[i]; if (count[i] > mx) mx = count[i]; }
+  return mx - mn;
+}
+// 回 s の担当 a を b に入れ替える
+function replaceIn(P, st, s, a, b) {
+  var M = P.M, row = st.sched[s];
+  row[row.indexOf(a)] = b;
+  st.has[s * M + a] = 0; st.has[s * M + b] = 1;
+  var la = st.slotsOf[a]; la.splice(la.indexOf(s), 1);
+  var lb = st.slotsOf[b], i = 0;
+  while (i < lb.length && lb[i] < s) i++;
+  lb.splice(i, 0, s);
+  st.count[a]--; st.count[b]++;
+}
+// 回 s に b を入れても「同じ回に入れない組」にならないか（except は出ていく人）
+function pairFree(P, st, b, s, except) {
+  if (!P.pairMat) return true;
+  var row = st.sched[s], M = P.M;
+  for (var i = 0; i < row.length; i++) if (row[i] !== except && P.pairMat[b * M + row[i]]) return false;
+  return true;
+}
+
+// 回数の公平: 回数が多い人から少ない人へ、入れ替えの連鎖（道）を探して1回ずつ移す。
+// stopDiff: 最大と最小の差がこの値以下になったら止める（省略時は、動かせる所がなくなるまで）。
+// 手で決めた枠（st.lock）と「同じ回にしたい」相手がいる人の枠は動かさない。
+function balance(P, st, stopDiff) {
+  var M = P.M, avail = P.avail, has = st.has, count = st.count, G = P.G, lock = st.lock;
+  if (M < 2) return;
+  var stop = stopDiff == null ? 1 : Math.max(1, stopDiff);
+  var visited = new Uint8Array(M), done = new Uint8Array(M), parent = new Int32Array(M), queue = new Int32Array(M);
+  var guard = 4 * P.F + 100;
+  while (guard-- > 0) {
+    var mn = Infinity, mx = -Infinity, m;
+    for (m = 0; m < M; m++) { if (count[m] < mn) mn = count[m]; if (count[m] > mx) mx = count[m]; }
+    if (mx - mn <= stop) return;
+    var order = [];
+    for (m = 0; m < M; m++) if (count[m] >= mn + 2) order.push(m);
+    order.sort(function (a, b) { return count[b] - count[a] || a - b; });
+    done.fill(0);
+    var applied = false;
+    for (var oi = 0; oi < order.length && !applied; oi++) {
+      var u = order[oi];
+      if (done[u]) continue;
+      visited.fill(0); visited[u] = 1; parent[u] = -1;
+      var qh = 0, qt = 0, target = -1, limit = count[u] - 2;
+      queue[qt++] = u;
+      while (qh < qt) {
+        var a = queue[qh++];
+        if (P.hasTog[a]) continue;
+        var la = st.slotsOf[a];
+        for (var i = 0; i < la.length; i++) {
+          var base = la[i] * M;
+          if (lock && lock[base + a]) continue;
+          for (var b = 0; b < M; b++) {
+            if (visited[b] || !avail[base + b] || has[base + b] || P.hasTog[b]) continue;
+            if (P.pairMat && !pairFree(P, st, b, la[i], a)) continue;
+            visited[b] = 1; parent[b] = a; queue[qt++] = b;
+            if (count[b] <= limit && (target < 0 || count[b] < count[target])) target = b;
+          }
+        }
+        if (target >= 0 && count[target] === mn) break;
+      }
+      if (target < 0) { for (var qi = 0; qi < qt; qi++) done[queue[qi]] = 1; continue; }
+      var path = [];
+      for (var v = target; v >= 0; v = parent[v]) path.push(v);
+      path.reverse();
+      var chosen = [], used = {}, ok = true;
+      for (var pi = 0; pi + 1 < path.length; pi++) {
+        var pa = path[pi], pb = path[pi + 1], lpa = st.slotsOf[pa], bestS = -1, bestC = Infinity;
+        for (var li = 0; li < lpa.length; li++) {
+          var s = lpa[li];
+          if (!avail[s * M + pb] || has[s * M + pb] || used[s] || (lock && lock[s * M + pa])) continue;
+          if (P.pairMat && !pairFree(P, st, pb, s, pa)) continue;
+          var c = listCostReplace(st.slotsOf[pb], -1, s, G) + listCostReplace(lpa, s, -1, G);
+          if (c < bestC) { bestC = c; bestS = s; }
+        }
+        if (bestS < 0) { ok = false; break; }
+        chosen.push(bestS); used[bestS] = 1;
+      }
+      if (!ok) { done[u] = 1; continue; }
+      for (var ci = 0; ci < chosen.length; ci++) replaceIn(P, st, chosen[ci], path[ci], path[ci + 1]);
+      applied = true;
+    }
+    if (!applied) return;
+  }
+}
+
+// 間隔の仕上げ: 回数を変えずに、2つの回のあいだで担当を交換して間隔を広げる
+function polish(P, st, budget) {
+  var M = P.M, S = P.S, G = P.G, avail = P.avail, has = st.has, slotsOf = st.slotsOf, sched = st.sched, lock = st.lock;
+  if (S < 2 || M < 2) return;
+  var evals = 0, improved = true, rounds = 0;
+  while (improved && evals < budget && rounds++ < 30) {
+    improved = false;
+    for (var m = 0; m < M && evals < budget; m++) {
+      if (P.hasTog[m]) continue;
+      var list = slotsOf[m];
+      for (var i = 0; i < list.length && evals < budget; i++) {
+        var s = list[i];
+        if (lock && lock[s * M + m]) continue;
+        var gp = i > 0 ? s - list[i - 1] : G, gn = i + 1 < list.length ? list[i + 1] - s : G;
+        if (gp >= G && gn >= G) continue;
+        var curM = listCost(list, G), bestDelta = -1e-9, bestT = -1, bestB = -1;
+        for (var t = 0; t < S; t++) {
+          if (t === s || !avail[t * M + m] || has[t * M + m]) continue;
+          var dM = listCostReplace(list, s, t, G) - curM; evals++;
+          if (dM >= 0) continue;
+          var rowT = sched[t];
+          for (var j = 0; j < rowT.length; j++) {
+            var b = rowT[j];
+            if (!avail[s * M + b] || has[s * M + b] || P.hasTog[b] || (lock && lock[t * M + b])) continue;
+            if (P.pairMat && (!pairFree(P, st, b, s, m) || !pairFree(P, st, m, t, b))) continue;
+            var lb = slotsOf[b];
+            var dB = listCostReplace(lb, t, s, G) - listCost(lb, G); evals++;
+            if (dM + dB < bestDelta) { bestDelta = dM + dB; bestT = t; bestB = b; }
+          }
+        }
+        if (bestT >= 0) {
+          replaceIn(P, st, s, m, bestB);
+          replaceIn(P, st, bestT, bestB, m);
+          improved = true; list = slotsOf[m]; i = -1;
+        }
+      }
+    }
+  }
+}
+
+function autoTries(P) {
+  var work = P.S * P.M * (2 + P.k) + 1;
+  return Math.max(24, Math.min(300, Math.floor(4e6 / work)));
+}
+function sortedRows(sched) {
+  return sched.map(function (row) { return row.slice().sort(function (a, b) { return a - b; }); });
+}
+
+// 当番を最初から割り当てる。opts = { seed: 乱数の種, tries: 試す回数（省略可） }
+function assign(problem, opts) {
+  opts = opts || {};
+  var P = normalizeProblem(problem);
+  var seed = opts.seed == null ? 1 : (Number(opts.seed) >>> 0);
+  var rng = mulberry32(seed);
+  var tries = opts.tries > 0 ? Math.floor(opts.tries) : autoTries(P);
+  var adjW = [1.5, 0.8, 3];
+  var best = null, bestRank = null;
+  var small = P.S * P.M * P.k <= 4000;   // 小さい問題は、どの案も間隔の仕上げまでしてから比べる
+  for (var i = 0; i < tries; i++) {
+    var w = { adj: adjW[i % 3], short: 0.3 + rng() * 0.9, jitter: 0.05 + rng() * 0.9 };
+    var st = makeState(P, greedy(P, rng, w));
+    balance(P, st);
+    if (small) polish(P, st, 20000);
+    var ev = evaluateP(P, st.sched);
+    if (!best || rankLess(ev.rank, bestRank)) { best = st; bestRank = ev.rank; }
+  }
+  if (!best) best = makeState(P, []);
+  polish(P, best, 300000);
+  var schedule = sortedRows(best.sched);
+  return { schedule: schedule, breakdown: evaluateP(P, schedule), seed: seed, tries: tries };
+}
+function evaluate(problem, schedule) { return evaluateP(normalizeProblem(problem), schedule); }
+
+// 「同じ回にしたい」2人が別々の回にいるとき、ほかの人と回を交換して同じ回に寄せる（回数は変えない）
+function togetherRepair(P, st) {
+  var M = P.M, avail = P.avail, has = st.has, lock = st.lock;
+  var free = function (s, x) { return !(lock && lock[s * M + x]); };
+  P.togPairs.forEach(function (pr) {
+    for (var dir = 0; dir < 2; dir++) {
+      var a = pr[dir], b = pr[1 - dir];
+      st.slotsOf[a].slice().forEach(function (s) {
+        if (!has[s * M + a] || has[s * M + b] || !avail[s * M + b]) return;
+        var Sb = st.slotsOf[b].filter(function (x) { return !has[x * M + a]; });
+        for (var ti = 0; ti < Sb.length; ti++) {
+          var t = Sb[ti];
+          if (!free(t, b)) continue;
+          var row = st.sched[s];
+          for (var ci = 0; ci < row.length; ci++) {
+            var c = row[ci];
+            if (c === a || P.hasTog[c] || !free(s, c) || !avail[t * M + c] || has[t * M + c]) continue;
+            if (!pairFree(P, st, b, s, c) || !pairFree(P, st, c, t, b)) continue;
+            replaceIn(P, st, s, c, b);   // 回 s: c → b
+            replaceIn(P, st, t, b, c);   // 回 t: b → c
+            return;
+          }
+        }
+      });
+    }
+  });
+}
+// 空いた枠を埋める: 回数の少ない人から。同じ回数なら間隔の広い人を選ぶ
+function fillVacancies(P, st, rng, jitter) {
+  var M = P.M, S = P.S, G = P.G;
+  for (var s = 0; s < S; s++) {
+    var row = st.sched[s];
+    while (row.length < P.cap[s]) {
+      var best = -1, bestKey = Infinity;
+      for (var m = 0; m < M; m++) {
+        if (!P.avail[s * M + m] || st.has[s * M + m]) continue;
+        var list = st.slotsOf[m], d = Infinity;
+        for (var i = 0; i < list.length; i++) { var dd = Math.abs(list[i] - s); if (dd < d) d = dd; }
+        var key = st.count[m] + (d === 1 ? 0.6 : d < G ? 0.3 * (G - d) / G : 0) + rng() * jitter;
+        if (apartHit(P, m, row)) key += 1000;
+        if (P.hasTog[m]) { var ps = P.partners[m]; for (var q = 0; q < ps.length; q++) key += row.indexOf(ps[q]) >= 0 ? -0.5 : 50; }
+        if (key < bestKey) { bestKey = key; best = m; }
+      }
+      if (best < 0) break;
+      row.push(best); st.has[s * M + best] = 1;
+      var lb = st.slotsOf[best], j = 0;
+      while (j < lb.length && lb[j] < s) j++;
+      lb.splice(j, 0, s);
+      st.count[best]++;
+    }
+  }
+}
+
+// 前の表をもとに、変更を最小にして作り直す。
+// prev = { schedule: [[人, ...], ...]（新しい問題の番号で。いない人・回は省く）, locked: [[人, 回], ...]（手で決めた枠） }
+// opts = { seed, targetDiff: 前の表での回数の差（これより広がった分だけ動かす） }
+function reassign(problem, prev, opts) {
+  opts = opts || {}; prev = prev || {};
+  var P = normalizeProblem(problem), M = P.M, S = P.S, k = P.k;
+  var seed = opts.seed == null ? 1 : (Number(opts.seed) >>> 0), rng = mulberry32(seed);
+  var tries = opts.tries > 0 ? Math.floor(opts.tries) : Math.max(8, Math.min(40, Math.floor(1e6 / (S * M * (2 + k) + 1))));
+  var prevRows = [], s;
+  for (s = 0; s < S; s++) {
+    var src = (prev.schedule && prev.schedule[s]) || [], clean = [];
+    for (var i = 0; i < src.length; i++) {
+      var pm = src[i];
+      if (pm >= 0 && pm < M && Math.floor(pm) === pm && clean.indexOf(pm) < 0) clean.push(pm);
+    }
+    prevRows.push(clean);
+  }
+  var lockIn = new Uint8Array(S * M);
+  (prev.locked || []).forEach(function (x) {
+    if (x[1] >= 0 && x[1] < S && prevRows[x[1]].indexOf(x[0]) >= 0) lockIn[x[1] * M + x[0]] = 1;
+  });
+  var targetIn = opts.targetDiff > 0 ? Math.floor(opts.targetDiff) : 0;
+  var best = null;
+  var oneTry = function () {
+    var dropped = [], lock = lockIn.slice(), rows = [], count = new Int32Array(M);
+    // 1) 都合の悪い日に当たる枠を外す
+    prevRows.forEach(function (row, si) {
+      rows.push(row.filter(function (x) {
+        if (P.avail[si * M + x]) { count[x]++; return true; }
+        if (lock[si * M + x]) { lock[si * M + x] = 0; dropped.push([x, si]); }
+        return false;
+      }));
+    });
+    var dropOne = function (si, x) {
+      rows[si].splice(rows[si].indexOf(x), 1); count[x]--;
+      if (lock[si * M + x]) { lock[si * M + x] = 0; dropped.push([x, si]); }
+    };
+    rows.forEach(function (row, si) {
+      // 2) 同じ回に入れない組: 手で決めていないほう（どちらもそうなら回数の多いほう）を外す
+      var again = !!P.pairMat;
+      while (again) {
+        again = false;
+        for (var a = 0; a < row.length && !again; a++) for (var b = a + 1; b < row.length && !again; b++) {
+          var x = row[a], y = row[b];
+          if (!P.pairMat[x * M + y]) continue;
+          var lx = lock[si * M + x], ly = lock[si * M + y];
+          if (lx && ly) continue;
+          dropOne(si, lx ? y : ly ? x : count[x] > count[y] ? x : count[y] > count[x] ? y : rng() < 0.5 ? x : y);
+          again = true;
+        }
+      }
+      // 3) 1回の人数が減ったとき: 手で決めていない人のうち、回数の多い人から外す
+      while (row.length > k) {
+        var pick = -1;
+        for (var q = 0; q < row.length; q++) {
+          var c = row[q];
+          if (pick < 0) { pick = c; continue; }
+          var lc = lock[si * M + c], lp = lock[si * M + pick];
+          if (lc !== lp) { if (!lc) pick = c; continue; }
+          if (count[c] > count[pick] || (count[c] === count[pick] && rng() < 0.5)) pick = c;
+        }
+        dropOne(si, pick);
+      }
+    });
+    var st = makeState(P, rows);
+    st.lock = lock;
+    if (P.togMat && k >= 2) togetherRepair(P, st);
+    fillVacancies(P, st, rng, 0.3);
+    // 4) 回数の差が、前の表より（または そろえられる限度より）広がった分だけ動かす
+    var probe = cloneState(P, st);
+    balance(P, probe);
+    var target = Math.max(targetIn, diffOf(probe.count));
+    balance(P, st, target);
+    var ev = evaluateP(P, st.sched), changedSeats = 0;
+    for (var si2 = 0; si2 < S; si2++) {
+      prevRows[si2].forEach(function (x) { if (st.sched[si2].indexOf(x) < 0) changedSeats++; });
+      st.sched[si2].forEach(function (x) { if (prevRows[si2].indexOf(x) < 0) changedSeats++; });
+    }
+    var rank = [ev.unavailableViolations.length, ev.shortageTotal, ev.pairViolations.length, Math.max(0, ev.diff - target), changedSeats, P.togActive ? ev.togetherMisses.length : 0, ev.consecutive, ev.gapCost];
+    if (!best || rankLess(rank, best.rank)) best = { st: st, rank: rank, dropped: dropped, target: target, changedSeats: changedSeats };
+  };
+  for (var t = 0; t < tries; t++) oneTry();
+  var schedule = sortedRows(best.st.sched), changes = [], changedSet = {}, locked = [];
+  for (s = 0; s < S; s++) {
+    var removed = prevRows[s].filter(function (x) { return schedule[s].indexOf(x) < 0; });
+    var added = schedule[s].filter(function (x) { return prevRows[s].indexOf(x) < 0; });
+    if (removed.length || added.length) {
+      changes.push({ slot: s, removed: removed, added: added });
+      removed.concat(added).forEach(function (x) { changedSet[x] = 1; });
+    }
+    schedule[s].forEach(function (x) { if (best.st.lock[s * M + x]) locked.push([x, s]); });
+  }
+  return {
+    schedule: schedule, breakdown: evaluateP(P, schedule), seed: seed, tries: tries,
+    changes: changes, changedMembers: Object.keys(changedSet).map(Number).sort(function (a, b) { return a - b; }),
+    changedSeats: best.changedSeats, droppedLocks: best.dropped, locked: locked, targetDiff: best.target
+  };
+}
+
+/* =====================================================================
+   2. 日付・名前・文面（純粋関数）
+   ===================================================================== */
+var WD = { ja: ['日', '月', '火', '水', '木', '金', '土'], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] };
+var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+var LIMITS = { minMembers: 2, maxMembers: 60, maxSlots: 120, maxPer: 10, maxPairs: 5, maxName: 30, maxHistory: 5 };
+
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function parseYmd(str) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(str || ''));
+  if (!m) return null;
+  var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  if (d.getUTCFullYear() !== +m[1] || d.getUTCMonth() !== +m[2] - 1 || d.getUTCDate() !== +m[3]) return null;
+  return d;
+}
+function toYmd(d) { return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate()); }
+function isRoundKey(key) { return /^r\d+$/.test(key); }
+
+// 開始日〜終了日のうち、選んだ曜日（0=日〜6=土）の日付を返す。祝日は除かない
+function generateDates(start, end, weekdays, max) {
+  max = max || LIMITS.maxSlots;
+  var a = parseYmd(start), b = parseYmd(end);
+  if (!a || !b) return { dates: [], truncated: false, error: 'invalid' };
+  if (a > b) return { dates: [], truncated: false, error: 'order' };
+  if (!weekdays || !weekdays.length) return { dates: [], truncated: false, error: 'noWeekday' };
+  var out = [], truncated = false, day = 86400000, guard = 0;
+  for (var t = a.getTime(); t <= b.getTime() && guard < 4000; t += day, guard++) {
+    var d = new Date(t);
+    if (weekdays.indexOf(d.getUTCDay()) < 0) continue;
+    if (out.length >= max) { truncated = true; break; }
+    out.push(toYmd(d));
+  }
+  return { dates: out, truncated: truncated, error: null };
+}
+function formatSlot(key, lang) {
+  if (isRoundKey(key)) { var n = +key.slice(1); return lang === 'en' ? 'Round ' + n : '第' + n + '回'; }
+  var d = parseYmd(key);
+  if (!d) return String(key);
+  return lang === 'en'
+    ? MON[d.getUTCMonth()] + ' ' + d.getUTCDate() + ' (' + WD.en[d.getUTCDay()] + ')'
+    : (d.getUTCMonth() + 1) + '/' + d.getUTCDate() + '(' + WD.ja[d.getUTCDay()] + ')';
+}
+function formatFull(key, lang) {
+  var d = parseYmd(key);
+  if (!d) return formatSlot(key, lang);
+  return lang === 'en'
+    ? MON[d.getUTCMonth()] + ' ' + d.getUTCDate() + ', ' + d.getUTCFullYear()
+    : d.getUTCFullYear() + '/' + (d.getUTCMonth() + 1) + '/' + d.getUTCDate() + '(' + WD.ja[d.getUTCDay()] + ')';
+}
+
+// 貼り付けた文字を名前の一覧にする。split: 'lines'（改行だけ。既定）/ 'all'（タブ・読点・カンマでも区切る）
+// 黙って分けたり切ったりしない: 区切りらしい文字があれば hasDelims、30字を超える名前は long で知らせる
+function parsePaste(text, split) {
+  text = String(text || '');
+  var hasDelims = /[\t,，、]/.test(text);
+  var tokens = split === 'all' ? text.split(/[\n\r\t,，、]+/) : text.split(/[\n\r]+/);
+  var names = [], long = [];
+  tokens.forEach(function (tk) {
+    var n = tk.replace(/[\s\u3000]+/g, ' ').trim();
+    if (!n) return;
+    if (n.length > LIMITS.maxName) long.push(n);
+    names.push(n);
+  });
+  return { names: names, hasDelims: hasDelims, long: long };
+}
+
+function exampleData(lang, todayYmd) {
+  var names = lang === 'en'
+    ? ['Sato', 'Suzuki', 'Takahashi', 'Tanaka', 'Ito', 'Watanabe', 'Yamamoto', 'Nakamura']
+    : ['佐藤', '鈴木', '高橋', '田中', '伊藤', '渡辺', '山本', '中村'];
+  var d = parseYmd(todayYmd) || new Date(Date.UTC(2027, 0, 1)), dates = [], t = d.getTime() + 86400000;
+  while (dates.length < 6) {
+    var x = new Date(t);
+    if (x.getUTCDay() === 6) dates.push(toYmd(x));
+    t += 86400000;
+  }
+  var unavail = {};
+  unavail[names[0]] = [dates[0]];
+  unavail[names[1]] = [dates[1], dates[2]];
+  unavail[names[3]] = [dates[5]];
+  unavail[names[6]] = [dates[0]];
+  return { names: names, dates: dates, perSlot: 2, unavail: unavail };
+}
+
+/* ----- 文言の辞書 ----- */
+var I18N = {
+  ja: {
+    docTitle: '当番表を自動作成｜PTA・少年団・自治会向け 無料・登録なし', langAria: '言語',
+    metaDesc: '名前と都合の悪い日を入れると、その日を避けて回数がそろうように当番を割り振り、配る用の文面も作ります。PTA、スポーツ少年団、自治会の当番に。無料・登録なし。AI が作成しました。', makeAria: '当番表を作る',
+    title: '公平な当番表メーカー',
+    lead: 'PTA・少年スポーツ・自治会・サークルの当番係の方へ。メンバーと日程、都合の悪い日を入れると、回数をできるだけそろえ、同じ人が続きにくい当番表が数秒でできます。LINEに貼れる文面もコピーできます。',
+    sub: '無料・登録不要。入力は3分ほど。名前はこの端末の外に送られません。',
+    exampleBtn: '例を見る', exampleHint: '架空の8人・土曜6回の例を、見るだけで試せます。あなたの入力は変わりません。',
+    cancel: 'やめる',
+    s1Title: 'メンバー', pasteLabel: '名前をまとめて貼り付け（1行に1人）', pastePh: '例:\n佐藤\n鈴木\n高橋',
+    pasteAddBtn: '名簿に入れる', pasteAddBtnMore: '名簿に追加する', pasteReplaceBtn: 'いまの名簿と入れ替える',
+    pasteEmpty: '上の枠に名前を貼り付けるか、入力してください。', pasteAdded: '{p}を名簿に入れました。',
+    pasteTooMany: '名簿は60人までです（いま {a}人、入れようとしたのは {b}人）。人数を減らしてください。',
+    ppHead: '読み取った結果: {p}', ppSplitLegend: 'タブ・読点（、）・カンマ（,）が入っています。どこで区切りますか。',
+    ppLines: '改行だけで区切る（{p}）', ppAll: 'タブ・読点・カンマでも区切る（{p}）',
+    ppLong: '30字を超える名前が{n}件あります。先頭の30字だけを入れます: {list}',
+    ppReplace: 'いまの名簿（{old}）を、この{neu}に入れ替えます。同じ名前の{keep}は、× と組を引き継ぎます。',
+    ppLost: '次の人は新しい名簿に同じ名前がないため、× と組が消えます: {list}', ppLostItem: '{name}（× {x}件・組 {pairs}件）',
+    ppOkAdd: 'この内容で入れる', ppOkReplace: 'この内容で入れ替える',
+    pasteReplaced: '{p}に入れ替えました。同じ名前の{keep}は、× と組を引き継ぎました。', pasteLostDone: '引き継げなかった人: {list}',
+    privacyTip: '子どもの名前を入れる必要はありません。保護者の名字や「1番さん」のような番号で使えます。',
+    memberCountHead: '名簿（{n}人）', listHelp: '名前はここで直せます。直しても、その人の × と組は残ります。',
+    memberAria: '{i}人目の名前', memberPh: '名前', memberDelAria: '{name} を名簿から消す', delBtn: '消す', addMemberBtn: '＋ 1人追加',
+    warnDup: '同じ名前の人がいます: {list}。当番表で見分けられないので、学年や下の名前を書き足して区別してください（例: 佐藤（3年）、佐藤（5年））。',
+    warnDupItem: '{name}（{n}人）', warnEmpty: '名前が空の行が{n}行あります（人数には数えません）。',
+    askDelMember: '「{name}」を消すと、この人の × {x}件と組 {pairs}件も消えます。', delYes: '消す',
+    askDelPlain: '「{name}」を名簿から消します。', askDelDuty: 'いまの当番表では{c}入っています（消した後に「当番表を直す」を押すと、ほかの人が入ります）。',
+    autoLabel: '人数だけ決めて番号で入れる', autoBtn: '1番さん〜を入れる',
+    autoDone: '{n}人分の番号を入れました。', autoBad: '人数は2〜60で入れてください。',
+    askAuto: 'いまの名簿 {m}人（× {x}件・組 {pairs}件）を消して、1番さん〜{n}番さんに入れ替えます。', autoYes: '入れ替える',
+    memberName: '{i}番さん',
+    s2Title: '日程', modeDates: '日付で作る', modeCount: '回数だけ決める（第1回〜）', modeHint: '切り替えても、それぞれの方式で付けた × は残ります。',
+    bulkLegend: '期間と曜日でまとめて入れる', startLabel: '開始日', endLabel: '終了日', wdLegend: '曜日（当番のある曜日を選ぶ）',
+    genBtn: 'この条件の日をまとめて追加', oneLabel: '1日ずつ追加', addDateBtn: 'この日を追加', clearDatesBtn: '日程をすべて消す',
+    holidayNote: '祝日や行事の日は自動では除きません。追加した後、下の一覧から不要な日を1つずつ消してください。',
+    roundsLabel: '回数（1〜120）', roundsHint: '日付を決めずに「第1回、第2回…」の順番だけを作ります。',
+    dateCount: '日程: {n}回', noDates: '日程はまだありません。',
+    delAria: '{slot} を消す',
+    dInvalid: '開始日と終了日を両方入れてください。', dOrder: '終了日を、開始日と同じ日かそれより後の日にしてください。',
+    dNoWeekday: '曜日を1つ以上選んでください。', dNone: 'その期間に、選んだ曜日の日はありませんでした。',
+    dAdded: '{n}日を追加しました（{by}）。祝日は除いていません。不要な日は下の一覧で消してください。',
+    dAddedDup: '{n}日を追加しました（{by}）。すでにある日は除きました。祝日は除いていません。',
+    dAddedOne: '1日を追加しました。', dAllDup: 'その日はすでに入っています。',
+    dMax: '日程は120回までです。入りきらなかった日は追加していません。', dOneInvalid: '追加する日付を選んでください。',
+    askDelDate: '{slot} を消すと、この日に付けた × {x}件も消えます。', askClearDates: '日程 {n}回と、その日に付けた × {x}件を消します。', clearDatesYes: 'すべて消す',
+    s3Title: '1回あたりの当番の人数', perLabel: '1回に何人で当番をしますか（1〜10）', perMinus: '1人減らす', perPlus: '1人増やす',
+    s4Title: '都合の悪い日', unavailHelp: 'メンバーを選んでから、都合の悪い日をタップして × を付けます。なければ飛ばしてかまいません。',
+    unavailPrivacy: '× は係の画面だけに出ます。印刷・コピーの文面・CSV には入りません。',
+    unavailEmpty: '先にメンバーと日程を入れると、ここで選べます。', unavailStep1: '① メンバーを選ぶ',
+    unavailWho: '② 「{name}」の都合の悪い日をタップ（もう一度タップで取り消し）',
+    unavailPick: '② 先に、上でメンバーを選んでください（選ぶと、日のボタンが出ます）',
+    matrixSummary: '全員分を表で見る・直す', matrixHint: 'マスをタップすると × が付きます。表は横にスクロールできます。',
+    matrixName: '名前', cellAria: '{name} {slot}',
+    s5Title: '組の希望（任意）',
+    pairsHelp: '「同じ回に入れない」2人、「同じ回にしたい」2人がいれば指定します（それぞれ5組まで）。なければ飛ばしてかまいません。この希望も、印刷・コピーの文面・CSV には入りません。',
+    pairTypeLabel: '希望', pairApart: '同じ回に入れない', pairTogether: '同じ回にしたい',
+    pairALabel: '1人目', pairBLabel: '2人目', addPairBtn: 'この組を追加',
+    pairItemApart: '{a} と {b}: 同じ回に入れない', pairItemTogether: '{a} と {b}: 同じ回にしたい',
+    pairSame: '別々の2人を選んでください。', pairDup: 'その組はすでに入っています。', pairOpp: 'その2人には、逆の希望がすでに入っています。先にそちらを消してください。',
+    pairMax: '組はそれぞれ5つまでです。', pairSolo: '1回あたりの人数が1人のあいだは、「同じ回にしたい」は満たせません（結果には「別々の回」と出ます）。', pairNeed: '先にメンバーを2人以上入れてください。',
+    pairClash: '{a} と {b} は「同じ回に入れない」組ですが、「同じ回にしたい」組でもつながっています。両方は守れません。どちらかを消してください。',
+    pairChain: '「同じ回にしたい」でつながっている人が{p}います（{names}）。1回の人数は{k}人なので、全員を同じ回にはできません。',
+    makeBtn: '当番表を作る', fixBtn: '当番表を直す（変更を最小に）', freshBtn: '最初から作り直す',
+    makeHint: '入力を変えたときは、前の表をもとに、変わる所を最小にして直します。',
+    staleHint: '入力を変えました。前の当番表（手で入れ替えた{n}か所を含む）は残してあります。「当番表を直す」を押すと、条件に合わなくなった所だけを直します。',
+    staleHint0: '入力を変えました。前の当番表は残してあります。「当番表を直す」を押すと、条件に合わなくなった所だけを直します。',
+    staleBar: '入力を変えました。前の当番表は残っています。', staleBarLocks: '入力を変えました。前の当番表（手で入れ替えた{n}か所を含む）は残っています。',
+    alreadyCurrent: 'いまの入力の当番表は、下に出ています。',
+    errFewMembers: 'メンバーを2人以上入れてください（いま {n}人）。「1 メンバー」の枠に名前を貼り付けて「名簿に入れる」を押します。',
+    errManyMembers: 'メンバーは60人までです（いま {n}人）。名簿から減らしてください。',
+    errDupNames: '同じ名前の人がいます（{list}）。当番表で見分けられないので、名簿で書き足して区別してください。',
+    errNoDates: '日程を1回以上入れてください。「2 日程」で日付を追加するか、「回数だけ決める」を選びます。',
+    errRounds: '回数は1〜120の数字で入れてください。', errPer: '1回あたりの人数は1〜10の数字で入れてください。',
+    errPerMany: '1回あたりの人数（{k}人）がメンバーの人数（{n}人）より多くなっています。人数を減らすか、メンバーを増やしてください。',
+    resTitle: '当番表', anotherBtn: '別の案を出す', undoBtn: '前の表に戻す', toExportBtn: 'コピー・印刷へ進む',
+    askLoseManual: '手で入れ替えた{n}か所が消えます。あとで「前の表に戻す」で戻せます。', anotherYes: '別の案を出す', freshYes: '最初から作り直す',
+    anotherSame: 'いまの表と同じくらいそろった別の案は、見つかりませんでした。', anotherDone: '別の案に変えました。「前の表に戻す」で戻れます（直近5つまで）。',
+    freshDone: '最初から作り直しました。「前の表に戻す」で戻れます。', undoDone: '前の表に戻しました。', recalled: '入力が前の状態に戻ったので、そのとき作った表をそのまま出しています。', manualDone: '入れ替えました。「前の表に戻す」で戻せます。',
+    staffTitle: '係だけに見える情報（印刷・コピー・CSV には入りません）', staffNothing: '条件に合わない所はありません。',
+    foldNote: '表が長いので折りたたんでいます。「＋ 日程順」「＋ 人ごと」を押すと開きます。', foldRounds: '（{n}回）', foldPeople: '（{n}人）',
+    byDateTitle: '日程順', swapHint: '名前をタップすると、ほかの人と当番日を交代できます。点線の枠は、手で入れ替えた所です。',
+    byPersonTitle: '人ごと（自分の当番日を探す）', exportTitle: 'コピー・印刷',
+    exportHelp: '配るものに入るのは、当番表と各自の回数だけです。× や組の希望は入りません。',
+    titleLabel: '当番の名前（任意。文面と印刷の先頭に入ります）', titlePh: '例: 校庭開放の当番',
+    copyByDate: '日程順の文面をコピー', copyByPerson: '人ごとの文面をコピー', copyCsv: 'CSVをコピー', saveCsv: 'CSVファイルを保存', printBtn: '印刷する',
+    exportNote: '例の表示中は、コピー・CSV・印刷はできません。自分の当番表を作ると使えます。',
+    exportDup: '同じ名前の人がいるあいだは、コピー・CSV・印刷はできません（{list}）。受け取った人が、どちらの当番か見分けられないためです。名簿で学年や下の名前を書き足して区別してください。',
+    outDup: '（同じ名前の人がいるため、文面は出していません。名簿で名前を書き足して区別すると、ここに出ます。）',
+    printNone: '印刷できる当番表がありません（まだ作っていないか、入力を変えたあと「当番表を直す」を押していません）。',
+    printDup: '同じ名前の人がいるため、印刷を止めています。名簿で名前を書き足して区別してください。',
+    sizeLine: '全{n}回・1回{k}人', sizeIn: '（{size}）',
+    outLabel: 'コピーされる文面（LINEなどに貼れます）',
+    copied: 'コピーしました。貼り付けて使えます。', copyFail: '自動ではコピーできませんでした。下の枠の文面を選択してあります。そのままコピーしてください。',
+    saved: 'CSVファイルを保存しました。', saveFail: 'ファイルを保存できませんでした。「CSVをコピー」を使ってください。',
+    thSlotDate: '日程', thSlotRound: '回', thPeople: '担当', thPeopleHint: '（タップで交代）', thName: '名前', thCount: '回数', thDays: '当番の日',
+    shortMark: '{n}人不足', nobody: '担当なし', noneDays: 'なし',
+    swapTitle: '{slot} の「{name}」を、だれと交代しますか', swapCand: '{name}（いま{c}）',
+    swapAdj: '前後の回と続きます', swapPair: '同じ回に入れない相手がいます', noteMark: ' ※', swapNone: 'この回に入れる人がほかにいません。',
+    swapUnavail: '都合が悪いので選べない人: {names}', swapCancel: 'やめる', swapBack: '相手を選び直す',
+    swapExTitle: '交代する（「{a}」と「{b}」の当番日を入れ替えます。2人とも回数は変わりません）', swapExBtn: '{b} の {slot} と交代',
+    swapExNone: '交代できる日がありません（「{b}」の当番日のうち、「{a}」が入れる日がありません）。',
+    swapRepTitle: 'この人に代える（「{a}」が1回減り、「{b}」が1回増えます）', swapRepBtn: '{slot} を {b} に代える',
+    alUnavail: '都合の悪い日に入っている人がいます。', alUnavailItem: '{slot}: {name}',
+    alShort: '人が足りない回があります（{n}回）。', alShortItem: '{slot}: {missing}人不足（この回に入れる人は{avail}人）', alShortItemNone: '{slot}: {missing}人不足（全員が都合の悪い回です）',
+    alPair: '「同じ回に入れない」組が、同じ回になっています。', alPairItem: '{slot}: {a} と {b}',
+    alTogether: '「同じ回にしたい」組が、別々の回になっています。', alTogetherItem: '{slot}: {a} だけが入っています（{b} は入っていません）',
+    cnt: '{n}回', ppl: '{n}人',
+    fairNone: '担当が1人も入っていません。', fairSame: '全員 {c}ずつです。', fairDist: '{list}です。', fairPart: '{c}が{p}',
+    shareNone: '担当なし', shareSame: '全員{c}', sharePart: '{c}が{p}',
+    zeroCount: '当番が0回の人が{p}います。', diffBig: '回数に{d}の差があります。', shortMain: '人が足りない回が{n}回あります（表に「〇人不足」と出ています）。',
+    seeStaff: '条件に合わない所があります。「係だけに見える情報」を見てください。',
+    noConsec: '同じ人が続く回はありません。', gapText: '同じ人の当番のあいだは、短い場合でも{n}回あいています。',
+    consecMain: '同じ人が続く回が{n}か所あります。', consecUnavoidable: 'メンバーの人数に対して1回の人数が多いため、連続はなくせません。',
+    stZero: '当番が0回の人（{p}）', causeManual: '手で「代える」をした枠があるため、回数に差があります。',
+    causeMinimal: '変更を最小にして直したため、回数の差が残っています。「最初から作り直す」でそろえ直せます（差は{a}から{b}に減る見込み。多くの人の日が変わります）。',
+    causeMinimalPart: '変更を最小にして直したため、回数の差が残っています。「最初から作り直す」で差を減らせます（{a}から{b}に減る見込み。多くの人の日が変わります）。',
+    causeMinimalUnknown: '変更を最小にして直した表です。回数の差は、「最初から作り直す」と減ることがあります。',
+    causeConstraints: '都合の悪い日や組の希望があるため、この道具ではこれ以上そろえられませんでした。', causeOther: 'この道具では、回数をこれ以上そろえられませんでした。',
+    lowLine: '回数が少ない人（{c}）: {names}', highLine: '回数が多い人（{c}）: {names}', xNote: '（× {n}件）',
+    consecTitle: '同じ人が続く回（{n}か所）', moreItems: 'ほか{n}件', manualTitle: '手で入れ替えた枠（{n}か所。点線の枠）', manualItem: '{slot}: {name}',
+    chNone: '前の表のままで、新しい条件を満たしています（変更なし）。', chHead: '前の表から変わった人: {p}',
+    chOut: '{days} を外れる', chIn: '{days} に入る', chDropped: '手で入れ替えた枠のうち、新しい条件に合わなくなった{n}か所を外しました: {list}',
+    chKept: '手で入れ替えた{n}か所は、そのまま残しました。',
+    noName: '（名前なし）', memberMax: '名簿は60人までです。', ppPick: '区切り方を選ぶと、入れられます。',
+    ppDupAdd: 'すでに名簿にある名前が{n}件あります: {list}。このまま入れると同じ名前が2人になります。名簿を丸ごと入れ直すときは、やめて「いまの名簿と入れ替える」を押してください。',
+    undoStale: '前の表に戻しました。ただし、いまの入力とは合わないので表示していません。入力を元に戻すか、「当番表を直す」を押してください。',
+    chHintDiff: '回数の差が{a}から{b}に', chHintConsec: '同じ人が続く回が{a}か所から{b}か所に', chHintJoin: '、',
+    chHint: '「最初から作り直す」と、{items}減る見込みです。ただし、多くの人の日が変わります。',
+    stSeats: '総枠', stFilled: '入った枠', stDiff: '回数の差', stGap: '次の当番までのあき（いちばん短い人）', stConsec: '連続', stShort: '不足', stPair: '組の違反', stRepeat: '同じ顔ぶれの繰り返し',
+    stGapVal: '{n}回', stGapNone: '—',
+    txHead: '当番表', txHeadPerson: '【{title}（人ごと）】', txHeadDate: '【{title}】{range}', txRounds: '全{n}回', txTo: '〜', txSep: '・', txShort: ' ※{n}人不足', txNobody: '（担当なし）',
+    txCount: '回数: ', txPersonLine: '{name}（{c}）{days}', txListSep: '、', txSlotSep: ' ', exMark: '（これは例です）',
+    csvDate: '日付', csvDay: '曜日', csvRound: '回', csvPerson: '担当{i}',
+    exBanner: 'これは例です。あなたの入力ではありません。', exNote: '例は見るだけです。コピー・CSV・印刷はできません。入力欄を操作すると、例は閉じます。', exClose: '例を閉じる',
+    exCond: '例の条件: {names} の{n}人、土曜{dates}回、1回{per}人。都合の悪い日は{x}。',
+    storeTitle: '保存と消去',
+    storeText: '入力した内容は、この端末のこのブラウザの中だけに保存されます（次に開いたとき続きから使えます）。どこにも送信されません。保存できる当番表は1つです。家族や職場と共用の端末では、使い終わったら下のボタンで消してください。',
+    clearBtn: '入力と当番表をすべて消す', clearAsk: 'メンバー、日程、都合の悪い日、組の希望、当番表をすべて消します。元に戻せません。', clearYes: 'すべて消す', cleared: 'すべて消しました。',
+    footAboutTitle: 'この道具について', footFree: '無料・登録不要です。広告や解析の仕組みは入っていません。',
+    footLocal: '名前や日程はこの端末の中だけで処理され、外部には送信されません。保存先はこのブラウザだけです。',
+    footHost: 'このページの配信には GitHub Pages を使っています。GitHub の説明では、配信元はページを開いた端末の IP アドレスを記録します。入力した内容は、どこにも送られません。',
+    footAi: 'この道具は AI が作りました。',
+    footLimitsTitle: 'この道具の限界',
+    footLimit1: '乱数を使って多くの案を試し、評価の良いものを選ぶ方式です。条件が厳しいときは、もっと良い組み合わせを見落とすことがあります。回数の差や連続が残るときは、結果にそのまま表示します。',
+    footLimit2: '「間隔」は回の順番で数えます。日付の間が何日あくかは見ていません。祝日も自動では除きません。',
+    footLimit3: '経験の差、学年、送り迎えの都合などは考慮しません。できた表は当番係の方が目で確かめ、必要なら名前をタップして直してください。',
+    footLimit4: 'メンバーは60人、日程は120回までです。保存できる当番表は1つです。',
+    footLimit5: '内容の確認は、AIによる自動テストと別のAIによる検品までです。人による確認や、実際のスマートフォンでの確認はしていません。',
+    footChecked: '最終確認日: 2026年12月31日'
+  },
+  en: {
+    docTitle: 'Duty roster maker | For PTAs, youth sports and neighborhood groups. Free, no sign-up', langAria: 'Language',
+    metaDesc: 'Enter names and the days people cannot make it, and this tool assigns duty turns around those days so that the counts come out even, and writes a message you can hand out. For PTAs, youth sports clubs and neighborhood groups. Free, no sign-up. Made by AI.', makeAria: 'Make the roster',
+    title: 'Fair Duty Roster Maker',
+    lead: 'For whoever organizes duty turns for a PTA, youth sports team, neighborhood group or club. Enter the members, the dates and the days people cannot make it, and in seconds you get a roster that keeps turns as even as it can and avoids back-to-back duty where possible. You can copy a message ready to paste into a chat app.',
+    sub: 'Free, no sign-up. About 3 minutes to fill in. Names never leave this device.',
+    exampleBtn: 'See an example', exampleHint: 'Look at an example with 8 made-up people and 6 Saturdays. Your own input is not changed.',
+    cancel: 'Cancel',
+    s1Title: 'Members', pasteLabel: 'Paste names here (one per line)', pastePh: 'Example:\nSato\nSuzuki\nTakahashi',
+    pasteAddBtn: 'Add to the list', pasteAddBtnMore: 'Add to the list', pasteReplaceBtn: 'Replace the current list',
+    pasteEmpty: 'Paste or type names in the box above first.', pasteAdded: 'Added {p} to the list.',
+    pasteTooMany: 'The list holds up to 60 people (now {a}, trying to add {b}). Please reduce the number.',
+    ppHead: 'What was read: {p}', ppSplitLegend: 'The text contains tabs or commas. Where should names be split?',
+    ppLines: 'Split at line breaks only ({p})', ppAll: 'Also split at tabs and commas ({p})',
+    ppLong: '{n} name(s) are longer than 30 characters. Only the first 30 characters will be used: {list}',
+    ppReplace: 'This replaces the current list ({old}) with these {neu}. × marks and pairs are kept for the {keep} with the same name.',
+    ppLost: 'These people have no matching name in the new list, so their × marks and pairs will be removed: {list}', ppLostItem: '{name} (× {x}, pairs {pairs})',
+    ppOkAdd: 'Add these', ppOkReplace: 'Replace with these',
+    pasteReplaced: 'Replaced the list with {p}. × marks and pairs were kept for the {keep} with the same name.', pasteLostDone: 'Not carried over: {list}',
+    privacyTip: 'You do not need to enter children\'s names. Parents\' family names or numbers such as "No. 1" work fine.',
+    memberCountHead: 'List ({n})', listHelp: 'You can fix names here. A person\'s × marks and pairs stay when you fix the name.',
+    memberAria: 'Name of person {i}', memberPh: 'Name', memberDelAria: 'Remove {name} from the list', delBtn: 'Remove', addMemberBtn: '+ Add one person',
+    warnDup: 'Some people have the same name: {list}. They cannot be told apart in the roster, so add something to tell them apart (for example "Sato (Year 3)" and "Sato (Year 5)").',
+    warnDupItem: '{name} ({n})', warnEmpty: '{n} row(s) have no name and are not counted.',
+    askDelMember: 'Removing "{name}" also removes this person\'s {x} × mark(s) and {pairs} pair(s).', delYes: 'Remove',
+    askDelPlain: 'This removes "{name}" from the list.', askDelDuty: 'They have {c} in the current roster (after removing, press "Update the roster" and someone else is put in).',
+    autoLabel: 'Or just give a head count', autoBtn: 'Fill in No. 1, No. 2, …',
+    autoDone: 'Filled in {n} numbered members.', autoBad: 'Enter a head count from 2 to 60.',
+    askAuto: 'This removes the current list of {m} (× marks: {x}, pairs: {pairs}) and replaces it with No. 1 to No. {n}.', autoYes: 'Replace',
+    memberName: 'No. {i}',
+    s2Title: 'Dates', modeDates: 'Use calendar dates', modeCount: 'Just a number of rounds', modeHint: 'Switching keeps the × marks you made in each mode.',
+    bulkLegend: 'Add many dates by period and weekday', startLabel: 'Start date', endLabel: 'End date', wdLegend: 'Weekdays (choose the duty days)',
+    genBtn: 'Add all matching dates', oneLabel: 'Add a single date', addDateBtn: 'Add this date', clearDatesBtn: 'Remove all dates',
+    holidayNote: 'Public holidays and event days are not skipped automatically. After adding, remove the dates you do not need from the list below, one by one.',
+    roundsLabel: 'Number of rounds (1 to 120)', roundsHint: 'Makes an order of "Round 1, Round 2, …" without fixing dates.',
+    dateCount: 'Dates: {n}', noDates: 'No dates yet.',
+    delAria: 'Remove {slot}',
+    dInvalid: 'Enter both a start date and an end date.', dOrder: 'Set the end date on or after the start date.',
+    dNoWeekday: 'Choose at least one weekday.', dNone: 'No chosen weekday falls in that period.',
+    dAdded: 'Added {n} date(s) ({by}). Public holidays were not skipped; remove unwanted dates in the list below.',
+    dAddedDup: 'Added {n} date(s) ({by}). Dates already listed were skipped. Public holidays were not skipped.',
+    dAddedOne: 'Added 1 date.', dAllDup: 'That date is already listed.',
+    dMax: 'Up to 120 dates. Dates beyond the limit were not added.', dOneInvalid: 'Pick a date to add.',
+    askDelDate: 'Removing {slot} also removes the {x} × mark(s) on that date.', askClearDates: 'This removes {n} date(s) and the {x} × mark(s) on them.', clearDatesYes: 'Remove all',
+    s3Title: 'People per round', perLabel: 'How many people are on duty each time? (1 to 10)', perMinus: 'One fewer', perPlus: 'One more',
+    s4Title: 'Unavailable days', unavailHelp: 'Choose a member, then tap the days they cannot make it to mark them ×. Skip this if there are none.',
+    unavailPrivacy: '× marks are shown only on this organizer screen. They are not included in the printout, the copied text or the CSV.',
+    unavailEmpty: 'Enter members and dates first; then you can choose here.', unavailStep1: '1. Choose a member',
+    unavailWho: '2. Tap the days "{name}" cannot make it (tap again to undo)',
+    unavailPick: '2. Pick a member above first (the days appear once you pick one)',
+    matrixSummary: 'See or edit everyone in one table', matrixHint: 'Tap a cell to mark it ×. The table scrolls sideways.',
+    matrixName: 'Name', cellAria: '{name} {slot}',
+    s5Title: 'Pair wishes (optional)',
+    pairsHelp: 'Add two people who should be kept apart, or two who should be in the same round (up to 5 pairs of each kind). Skip this if there are none. These wishes are not included in the printout, the copied text or the CSV either.',
+    pairTypeLabel: 'Wish', pairApart: 'Keep apart', pairTogether: 'Same round',
+    pairALabel: 'First person', pairBLabel: 'Second person', addPairBtn: 'Add this pair',
+    pairItemApart: '{a} and {b}: keep apart', pairItemTogether: '{a} and {b}: same round',
+    pairSame: 'Choose two different people.', pairDup: 'That pair is already listed.', pairOpp: 'These two already have the opposite wish. Remove that one first.',
+    pairMax: 'Up to 5 pairs of each kind.', pairSolo: 'While there is only 1 person per round, a same-round wish cannot be met (the result will show the pair as split).', pairNeed: 'Enter at least 2 members first.',
+    pairClash: '{a} and {b} are a keep-apart pair, but same-round wishes also link them. Both cannot be met; remove one of the wishes.',
+    pairChain: 'Same-round wishes link {p} ({names}). With {k} per round, they cannot all be in the same round.',
+    makeBtn: 'Make the roster', fixBtn: 'Update the roster (fewest changes)', freshBtn: 'Start over from scratch',
+    makeHint: 'After you change the input, the roster is updated from the previous one with as few changes as possible.',
+    staleHint: 'You changed the input. The previous roster (including your {n} manual change(s)) is kept. Press "Update the roster" to fix only what no longer fits.',
+    staleHint0: 'You changed the input. The previous roster is kept. Press "Update the roster" to fix only what no longer fits.',
+    staleBar: 'You changed the input. The previous roster is kept.', staleBarLocks: 'You changed the input. The previous roster (with {n} manual change(s)) is kept.',
+    alreadyCurrent: 'The roster for the current input is shown below.',
+    errFewMembers: 'Enter at least 2 members (now {n}). Paste names into the box under "1 Members" and press "Add to the list".',
+    errManyMembers: 'Up to 60 members (now {n}). Please remove some from the list.',
+    errDupNames: 'Some people have the same name ({list}). They cannot be told apart in the roster; add something in the list to tell them apart.',
+    errNoDates: 'Add at least one date. Add dates under "2 Dates", or choose "Just a number of rounds".',
+    errRounds: 'Enter the number of rounds as a number from 1 to 120.', errPer: 'Enter people per round as a number from 1 to 10.',
+    errPerMany: 'People per round ({k}) is more than the number of members ({n}). Lower it or add members.',
+    resTitle: 'Duty roster', anotherBtn: 'Show another plan', undoBtn: 'Back to the previous roster', toExportBtn: 'Go to copy and print',
+    askLoseManual: 'Your {n} manual change(s) will be lost. You can get them back with "Back to the previous roster".', anotherYes: 'Show another plan', freshYes: 'Start over from scratch',
+    anotherSame: 'No other plan as even as the current one was found.', anotherDone: 'Switched to another plan. "Back to the previous roster" returns to the earlier one (up to the last 5).',
+    freshDone: 'Started over from scratch. "Back to the previous roster" returns to the earlier one.', undoDone: 'Went back to the previous roster.', recalled: 'The input is back to an earlier state, so the roster made for it is shown again as it was.', manualDone: 'Changed. "Back to the previous roster" undoes it.',
+    staffTitle: 'For the organizer only (not included in the printout, copied text or CSV)', staffNothing: 'Nothing conflicts with the conditions.',
+    foldNote: 'The tables are long, so they are folded. Press "＋ By date" or "＋ By person" to open them.', foldRounds: ' ({n} rounds)', foldRounds1: ' (1 round)', foldPeople: ' ({n} people)', foldPeople1: ' (1 person)',
+    byDateTitle: 'By date', swapHint: 'Tap a name to trade duty days with someone else. A dashed outline marks a manual change.',
+    byPersonTitle: 'By person (find your own days)', exportTitle: 'Copy and print',
+    exportHelp: 'What you hand out contains only the roster and each person\'s number of turns. × marks and pair wishes are not included.',
+    titleLabel: 'Name of the duty (optional; shown at the top of the text and printout)', titlePh: 'Example: Playground duty',
+    copyByDate: 'Copy text by date', copyByPerson: 'Copy text by person', copyCsv: 'Copy CSV', saveCsv: 'Save CSV file', printBtn: 'Print',
+    exportNote: 'While the example is shown, copying, CSV and printing are turned off. Make your own roster to use them.',
+    exportDup: 'While some people have the same name, copying, CSV and printing are turned off ({list}). People who receive the roster could not tell whose turn it is. Add something to the names in the list to tell them apart.',
+    outDup: '(The text is not shown because some people have the same name. Tell them apart in the list and it will appear here.)',
+    printNone: 'There is no roster to print (none has been made yet, or the input was changed and "Update the roster" has not been pressed).',
+    printDup: 'Printing is turned off because some people have the same name. Add something to the names in the list to tell them apart.',
+    sizeLine: '{n} rounds, {k} per round', sizeLine1: '1 round, {k} per round', sizeIn: ' ({size})',
+    outLabel: 'Text that gets copied (paste it into a chat app)',
+    copied: 'Copied. You can paste it now.', copyFail: 'Could not copy automatically. The text in the box below is selected; copy it by hand.',
+    saved: 'Saved the CSV file.', saveFail: 'Could not save the file. Use "Copy CSV" instead.',
+    thSlotDate: 'Date', thSlotRound: 'Round', thPeople: 'On duty', thPeopleHint: ' (tap to trade)', thName: 'Name', thCount: 'Turns', thDays: 'Duty days',
+    shortMark: 'short by {n}', nobody: 'Nobody', noneDays: 'none',
+    swapTitle: 'Who should trade with "{name}" on {slot}?', swapCand: '{name} (now {c})',
+    swapAdj: 'back-to-back with a neighboring round', swapPair: 'a kept-apart partner is in this round', noteMark: ' Note: ', swapNone: 'Nobody else can take this round.',
+    swapUnavail: 'Unavailable, cannot be chosen: {names}', swapCancel: 'Cancel', swapBack: 'Choose someone else',
+    swapExTitle: 'Trade days ("{a}" and "{b}" swap duty days; neither count changes)', swapExBtn: 'Trade with {b}\'s {slot}',
+    swapExNone: 'No day can be traded ("{a}" cannot take any of "{b}"\'s duty days).',
+    swapRepTitle: 'Hand this turn over ("{a}" gets one fewer turn, "{b}" one more)', swapRepBtn: 'Give {slot} to {b}',
+    alUnavail: 'Someone is on duty on a day they cannot make it.', alUnavailItem: '{slot}: {name}',
+    alShort: 'Some rounds do not have enough people ({n}).', alShortItem: '{slot}: short by {missing} ({avail} available for this round)', alShortItemNone: '{slot}: short by {missing} (nobody is available)',
+    alPair: 'A kept-apart pair is in the same round.', alPairItem: '{slot}: {a} and {b}',
+    alTogether: 'A same-round pair is split.', alTogetherItem: '{slot}: only {a} is on duty ({b} is not)',
+    cnt: '{n} turns', cnt1: '1 turn', ppl: '{n} people', ppl1: '1 person',
+    fairNone: 'Nobody has been assigned.', fairSame: 'Everyone has {c}.', fairDist: '{list}.', fairPart: '{p} have {c}', fairPart1: '{p} has {c}',
+    shareNone: 'nobody assigned', shareSame: '{c} each', sharePart: '{c}: {p}',
+    zeroCount: '{p} with no turn at all.', diffBig: 'The counts differ by {d}.', shortMain: '{n} round(s) do not have enough people (marked "short by" in the table).',
+    seeStaff: 'Something conflicts with the conditions. See "For the organizer only".',
+    noConsec: 'Nobody is on duty two rounds in a row.', gapText: 'Each person has at least {n} rounds off between turns.', gapText1: 'Each person has at least 1 round off between turns.',
+    consecMain: 'Back-to-back turns: {n}.', consecUnavoidable: 'With this many people per round for this many members, back-to-back turns cannot be avoided.',
+    stZero: 'People with no turn ({p})', causeManual: 'The counts differ because some turns were handed over by hand.',
+    causeMinimal: 'The roster was updated with the fewest changes, so a count difference remains. "Start over from scratch" can even it out (the difference would likely go from {a} to {b}; many people\'s days would change).',
+    causeMinimalPart: 'The roster was updated with the fewest changes, so a count difference remains. "Start over from scratch" can reduce it (likely from {a} to {b}; many people\'s days would change).',
+    causeMinimalUnknown: 'This roster was updated with the fewest changes. "Start over from scratch" may reduce the count difference.',
+    causeConstraints: 'Because of unavailable days or pair wishes, this tool could not make the counts more even.', causeOther: 'This tool could not make the counts more even.',
+    lowLine: 'Fewest turns ({c}): {names}', highLine: 'Most turns ({c}): {names}', xNote: ' (× {n})',
+    consecTitle: 'Back-to-back turns ({n})', moreItems: '{n} more', manualTitle: 'Manual changes ({n}; dashed outline)', manualItem: '{slot}: {name}',
+    chNone: 'The previous roster still fits the new conditions (no changes).', chHead: 'People whose days changed from the previous roster: {p}',
+    chOut: 'off {days}', chIn: 'on {days}', chDropped: '{n} manual change(s) no longer fit the new conditions and were removed: {list}',
+    chKept: 'Your {n} manual change(s) were kept as they are.',
+    noName: '(no name)', memberMax: 'The list holds up to 60 people.', ppPick: 'Choose how to split the text to continue.',
+    ppDupAdd: '{n} name(s) are already in the list: {list}. Adding them makes two people with the same name. To re-enter the whole list, cancel and press "Replace the current list".',
+    undoStale: 'Went back to the previous roster, but it does not match the current input, so it is not shown. Change the input back, or press "Update the roster".',
+    chHintDiff: 'the count difference from {a} to {b}', chHintConsec: 'back-to-back turns from {a} to {b}', chHintJoin: ' and ',
+    chHint: '"Start over from scratch" would likely reduce {items}, but many people\'s days would change.',
+    stSeats: 'Total turns', stFilled: 'Filled', stDiff: 'Count difference', stGap: 'Fewest rounds off between turns', stConsec: 'Back-to-back', stShort: 'Short', stPair: 'Pair conflicts', stRepeat: 'Repeated pairings',
+    stGapVal: '{n}', stGapNone: '—',
+    txHead: 'Duty roster', txHeadPerson: '{title} by person', txHeadDate: '{title}: {range}', txRounds: '{n} rounds', txRounds1: '1 round', txTo: ' – ', txSep: ', ', txShort: ' [short by {n}]', txNobody: '(nobody)',
+    txCount: 'Turns: ', txPersonLine: '{name} ({c}): {days}', txListSep: ', ', txSlotSep: ': ', exMark: '(This is an example)',
+    csvDate: 'Date', csvDay: 'Day', csvRound: 'Round', csvPerson: 'Person {i}',
+    exBanner: 'This is an example. It is not your input.', exNote: 'The example is for looking only. Copying, CSV and printing are turned off. It closes when you use the input fields.', exClose: 'Close the example',
+    exCond: 'Example conditions: {n} people ({names}), {dates} Saturdays, {per} per round. Unavailable days: {x}.',
+    storeTitle: 'Saving and clearing',
+    storeText: 'What you enter is saved only inside this browser on this device, so you can continue next time. It is not sent anywhere. Only one roster can be saved. On a device shared with family or coworkers, clear it with the button below when you are done.',
+    clearBtn: 'Clear all input and the roster', clearAsk: 'This clears the members, dates, unavailable days, pair wishes and the roster. It cannot be undone.', clearYes: 'Clear everything', cleared: 'Everything was cleared.',
+    footAboutTitle: 'About this tool', footFree: 'Free, with no sign-up. There are no ads and no analytics.',
+    footLocal: 'Names and dates are processed only on this device and are not sent anywhere. They are stored only in this browser.',
+    footHost: 'This page is hosted on GitHub Pages. According to GitHub, the host records the IP address of devices that open the page. Nothing you enter is sent anywhere.',
+    footAi: 'This tool was made by AI.',
+    footLimitsTitle: 'Limits of this tool',
+    footLimit1: 'It tries many random plans and keeps the one that scores best. When conditions are tight, it can miss a better combination. If a count difference or back-to-back turns remain, the result says so.',
+    footLimit2: 'Gaps are counted in rounds, not in calendar days. Public holidays are not skipped automatically.',
+    footLimit3: 'It does not consider experience, school year, pick-ups and drop-offs and the like. Please check the roster yourself and tap a name to fix it if needed.',
+    footLimit4: 'Up to 60 members and 120 dates. Only one roster can be saved.',
+    footLimit5: 'It has been checked by automated tests and by a separate AI reviewer only. No person has reviewed it, and it has not been tried on real phones.',
+    footChecked: 'Last checked: December 31, 2026'
+  }
+};
+function tr(lang, key, vars) {
+  var dict = I18N[lang] || I18N.ja;
+  var s = dict[key] != null ? dict[key] : (I18N.ja[key] != null ? I18N.ja[key] : key);
+  if (vars) s = s.replace(/\{(\w+)\}/g, function (_, k) { return vars[k] != null ? vars[k] : ''; });
+  return s;
+}
+// 数つきの語（英語は1のとき単数形の文言を使う）
+function nOf(lang, n, base) {
+  var dict = I18N[lang] || I18N.ja;
+  return tr(lang, n === 1 && dict[base + '1'] != null ? base + '1' : base, { n: n });
+}
+// 回数の内訳: [[回数, 人数], ...]（回数の多い順）
+function countDist(counts) {
+  var map = {};
+  counts.forEach(function (c) { map[c] = (map[c] || 0) + 1; });
+  return Object.keys(map).map(Number).sort(function (a, b) { return b - a; }).map(function (c) { return [c, map[c]]; });
+}
+
+// 結果の説明を作る。v = { names, slotKeys, perSlot, schedule, breakdown, [xCounts], [hasConstraints], [handed], [locks] }
+// 返り値: shareLine（配る文面に入れる回数の1行）, main（画面の要約。名前は入れない）, staff（係だけに見せる詳細）
+function describe(v, lang) {
+  var b = v.breakdown, names = v.names;
+  var L = function (k, vars) { return tr(lang, k, vars); };
+  var lab = function (s) { return formatSlot(v.slotKeys[s], lang); };
+  var cT = function (n) { return nOf(lang, n, 'cnt'); }, pT = function (n) { return nOf(lang, n, 'ppl'); };
+  var sep = L('txListSep'), dist = countDist(b.counts), shareLine, main = [], level = 'ok', staff = [];
+  if (!names.length || b.filled === 0) { shareLine = L('shareNone'); main.push(L('fairNone')); level = 'warn'; }
+  else if (dist.length === 1) { shareLine = L('shareSame', { c: cT(dist[0][0]) }); main.push(L('fairSame', { c: cT(dist[0][0]) })); }
+  else {
+    shareLine = dist.map(function (d) { return L('sharePart', { c: cT(d[0]), p: pT(d[1]) }); }).join(sep);
+    main.push(L('fairDist', { list: dist.map(function (d) { return L(d[1] === 1 && lang === 'en' ? 'fairPart1' : 'fairPart', { c: cT(d[0]), p: pT(d[1]) }); }).join(sep) }));
+  }
+  var zero = [], low = [], high = [];
+  b.counts.forEach(function (c, i) { if (c === 0) zero.push(i); if (c === b.minCount) low.push(i); if (c === b.maxCount) high.push(i); });
+  var uneven = b.filled > 0 && b.diff > b.idealDiff;
+  if (b.filled > 0 && zero.length) { main.push(L('zeroCount', { p: pT(zero.length) })); level = 'warn'; }
+  if (uneven) { main.push(L('diffBig', { d: cT(b.diff) })); level = 'warn'; }
+  if (b.shortage.length) { main.push(L('shortMain', { n: b.shortage.length })); level = 'warn'; }
+  if (b.unavailableViolations.length || b.pairViolations.length || b.togetherMisses.length) { main.push(L('seeStaff')); level = 'warn'; }
+  if (b.filled > 0) {
+    if (b.consecutive === 0) {
+      main.push(L('noConsec'));
+      if (b.minGap != null && b.minGap > 1) main.push(L(lang === 'en' && b.minGap === 2 ? 'gapText1' : 'gapText', { n: b.minGap - 1 }));
+    } else {
+      main.push(L('consecMain', { n: b.consecutive }));
+      if (2 * v.perSlot > names.length) main.push(L('consecUnavoidable'));
+      level = 'warn';
+    }
+  }
+  // ---- ここから下は係だけに見せる（名前や事情が入る） ----
+  var cut = function (items, max) { return items.length > max ? items.slice(0, max).concat([L('moreItems', { n: items.length - max })]) : items; };
+  if (b.unavailableViolations.length) staff.push({ level: 'bad', kind: 'unavailable', title: L('alUnavail'), items: cut(b.unavailableViolations.map(function (x) { return L('alUnavailItem', { slot: lab(x.slot), name: names[x.member] }); }), 12) });
+  if (b.shortage.length) staff.push({ level: 'bad', kind: 'shortage', title: L('alShort', { n: b.shortage.length }), items: cut(b.shortage.map(function (x) {
+    return L(x.available === 0 ? 'alShortItemNone' : 'alShortItem', { slot: lab(x.slot), missing: x.missing, avail: x.available });
+  }), 12) });
+  if (b.pairViolations.length) staff.push({ level: 'warn', kind: 'pair', title: L('alPair'), items: cut(b.pairViolations.map(function (x) { return L('alPairItem', { slot: lab(x.slot), a: names[x.a], b: names[x.b] }); }), 12) });
+  if (b.togetherMisses.length) staff.push({ level: 'warn', kind: 'together', title: L('alTogether'), items: cut(b.togetherMisses.map(function (x) { return L('alTogetherItem', { slot: lab(x.slot), a: names[x.member], b: names[x.partner] }); }), 12) });
+  if (b.filled > 0 && zero.length) staff.push({ level: 'warn', kind: 'zero', title: L('stZero', { p: pT(zero.length) }), items: [cut(zero.map(function (i) { return names[i]; }), 20).join(sep)] });
+  if (uneven) {
+    var withX = function (i) { return names[i] + (v.xCounts && v.xCounts[i] ? L('xNote', { n: v.xCounts[i] }) : ''); };
+    // 差の理由。「これ以上そろえられない」と言うのは、作り直しを実際に試して差が減らなかったときと、最初から作った表のときだけ
+    var cause = v.hasConstraints ? 'causeConstraints' : 'causeOther', cv = null, cause2 = 'plain';
+    if (v.fix) {
+      var fr = v.fix.fresh;
+      if (!fr) { cause = 'causeMinimalUnknown'; cause2 = 'minimal'; }
+      else if (fr.ok && fr.diff < b.diff) { cause = fr.diff <= b.idealDiff ? 'causeMinimal' : 'causeMinimalPart'; cv = { a: cT(b.diff), b: cT(fr.diff) }; cause2 = 'minimal'; }
+    } else if (v.handed > 0) { cause = 'causeManual'; cause2 = 'manual'; }
+    staff.push({
+      level: 'warn', kind: 'uneven', cause: cause2, title: L(cause, cv),
+      items: [L('lowLine', { c: cT(b.minCount), names: cut(low.map(withX), 10).join(sep) }), L('highLine', { c: cT(b.maxCount), names: cut(high.map(function (i) { return names[i]; }), 10).join(sep) })]
+    });
+  }
+  if (b.consecutive > 0) staff.push({ level: 'info', kind: 'consec', title: L('consecTitle', { n: b.consecutive }), items: cut(b.consecutiveList.map(function (x) { return names[x.member] + ': ' + lab(x.slot - 1) + '→' + lab(x.slot); }), 8) });
+  if (v.locks && v.locks.length) staff.push({ level: 'info', kind: 'manual', title: L('manualTitle', { n: v.locks.length }), items: cut(v.locks.map(function (x) { return L('manualItem', { slot: lab(x[1]), name: names[x[0]] }); }), 12) });
+  return { level: level, shareLine: shareLine, main: main, staff: staff };
+}
+
+// CSV の1マス。「=」「+」「-」「@」などで始まる文字は、表計算で式として扱われないよう先頭に「'」を付ける
+function csvCell(s) {
+  s = String(s);
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function rangeText(v, lang) {
+  var keys = v.slotKeys, S = keys.length;
+  if (!S) return '';
+  if (isRoundKey(keys[0])) return nOf(lang, S, 'txRounds');
+  return S === 1 ? formatFull(keys[0], lang) : formatFull(keys[0], lang) + tr(lang, 'txTo') + formatFull(keys[S - 1], lang);
+}
+
+// 配るもの（コピー用の文面3種）。入れるのは表と各自の回数だけ。× ・組の希望・理由・名指しは入れない
+function buildTexts(v, lang) {
+  var b = v.breakdown, names = v.names, keys = v.slotKeys, S = keys.length;
+  var L = function (k, vars) { return tr(lang, k, vars); };
+  var lab = function (s) { return formatSlot(keys[s], lang); };
+  var dated = S > 0 && !isRoundKey(keys[0]);
+  var title = (v.title || '').trim() || L('txHead');
+  var shareLine = describe(v, lang).shareLine;
+  var shortBy = {};
+  b.shortage.forEach(function (x) { shortBy[x.slot] = x.missing; });
+  var mark = v.isExample ? [L('exMark')] : [];
+
+  var lines = mark.concat([L('txHeadDate', { title: title, range: rangeText(v, lang) })]);
+  for (var s = 0; s < S; s++) {
+    var row = v.schedule[s] || [];
+    var who = row.length ? row.map(function (m) { return names[m]; }).join(L('txSep')) : L('txNobody');
+    lines.push(lab(s) + L('txSlotSep') + who + (shortBy[s] ? L('txShort', { n: shortBy[s] }) : ''));
+  }
+  lines.push('');
+  lines.push(L('txCount') + shareLine);
+  var byDate = lines.join('\n');
+
+  var per = names.map(function () { return []; });
+  for (var s2 = 0; s2 < S; s2++) (v.schedule[s2] || []).forEach(function (m) { if (per[m]) per[m].push(lab(s2)); });
+  var pl = mark.concat([L('txHeadPerson', { title: title })]);
+  names.forEach(function (n, i) {
+    pl.push(L('txPersonLine', { name: n, c: nOf(lang, per[i].length, 'cnt'), days: per[i].length ? per[i].join(L('txListSep')) : L('noneDays') }));
+  });
+  var byPerson = pl.join('\n');
+
+  var headRow = dated ? [L('csvDate'), L('csvDay')] : [L('csvRound')];
+  for (var i = 1; i <= v.perSlot; i++) headRow.push(L('csvPerson', { i: i }));
+  var rows = mark.map(function (x) { return [x]; }).concat([headRow]);
+  for (var s3 = 0; s3 < S; s3++) {
+    var r = [];
+    if (dated) {
+      var dt = parseYmd(keys[s3]);
+      r.push(lang === 'en' ? keys[s3] : dt.getUTCFullYear() + '/' + (dt.getUTCMonth() + 1) + '/' + dt.getUTCDate());
+      r.push(WD[lang === 'en' ? 'en' : 'ja'][dt.getUTCDay()]);
+    } else r.push(lab(s3));
+    var rw = v.schedule[s3] || [];
+    for (var j = 0; j < v.perSlot; j++) r.push(rw[j] != null ? names[rw[j]] : '');
+    rows.push(r);
+  }
+  var csv = rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n');
+  return { byDate: byDate, byPerson: byPerson, csv: csv };
+}
+
+/* =====================================================================
+   3. 画面
+   ===================================================================== */
+var KEY = 'p005-touban-maker-v2';
+var OLD_KEYS = ['p005-touban-maker-v1'];   // 古い形の保存は、読まずに消す
+function defaultState() {
+  return { v: 2, lang: 'ja', title: '', members: [], nextId: 1, mode: 'dates', dates: [], rounds: 6, perSlot: 2,
+           unavail: {}, apart: [], together: [], seed: 1, result: null, history: [] };
+}
+var state = defaultState();
+var ui = { selMember: null, swap: null, weekdays: [], outKind: 'byDate', errors: [], example: null, paste: null };
+
+function $(id) { return document.getElementById(id); }
+function t(key, vars) { return tr(state.lang, key, vars); }
+function pT(n) { return nOf(state.lang, n, 'ppl'); }
+function cT(n) { return nOf(state.lang, n, 'cnt'); }
+function fmt(key) { return formatSlot(key, state.lang); }
+function h(tag, attrs, kids) {
+  var e = document.createElement(tag);
+  if (attrs) Object.keys(attrs).forEach(function (k) {
+    var v = attrs[k];
+    if (v == null || v === false) return;
+    if (k === 'class') e.className = v; else e.setAttribute(k, v === true ? '' : v);
+  });
+  if (kids != null) [].concat(kids).forEach(function (c) {
+    if (c == null) return;
+    e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+  });
+  return e;
+}
+// 知らせの行。色の種類（ok / bad）だけを付け替える（noprint など、ほかのクラスは残す）
+function setMsg(id, text, cls) {
+  var e = $(id);
+  e.textContent = text || '';
+  if (cls !== undefined) { e.classList.remove('ok', 'bad'); if (cls) e.classList.add(cls); }
+}
+// 文字・属性は、変わるときだけ書く（押している途中の部品を作り直さないため）
+function setText(e, s) { if (e && e.textContent !== s) e.textContent = s; }
+function setAttr(e, k, v) { if (e && e.getAttribute(k) !== v) e.setAttribute(k, v); }
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+/* ----- 保存（この端末のブラウザの中だけ） ----- */
+function persist() {
+  try { window.localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* 保存できなくても動く */ }
+}
+function cleanResult(r) {
+  if (!r || typeof r !== 'object' || !Array.isArray(r.keys) || !Array.isArray(r.ids) || !Array.isArray(r.rows)) return null;
+  if (r.rows.length !== r.keys.length || typeof r.sig !== 'string') return null;
+  var idOk = {}, keyOk = {}, i;
+  for (i = 0; i < r.ids.length; i++) { if (typeof r.ids[i] !== 'number') return null; idOk[r.ids[i]] = 1; }
+  for (i = 0; i < r.keys.length; i++) { if (typeof r.keys[i] !== 'string') return null; keyOk[r.keys[i]] = 1; }
+  var rows = [];
+  for (i = 0; i < r.rows.length; i++) {
+    if (!Array.isArray(r.rows[i])) return null;
+    var seen = {}, row = [];
+    r.rows[i].forEach(function (id) { if (idOk[id] && !seen[id]) { seen[id] = 1; row.push(id); } });
+    rows.push(row);
+  }
+  var locks = [];
+  (Array.isArray(r.locks) ? r.locks : []).forEach(function (l) {
+    if (Array.isArray(l) && idOk[l[0]] && keyOk[l[1]]) locks.push([l[0], l[1]]);
+  });
+  return { keys: r.keys.slice(), ids: r.ids.slice(), perSlot: Math.floor(r.perSlot) || 1, rows: rows, locks: locks,
+           handed: r.handed > 0 ? Math.floor(r.handed) : 0, sig: r.sig, changes: cleanChanges(r.changes, idOk, keyOk) };
+}
+// 「直す」で変わった人の一覧（再読み込みの後も、だれに知らせるかが分かるように残す）
+function cleanChanges(ch, idOk, keyOk) {
+  if (!ch || typeof ch !== 'object' || !Array.isArray(ch.list)) return null;
+  var okKeys = function (a) { return Array.isArray(a) ? a.filter(function (k) { return typeof k === 'string' && keyOk[k]; }) : []; };
+  var num2 = function (p) { return Array.isArray(p) && p.length === 2 && isFinite(p[0]) && isFinite(p[1]) && typeof p[0] === 'number' && typeof p[1] === 'number' ? [Math.floor(p[0]), Math.floor(p[1])] : null; };
+  var list = [], dropped = [], hint = null;
+  ch.list.forEach(function (it) { if (it && typeof it === 'object' && idOk[it.id]) list.push({ id: it.id, out: okKeys(it.out), 'in': okKeys(it['in']) }); });
+  (Array.isArray(ch.dropped) ? ch.dropped : []).forEach(function (d) { if (Array.isArray(d) && idOk[d[0]] && keyOk[d[1]]) dropped.push([d[0], d[1]]); });
+  if (ch.hint && typeof ch.hint === 'object') { var hd = num2(ch.hint.diff), hc = num2(ch.hint.consec); if (hd || hc) hint = { diff: hd, consec: hc }; }
+  var fr = ch.fresh, fresh = fr && typeof fr === 'object' && typeof fr.diff === 'number' && isFinite(fr.diff) ? { ok: !!fr.ok, diff: Math.floor(fr.diff) } : null;
+  return { list: list, dropped: dropped, kept: ch.kept > 0 ? Math.floor(ch.kept) : 0, hint: hint, fresh: fresh };
+}
+function restore() {
+  try { OLD_KEYS.forEach(function (k) { window.localStorage.removeItem(k); }); } catch (e) { /* 保存が使えない環境 */ }
+  try {
+    var raw = window.localStorage.getItem(KEY);
+    if (!raw) return;
+    var o = JSON.parse(raw);
+    if (!o || typeof o !== 'object' || o.v !== 2) return;
+    var st = defaultState(), ids = {};
+    if (o.lang === 'en' || o.lang === 'ja') st.lang = o.lang;
+    if (typeof o.title === 'string') st.title = o.title.slice(0, 40);
+    if (Array.isArray(o.members)) o.members.slice(0, LIMITS.maxMembers).forEach(function (m) {
+      if (!m || typeof m.id !== 'number' || typeof m.name !== 'string' || ids[m.id]) return;
+      ids[m.id] = 1; st.members.push({ id: m.id, name: m.name.slice(0, LIMITS.maxName) });
+      if (m.id >= st.nextId) st.nextId = m.id + 1;
+    });
+    if (typeof o.nextId === 'number' && o.nextId > st.nextId) st.nextId = Math.floor(o.nextId);
+    if (o.mode === 'count' || o.mode === 'dates') st.mode = o.mode;
+    if (Array.isArray(o.dates)) {
+      var seen = {};
+      o.dates.forEach(function (d) { if (parseYmd(d) && !seen[d] && st.dates.length < LIMITS.maxSlots) { seen[d] = 1; st.dates.push(d); } });
+      st.dates.sort();
+    }
+    if (typeof o.rounds === 'number' && isFinite(o.rounds)) st.rounds = Math.floor(o.rounds);
+    if (typeof o.perSlot === 'number' && isFinite(o.perSlot)) st.perSlot = Math.floor(o.perSlot);
+    if (o.unavail && typeof o.unavail === 'object') Object.keys(o.unavail).forEach(function (id) {
+      var src = o.unavail[id], dst = {}, n = 0;
+      if (!ids[id] || !src || typeof src !== 'object') return;
+      Object.keys(src).forEach(function (k) { if (src[k] && (parseYmd(k) || isRoundKey(k))) { dst[k] = 1; n++; } });
+      if (n) st.unavail[id] = dst;
+    });
+    ['apart', 'together'].forEach(function (kind) {
+      if (Array.isArray(o[kind])) o[kind].forEach(function (p) {
+        if (Array.isArray(p) && ids[p[0]] && ids[p[1]] && p[0] !== p[1] && st[kind].length < LIMITS.maxPairs) st[kind].push([p[0], p[1]]);
+      });
+    });
+    if (typeof o.seed === 'number' && isFinite(o.seed)) st.seed = Math.max(1, Math.floor(o.seed));
+    st.result = cleanResult(o.result);
+    if (Array.isArray(o.history)) o.history.slice(-LIMITS.maxHistory).forEach(function (r) { var c = cleanResult(r); if (c) st.history.push(c); });
+    state = st;
+  } catch (e) { /* 壊れた保存内容は使わない */ }
+}
+
+/* ----- 入力から問題を組み立てる（メンバーは名前ではなく、変わらない ID で持つ） ----- */
+function nameOf(m) { return m.name.replace(/[\s\u3000]+/g, ' ').trim(); }
+function activeMembers() { return state.members.filter(function (m) { return nameOf(m) !== ''; }); }
+function memberById(id) {
+  for (var i = 0; i < state.members.length; i++) if (state.members[i].id === id) return state.members[i];
+  return null;
+}
+function getKeys() {
+  if (state.mode === 'dates') return state.dates.slice();
+  var n = Math.max(0, Math.min(LIMITS.maxSlots, Math.floor(state.rounds) || 0)), out = [];
+  for (var i = 1; i <= n; i++) out.push('r' + i);
+  return out;
+}
+function isX(id, key) { return !!(state.unavail[id] && state.unavail[id][key]); }
+function countX(id, keys) {
+  var n = 0, u = state.unavail[id];
+  if (u) keys.forEach(function (k) { if (u[k]) n++; });
+  return n;
+}
+function pairCount(id) {
+  var n = 0;
+  state.apart.concat(state.together).forEach(function (p) { if (p[0] === id || p[1] === id) n++; });
+  return n;
+}
+function dupNames(members) {
+  var cnt = {}, out = [];
+  members.forEach(function (m) { var n = nameOf(m); cnt[n] = (cnt[n] || 0) + 1; });
+  Object.keys(cnt).forEach(function (n) { if (cnt[n] > 1) out.push([n, cnt[n]]); });
+  return out;
+}
+function ctx() {
+  var members = activeMembers(), keys = getKeys(), names = members.map(nameOf);
+  var mi = {}, ki = {}, unavailable = [], sigX = [];
+  members.forEach(function (m, i) { mi[m.id] = i; });
+  keys.forEach(function (k, i) { ki[k] = i; });
+  members.forEach(function (m, i) {
+    var u = state.unavail[m.id];
+    if (u) keys.forEach(function (k, s) { if (u[k]) { unavailable.push([i, s]); sigX.push(m.id + ':' + k); } });
+  });
+  var live = function (list) { return list.filter(function (p) { return mi[p[0]] !== undefined && mi[p[1]] !== undefined; }); };
+  var toIdx = function (list) { return live(list).map(function (p) { return [mi[p[0]], mi[p[1]]]; }); };
+  var toSig = function (list) { return live(list).map(function (p) { return Math.min(p[0], p[1]) + '-' + Math.max(p[0], p[1]); }).sort(); };
+  return {
+    members: members, names: names, keys: keys, mi: mi, ki: ki,
+    problem: { members: names, slots: keys, perSlot: state.perSlot, unavailable: unavailable, pairs: toIdx(state.apart), together: toIdx(state.together) },
+    // 表が「いまの入力のもの」かどうかを見分ける印。名前は入れない（名前を直しても表は残る）
+    sig: JSON.stringify([members.map(function (m) { return m.id; }), keys, state.perSlot, sigX, toSig(state.apart), toSig(state.together)])
+  };
+}
+function statusOf(c) { return !state.result ? 'none' : state.result.sig === c.sig ? 'current' : 'stale'; }
+function validate(c) {
+  var errs = [], n = c.members.length, dups = dupNames(c.members);
+  if (n < LIMITS.minMembers) errs.push(t('errFewMembers', { n: n }));
+  if (n > LIMITS.maxMembers) errs.push(t('errManyMembers', { n: n }));
+  if (dups.length) errs.push(t('errDupNames', { list: dups.map(function (d) { return d[0]; }).join(t('txListSep')) }));
+  if (state.mode === 'dates' && c.keys.length === 0) errs.push(t('errNoDates'));
+  if (state.mode === 'count' && !(state.rounds >= 1 && state.rounds <= LIMITS.maxSlots)) errs.push(t('errRounds'));
+  if (!(state.perSlot >= 1 && state.perSlot <= LIMITS.maxPer)) errs.push(t('errPer'));
+  else if (n >= LIMITS.minMembers && state.perSlot > n) errs.push(t('errPerMany', { k: state.perSlot, n: n }));
+  return errs;
+}
+
+/* ----- 画面内の確認（alert / confirm は使わない） ----- */
+function askConfirm(box, text, yesLabel, onYes, extra) {
+  box.textContent = '';
+  box.appendChild(h('p', { class: 'strong' }, text));
+  if (extra) box.appendChild(extra);
+  var yes = h('button', { type: 'button', class: 'btn danger yes' }, yesLabel);
+  var no = h('button', { type: 'button', class: 'btn quiet no' }, t('cancel'));
+  var close = function () { box.hidden = true; box.textContent = ''; };
+  yes.addEventListener('click', function () { close(); onYes(); });
+  no.addEventListener('click', close);
+  box.appendChild(h('div', { class: 'actions' }, [yes, no]));
+  box.setAttribute('role', 'group');
+  box.setAttribute('tabindex', '-1');
+  box.hidden = false;
+  try { box.focus({ preventScroll: true }); } catch (e) { /* 古いブラウザ */ }
+  try { box.scrollIntoView({ block: 'nearest' }); } catch (e2) { /* 古いブラウザ */ }
+}
+function hideConfirms() {
+  var list = document.querySelectorAll('.confirm');
+  for (var i = 0; i < list.length; i++) { list[i].hidden = true; list[i].textContent = ''; }
+  ui.paste = null;
+}
+
+/* ----- 表示 ----- */
+function applyI18n() {
+  document.documentElement.lang = state.lang;
+  document.title = t('docTitle');
+  var md = document.querySelector('meta[name="description"]');
+  if (md) md.setAttribute('content', t('metaDesc'));
+  var nodes = document.querySelectorAll('[data-i18n]');
+  for (var i = 0; i < nodes.length; i++) nodes[i].textContent = t(nodes[i].getAttribute('data-i18n'));
+  nodes = document.querySelectorAll('[data-i18n-ph]');
+  for (i = 0; i < nodes.length; i++) nodes[i].setAttribute('placeholder', t(nodes[i].getAttribute('data-i18n-ph')));
+  nodes = document.querySelectorAll('[data-i18n-aria]');
+  for (i = 0; i < nodes.length; i++) nodes[i].setAttribute('aria-label', t(nodes[i].getAttribute('data-i18n-aria')));
+  $('langJa').setAttribute('aria-pressed', state.lang === 'ja' ? 'true' : 'false');
+  $('langEn').setAttribute('aria-pressed', state.lang === 'en' ? 'true' : 'false');
+}
+function syncInputs() {
+  $('modeDates').checked = state.mode === 'dates';
+  $('modeCount').checked = state.mode === 'count';
+  $('rounds').value = state.rounds || '';
+  $('perSlot').value = state.perSlot || '';
+  $('rosterTitle').value = state.title;
+}
+function renderWeekdays() {
+  var box = $('wdBox');
+  box.textContent = '';
+  [1, 2, 3, 4, 5, 6, 0].forEach(function (d) {
+    var cb = h('input', { type: 'checkbox', class: 'wd', value: String(d) });
+    cb.checked = ui.weekdays.indexOf(d) >= 0;
+    box.appendChild(h('label', null, [cb, WD[state.lang === 'en' ? 'en' : 'ja'][d]]));
+  });
+}
+// 名簿の行を作り直す（人の増減・言語の切り替えのときだけ。名前を打つたびには作り直さない）
+function renderMembers() {
+  var list = $('memberList'), box = $('memberConfirm');
+  list.parentNode.insertBefore(box, list.nextSibling);
+  box.hidden = true; box.textContent = '';
+  list.textContent = '';
+  state.members.forEach(function (m, i) {
+    var inp = h('input', { type: 'text', class: 'mname', maxlength: String(LIMITS.maxName), 'data-id': String(m.id), autocomplete: 'off', spellcheck: 'false',
+                           'aria-label': t('memberAria', { i: i + 1 }), placeholder: t('memberPh') });
+    inp.value = m.name;
+    list.appendChild(h('li', { 'data-id': String(m.id) }, [
+      h('span', { class: 'no', 'aria-hidden': 'true' }, String(i + 1)), inp,
+      h('button', { type: 'button', class: 'btn quiet mdel', 'data-id': String(m.id), 'aria-label': t('memberDelAria', { name: nameOf(m) || String(i + 1) }) }, t('delBtn'))
+    ]));
+  });
+}
+function dupText(dups) {
+  return dups.map(function (d) { return t('warnDupItem', { name: d[0], n: d[1] }); }).join(t('txListSep'));
+}
+function renderMemberMeta(c) {
+  setText($('memberCount'), t('memberCountHead', { n: c.members.length }));
+  setText($('pasteAdd'), t(state.members.length ? 'pasteAddBtnMore' : 'pasteAddBtn'));
+  if ($('pasteReplace').hidden !== (state.members.length === 0)) $('pasteReplace').hidden = state.members.length === 0;
+  var warn = $('memberWarn'), dups = dupNames(c.members), empty = state.members.length - c.members.length, lines = [];
+  if (dups.length) lines.push(t('warnDup', { list: dupText(dups) }));
+  if (empty > 0) lines.push(t('warnEmpty', { n: empty }));
+  var key = lines.join('\n');
+  if (warn.getAttribute('data-k') !== key) {
+    warn.setAttribute('data-k', key);
+    warn.textContent = '';
+    lines.forEach(function (x) { warn.appendChild(h('p', null, x)); });
+    warn.className = 'msg' + (dups.length ? ' bad' : '');
+  }
+  var dels = $('memberList').querySelectorAll('button.mdel');
+  for (var i = 0; i < dels.length && i < state.members.length; i++) setAttr(dels[i], 'aria-label', t('memberDelAria', { name: nameOf(state.members[i]) || String(i + 1) }));
+}
+function renderSlots(c) {
+  $('datesBox').hidden = state.mode !== 'dates';
+  $('countBox').hidden = state.mode !== 'count';
+  var list = $('dateList');
+  list.textContent = '';
+  if (state.mode !== 'dates') return;
+  $('dateCount').textContent = c.keys.length ? t('dateCount', { n: c.keys.length }) : t('noDates');
+  c.keys.forEach(function (k) {
+    var lab = fmt(k);
+    list.appendChild(h('li', { class: 'datechip' }, [
+      h('span', null, lab),
+      h('button', { type: 'button', 'data-key': k, 'aria-label': t('delAria', { slot: lab }) }, t('delBtn'))
+    ]));
+  });
+  $('clearDates').hidden = c.keys.length === 0;
+}
+function renderUnavail(c, full) {
+  var ready = c.members.length > 0 && c.keys.length > 0;
+  $('unavailEmpty').hidden = ready;
+  $('unavailBody').hidden = !ready;
+  if (!ready) return;
+  if (c.mi[ui.selMember] === undefined) ui.selMember = null;   // はじめは、だれも選ばれていない（1人目を選んでおかない。検品03 中1）
+  var box = $('unavailMembers');
+  box.textContent = '';
+  c.members.forEach(function (m, i) {
+    var n = countX(m.id, c.keys);
+    box.appendChild(h('button', { type: 'button', class: 'pick', 'data-id': String(m.id), 'aria-pressed': m.id === ui.selMember ? 'true' : 'false' }, c.names[i] + (n ? ' ×' + n : '')));
+  });
+  $('unavailWho').textContent = ui.selMember == null ? t('unavailPick') : t('unavailWho', { name: c.names[c.mi[ui.selMember]] });
+  var dbox = $('unavailDates');
+  dbox.textContent = '';
+  if (ui.selMember != null) c.keys.forEach(function (k) {   // 人が選ばれていないあいだは、日のボタンを出さない
+    var on = isX(ui.selMember, k);
+    dbox.appendChild(h('button', { type: 'button', class: 'tog', 'data-key': k, 'aria-pressed': on ? 'true' : 'false' }, (on ? '× ' : '') + fmt(k)));
+  });
+  if (full && $('matrixDetails').open) renderMatrix(c);
+}
+function renderMatrix(c) {
+  var tbl = $('matrix');
+  tbl.textContent = '';
+  var hr = h('tr', null, h('th', { scope: 'col' }, t('matrixName')));
+  c.keys.forEach(function (k) { hr.appendChild(h('th', { scope: 'col' }, fmt(k))); });
+  tbl.appendChild(h('thead', null, hr));
+  var tb = h('tbody');
+  c.members.forEach(function (m, mi) {
+    var row = h('tr', null, h('th', { scope: 'row' }, c.names[mi]));
+    c.keys.forEach(function (k, si) {
+      var on = isX(m.id, k);
+      row.appendChild(h('td', null, h('button', {
+        type: 'button', class: 'cell', 'data-m': String(mi), 'data-s': String(si), 'data-id': String(m.id), 'data-key': k, 'aria-pressed': on ? 'true' : 'false',
+        'aria-label': t('cellAria', { name: c.names[mi], slot: fmt(k) }) + (on ? ' ×' : '')
+      }, on ? '×' : '')));
+    });
+    tb.appendChild(row);
+  });
+  tbl.appendChild(tb);
+}
+function renderPairs(c) {
+  ['pairA', 'pairB'].forEach(function (id, idx) {
+    var sel = $(id), prev = sel.value;
+    sel.textContent = '';
+    c.members.forEach(function (m, i) { sel.appendChild(h('option', { value: String(m.id) }, c.names[i])); });
+    if (c.mi[+prev] !== undefined && prev !== '') sel.value = prev;
+    else if (c.members.length > idx) sel.value = String(c.members[idx].id);
+  });
+  var list = $('pairList');
+  list.textContent = '';
+  [['apart', 'pairItemApart'], ['together', 'pairItemTogether']].forEach(function (kd) {
+    state[kd[0]].forEach(function (p, i) {
+      if (c.mi[p[0]] === undefined || c.mi[p[1]] === undefined) return;
+      list.appendChild(h('li', { 'data-kind': kd[0] }, [
+        h('span', null, t(kd[1], { a: c.names[c.mi[p[0]]], b: c.names[c.mi[p[1]]] })),
+        h('button', { type: 'button', class: 'btn quiet', 'data-kind': kd[0], 'data-i': String(i) }, t('delBtn'))
+      ]));
+    });
+  });
+  renderPairWarn(c);
+}
+// 両立しない組の希望を、入れた時点で知らせる（「同じ回にしたい」でつながる人どうしを「入れない」にしている、など）
+function renderPairWarn(c) {
+  var box = $('pairWarn'), root = {}, lines = [], sep = t('txListSep');
+  var find = function (x) { while (root[x] !== x) x = root[x]; return x; };
+  c.members.forEach(function (m) { root[m.id] = m.id; });
+  var live = function (p) { return c.mi[p[0]] !== undefined && c.mi[p[1]] !== undefined; };
+  state.together.filter(live).forEach(function (p) { root[find(p[0])] = find(p[1]); });
+  var nm = function (id) { return c.names[c.mi[id]]; };
+  state.apart.filter(live).forEach(function (p) { if (find(p[0]) === find(p[1])) lines.push(t('pairClash', { a: nm(p[0]), b: nm(p[1]) })); });
+  var groups = {};
+  c.members.forEach(function (m) { var r = find(m.id); (groups[r] = groups[r] || []).push(m.id); });
+  Object.keys(groups).forEach(function (r) {
+    var g = groups[r];
+    if (g.length > 2 && state.perSlot >= 2 && g.length > state.perSlot) lines.push(t('pairChain', { p: pT(g.length), names: g.map(nm).join(sep), k: state.perSlot }));
+  });
+  var key = lines.join('\n');
+  if (box.getAttribute('data-k') === key) return;
+  box.setAttribute('data-k', key);
+  box.textContent = '';
+  lines.forEach(function (x) { box.appendChild(h('p', null, x)); });
+  box.hidden = lines.length === 0;
+}
+// × の欄の「選ばれている人」を外し、日のボタンをしまう。名前欄を打ったとき・文字の変換を始めたときに呼ぶ（検品03 中1）。
+// 変換中のまま離れた部品を押すと、ブラウザが変換を確定して画面を動かし、その1回が効かないことがある。
+// 前に選んだ人が残っていると、続けて押した日の × がその人に付くので、選び直してもらう。もう外れていれば、何も書き換えない
+function clearPick() {
+  if (ui.selMember == null) return;
+  ui.selMember = null;
+  var on = $('unavailMembers').querySelectorAll('button.pick[aria-pressed="true"]');
+  for (var i = 0; i < on.length; i++) on[i].setAttribute('aria-pressed', 'false');
+  setText($('unavailWho'), t('unavailPick'));
+  $('unavailDates').textContent = '';
+}
+// 名前だけが変わったとき: 押せる部品（ボタン・選択欄・一覧の行）は作り直さず、文字と属性だけを書き換える
+function patchNames(c) {
+  var picks = $('unavailMembers').querySelectorAll('button.pick'), i, mi;
+  for (i = 0; i < picks.length; i++) {
+    var id = +picks[i].getAttribute('data-id');
+    mi = c.mi[id];
+    if (mi === undefined) continue;
+    var n = countX(id, c.keys);
+    setText(picks[i], c.names[mi] + (n ? ' ×' + n : ''));
+  }
+  if (c.mi[ui.selMember] !== undefined) setText($('unavailWho'), t('unavailWho', { name: c.names[c.mi[ui.selMember]] }));
+  if ($('matrixDetails').open) {
+    var rows = $('matrix').querySelectorAll('tbody tr');
+    for (i = 0; i < rows.length && i < c.members.length; i++) {
+      var th = rows[i].firstChild;
+      if (!th || th.textContent === c.names[i]) continue;
+      th.textContent = c.names[i];
+      var cells = rows[i].querySelectorAll('button.cell');
+      for (var j = 0; j < cells.length; j++) {
+        cells[j].setAttribute('aria-label', t('cellAria', { name: c.names[i], slot: fmt(cells[j].getAttribute('data-key')) }) + (cells[j].getAttribute('aria-pressed') === 'true' ? ' ×' : ''));
+      }
+    }
+  }
+  ['pairA', 'pairB'].forEach(function (sid) {
+    var opts = $(sid).options;
+    for (var k = 0; k < opts.length; k++) { var oi = c.mi[+opts[k].value]; if (oi !== undefined) setText(opts[k], c.names[oi]); }
+  });
+  var lis = $('pairList').querySelectorAll('li');
+  for (i = 0; i < lis.length; i++) {
+    var btn = lis[i].querySelector('button[data-i]'), kind = lis[i].getAttribute('data-kind') === 'together' ? 'together' : 'apart';
+    var p = btn ? state[kind][+btn.getAttribute('data-i')] : null;
+    if (!p || c.mi[p[0]] === undefined || c.mi[p[1]] === undefined) continue;
+    setText(lis[i].firstChild, t(kind === 'together' ? 'pairItemTogether' : 'pairItemApart', { a: c.names[c.mi[p[0]]], b: c.names[c.mi[p[1]]] }));
+  }
+  renderPairWarn(c);
+}
+function renderErrors() {
+  var box = $('inputErrors');
+  box.textContent = '';
+  if (!ui.errors.length) return;
+  var ul = h('ul');
+  ui.errors.forEach(function (e) { ul.appendChild(h('li', null, e)); });
+  box.appendChild(ul);
+}
+function manualCount(r) { return r ? (r.locks.length || r.handed || 0) : 0; }
+// 作るボタンのまわり: 入力を変えた後は「直す（変更を最小に）」になり、前の表は消さずに残す
+function renderMake(c) {
+  var st = statusOf(c), n = manualCount(state.result);
+  $('makeBtn').textContent = t(st === 'stale' ? 'fixBtn' : 'makeBtn');
+  $('freshBtn').hidden = st === 'none';
+  $('makeHint').textContent = st === 'stale' ? t(n ? 'staleHint' : 'staleHint0', { n: n }) : st === 'current' ? t('makeHint') : '';
+  $('staleBar').hidden = st !== 'stale';
+  $('staleText').textContent = st === 'stale' ? t(n ? 'staleBarLocks' : 'staleBar', { n: n }) : '';
+  document.body.classList.toggle('has-bar', st === 'stale');
+}
+
+// いま画面に出す表（例の表示中は例。自分の表は、いまの入力と合っているときだけ）
+function currentView(c) {
+  if (ui.example) return ui.example;
+  if (statusOf(c) !== 'current') return null;
+  var r = state.result, mi = {}, ki = {};
+  r.ids.forEach(function (id, i) { mi[id] = i; });
+  r.keys.forEach(function (k, i) { ki[k] = i; });
+  var schedule = r.rows.map(function (row) { return row.map(function (id) { return mi[id]; }).sort(function (a, b) { return a - b; }); });
+  var locks = [];
+  r.locks.forEach(function (l) { var m = mi[l[0]], s = ki[l[1]]; if (m !== undefined && s !== undefined && schedule[s].indexOf(m) >= 0) locks.push([m, s]); });
+  var p = c.problem;
+  return {
+    names: c.names, slotKeys: c.keys, perSlot: state.perSlot, schedule: schedule, breakdown: evaluate(p, schedule), problem: p,
+    xCounts: c.members.map(function (m) { return countX(m.id, c.keys); }),
+    hasConstraints: p.unavailable.length > 0 || p.pairs.length > 0 || p.together.length > 0,
+    handed: r.handed, locks: locks, title: state.title, isExample: false,
+    fix: r.changes ? { fresh: r.changes.fresh || null } : null
+  };
+}
+// 配る操作（コピー・CSV・印刷）を止めるか: 例の表示中と、同じ名前の人がいるあいだ
+function shareBlocked() { return !!ui.example || dupNames(activeMembers()).length > 0; }
+function todayYmd() {
+  var n = new Date();
+  return n.getFullYear() + '-' + pad2(n.getMonth() + 1) + '-' + pad2(n.getDate());
+}
+// 例は「見るだけ」。利用者の入力（state）には書かず、保存もしない
+function buildExample() {
+  var ex = exampleData(state.lang, todayYmd()), lang = state.lang, unavailable = [], xs = [], xCounts = ex.names.map(function () { return 0; });
+  Object.keys(ex.unavail).forEach(function (n) {
+    var mi = ex.names.indexOf(n);
+    ex.unavail[n].forEach(function (k) { unavailable.push([mi, ex.dates.indexOf(k)]); xCounts[mi]++; });
+    xs.push(n + ' ' + ex.unavail[n].map(function (k) { return formatSlot(k, lang); }).join(tr(lang, 'txSep')));
+  });
+  var problem = { members: ex.names, slots: ex.dates, perSlot: ex.perSlot, unavailable: unavailable, pairs: [], together: [] };
+  var r = assign(problem, { seed: 1 });
+  return {
+    names: ex.names, slotKeys: ex.dates, perSlot: ex.perSlot, schedule: r.schedule, breakdown: r.breakdown, problem: problem,
+    xCounts: xCounts, hasConstraints: true, handed: 0, locks: [], title: '', isExample: true,
+    cond: tr(lang, 'exCond', { names: ex.names.join(tr(lang, 'txListSep')), n: ex.names.length, dates: ex.dates.length, per: ex.perSlot, x: xs.join(tr(lang, 'txListSep')) })
+  };
+}
+function alertBox(a) {
+  var kids = [h('strong', null, a.title)];
+  if (a.items && a.items.length) {
+    var ul = h('ul');
+    a.items.forEach(function (it) { ul.appendChild(h('li', null, it)); });
+    kids.push(ul);
+  }
+  return h('div', { class: 'alert ' + a.level, 'data-kind': a.kind }, kids);
+}
+function renderChanges(ex) {
+  var cb = $('changesBox'), ch = !ex && state.result ? state.result.changes : null, sep = t('txListSep');
+  cb.textContent = '';
+  cb.hidden = !ch;
+  if (!ch) return;
+  var nm = function (id) { var m = memberById(id); return m ? nameOf(m) : '?'; };
+  var days = function (keys) { return keys.map(fmt).join(sep); };
+  if (!ch.list.length) cb.appendChild(h('div', { class: 'alert info', 'data-kind': 'changes' }, h('strong', { id: 'chHead' }, t('chNone'))));
+  else {
+    var ul = h('ul', { class: 'chlist' });
+    ch.list.forEach(function (it) {
+      var parts = [];
+      if (it.out.length) parts.push(t('chOut', { days: days(it.out) }));
+      if (it['in'].length) parts.push(t('chIn', { days: days(it['in']) }));
+      ul.appendChild(h('li', null, nm(it.id) + ': ' + parts.join(' / ')));
+    });
+    cb.appendChild(h('div', { class: 'alert info', 'data-kind': 'changes' }, [h('strong', { id: 'chHead' }, t('chHead', { p: pT(ch.list.length) })), ul]));
+  }
+  if (ch.dropped.length) cb.appendChild(h('p', { class: 'alert warn', id: 'chDropped' }, t('chDropped', {
+    n: ch.dropped.length, list: ch.dropped.map(function (d) { return t('manualItem', { slot: fmt(d[1]), name: nm(d[0]) }); }).join(sep)
+  })));
+  if (ch.kept) cb.appendChild(h('p', { class: 'hint', id: 'chKept' }, t('chKept', { n: ch.kept })));
+  if (ch.hint) {
+    var items = [];
+    if (ch.hint.diff) items.push(t('chHintDiff', { a: cT(ch.hint.diff[0]), b: cT(ch.hint.diff[1]) }));
+    if (ch.hint.consec) items.push(t('chHintConsec', { a: ch.hint.consec[0], b: ch.hint.consec[1] }));
+    cb.appendChild(h('p', { class: 'hint', id: 'chHint' }, t('chHint', { items: items.join(t('chHintJoin')) })));
+  }
+}
+// keepTable = true: 名前だけが変わったとき。日程順の表のボタンは作り直さず、文字だけを書き換える
+function renderResult(c, keepTable) {
+  var sec = $('result'), v = currentView(c);
+  var dups = v && !v.isExample ? dupNames(c.members) : [];
+  // ブラウザの印刷を直接使われたとき: 出せる表がない・同じ名前がある、のどちらかなら、表の代わりに理由を1行出す
+  var stop = !v ? t('printNone') : dups.length ? t('printDup') : '';
+  document.body.classList.toggle('print-blocked', !!stop);
+  setText($('printNote'), stop);
+  if (!v) { sec.hidden = true; ui.swap = null; return; }
+  sec.hidden = false;
+  var ex = !!v.isExample, lang = state.lang, b = v.breakdown, d = describe(v, lang), names = v.names, keys = v.slotKeys;
+  if (ex) ui.swap = null;
+  $('exampleBanner').hidden = !ex;
+  $('exampleCond').textContent = ex ? v.cond : '';
+  var size = tr(lang, lang === 'en' && keys.length === 1 ? 'sizeLine1' : 'sizeLine', { n: keys.length, k: v.perSlot });
+
+  // 要約（名前や事情は入れない）
+  var sum = $('summary');
+  sum.textContent = '';
+  sum.appendChild(h('p', { class: 'strong', id: 'sizeLine' }, size));
+  sum.appendChild(h('p', { class: 'fair' + (d.level === 'ok' ? '' : ' uneven'), id: 'fairText' }, d.main.join(lang === 'en' ? ' ' : '')));
+  if (dups.length) sum.appendChild(alertBox({ level: 'bad', kind: 'dup', title: t('warnDup', { list: dupText(dups) }) }));
+  $('anotherBtn').hidden = ex;
+  $('undoBtn').hidden = ex || state.history.length === 0;
+  $('toExport').hidden = ex;
+
+  // 係だけに見える情報（配るものには入れない）
+  renderChanges(ex);
+  var sb = $('staffBody');
+  sb.textContent = '';
+  if (!d.staff.length) sb.appendChild(h('p', { class: 'hint', id: 'staffNothing' }, t('staffNothing')));
+  d.staff.forEach(function (a) { sb.appendChild(alertBox(a)); });
+  var stats = $('stats');
+  stats.textContent = '';
+  [['seats', t('stSeats'), b.totalSeats], ['filled', t('stFilled'), b.filled], ['diff', t('stDiff'), b.diff],
+   ['gap', t('stGap'), b.minGap == null ? t('stGapNone') : t('stGapVal', { n: b.minGap - 1 })],
+   ['consec', t('stConsec'), b.consecutive], ['short', t('stShort'), b.shortageTotal], ['pair', t('stPair'), b.pairViolations.length],
+   ['repeat', t('stRepeat'), b.repeatPartners]
+  ].forEach(function (x) { stats.appendChild(h('div', { 'data-k': x[0] }, [h('dt', null, x[1]), h('dd', null, String(x[2]))])); });
+
+  // 印刷の先頭（表と各自の回数だけ）
+  $('printTitle').textContent = (ex ? t('exMark') + ' ' : '') + ((v.title || '').trim() || t('txHead'));
+  var dated = keys.length > 0 && !isRoundKey(keys[0]);
+  $('printRange').textContent = dated ? rangeText(v, lang) + t('sizeIn', { size: size }) : size;
+  $('printCount').textContent = t('txCount') + d.shareLine;
+
+  $('byDateN').textContent = nOf(lang, keys.length, 'foldRounds');
+  $('byPersonN').textContent = nOf(lang, names.length, 'foldPeople');
+  $('foldNote').hidden = $('byDateBox').open && $('byPersonBox').open;
+  $('swapHint').hidden = ex;
+
+  // 日程順
+  var lockSet = {};
+  v.locks.forEach(function (l) { lockSet[l[1] + ':' + l[0]] = 1; });
+  var tbl = $('scheduleTable'), old = keepTable && !ex ? tbl.querySelectorAll('button.person') : null;
+  if (old && old.length === b.filled && tbl.querySelectorAll('tbody tr[data-slot]').length === keys.length) {
+    for (var q = 0; q < old.length; q++) {
+      setText(old[q], names[+old[q].getAttribute('data-member')]);
+      old[q].classList.remove('sel');
+      setAttr(old[q], 'aria-expanded', 'false');
+    }
+    var sr = tbl.querySelector('tr.swap-row');
+    if (sr) sr.parentNode.removeChild(sr);
+  } else {
+  tbl.textContent = '';
+  tbl.appendChild(h('thead', null, h('tr', null, [h('th', { scope: 'col' }, t(dated ? 'thSlotDate' : 'thSlotRound')),
+    h('th', { scope: 'col' }, [t('thPeople'), ex ? null : h('span', { class: 'noprint' }, t('thPeopleHint'))])])));
+  var tb = h('tbody'), shortBy = {};
+  b.shortage.forEach(function (x) { shortBy[x.slot] = x.missing; });
+  keys.forEach(function (k, s) {
+    var row = v.schedule[s], cell = h('td');
+    row.forEach(function (m) {
+      if (ex) { cell.appendChild(h('span', { class: 'person' }, names[m])); return; }
+      var sel = ui.swap && ui.swap.slot === s && ui.swap.member === m;
+      cell.appendChild(h('button', { type: 'button', class: 'person' + (sel ? ' sel' : '') + (lockSet[s + ':' + m] ? ' locked' : ''),
+        'data-slot': String(s), 'data-member': String(m), 'aria-expanded': sel ? 'true' : 'false' }, names[m]));
+    });
+    if (!row.length) cell.appendChild(h('span', { class: 'hint' }, t('nobody') + ' '));
+    if (shortBy[s]) cell.appendChild(h('span', { class: 'shortmark' }, t('shortMark', { n: shortBy[s] })));
+    tb.appendChild(h('tr', { 'data-slot': String(s), class: shortBy[s] ? 'short-row' : null }, [h('th', { scope: 'row' }, fmt(k)), cell]));
+    if (ui.swap && ui.swap.slot === s) tb.appendChild(swapRow(v, s, ui.swap.member));
+  });
+  tbl.appendChild(tb);
+  }
+
+  // 人ごと
+  var mt = $('memberTable');
+  mt.textContent = '';
+  mt.appendChild(h('thead', null, h('tr', null, [h('th', { scope: 'col' }, t('thName')), h('th', { scope: 'col' }, t('thCount')), h('th', { scope: 'col' }, t('thDays'))])));
+  var mb = h('tbody');
+  names.forEach(function (n, i) {
+    var days = [];
+    v.schedule.forEach(function (row, s) { if (row.indexOf(i) >= 0) days.push(fmt(keys[s])); });
+    mb.appendChild(h('tr', { 'data-member': String(i) }, [
+      h('th', { scope: 'row' }, n), h('td', { class: 'num' }, cT(b.counts[i])), h('td', null, days.length ? days.join(t('txListSep')) : t('noneDays'))
+    ]));
+  });
+  mt.appendChild(mb);
+
+  // 配るもの。例の表示中と、同じ名前の人がいるあいだは、コピー・CSV・印刷を止める
+  var blocked = ex || dups.length > 0;
+  ['copyByDate', 'copyByPerson', 'copyCsv', 'saveCsv', 'printBtn'].forEach(function (id) { if ($(id).disabled !== blocked) $(id).disabled = blocked; });
+  if ($('rosterTitle').disabled !== ex) $('rosterTitle').disabled = ex;
+  setText($('exportNote'), ex ? t('exportNote') : dups.length ? t('exportDup', { list: dupText(dups) }) : '');
+  $('exportNote').hidden = !blocked;
+  var texts = buildTexts(v, lang), out = dups.length ? t('outDup') : texts[ui.outKind] || texts.byDate;
+  if ($('outText').value !== out) $('outText').value = out;
+}
+// 名前をタップしたときの枠: まず相手を選び、次に「交代」（2人の日を入れ替える）か「代える」（片方向）を選ぶ
+function swapRow(v, s, a) {
+  var names = v.names, b = v.breakdown, P = normalizeProblem(v.problem), M = P.M, row = v.schedule[s], sw = ui.swap, sep = t('txListSep');
+  var inRow = function (x, si) { return si >= 0 && si < v.schedule.length && v.schedule[si].indexOf(x) >= 0; };
+  var pairHit = function (x, si, except) {
+    return !!P.pairMat && v.schedule[si].some(function (o) { return o !== except && o !== x && P.pairMat[x * M + o]; });
+  };
+  var noteText = function (notes) { return notes.length ? t('noteMark') + notes.join(sep) : ''; };
+  var slotName = fmt(v.slotKeys[s]);
+  var kids = [h('p', { class: 'strong', id: 'swapTitle', tabindex: '-1' }, t('swapTitle', { slot: slotName, name: names[a] }))];
+  var cancel = h('button', { type: 'button', class: 'btn quiet', id: 'swapCancel' }, t('swapCancel'));
+  if (sw.partner == null) {
+    var cands = [], blocked = [];
+    names.forEach(function (n, i) {
+      if (row.indexOf(i) >= 0) return;
+      if (!P.avail[s * M + i]) { blocked.push(n); return; }
+      cands.push({ i: i, count: b.counts[i], adj: inRow(i, s - 1) || inRow(i, s + 1), pair: pairHit(i, s, a) });
+    });
+    cands.sort(function (x, y) { return (x.adj || x.pair ? 1 : 0) - (y.adj || y.pair ? 1 : 0) || x.count - y.count || x.i - y.i; });
+    var box = h('div', { class: 'chips', id: 'swapCands' });
+    cands.forEach(function (cd) {
+      var notes = [];
+      if (cd.adj) notes.push(t('swapAdj'));
+      if (cd.pair) notes.push(t('swapPair'));
+      box.appendChild(h('button', { type: 'button', class: 'cand' + (notes.length ? ' warnc' : ''), 'data-member': String(cd.i) },
+        t('swapCand', { name: names[cd.i], c: cT(cd.count) }) + noteText(notes)));
+    });
+    kids.push(cands.length ? box : h('p', null, t('swapNone')));
+    if (blocked.length) kids.push(h('p', { class: 'hint', id: 'swapBlocked' }, t('swapUnavail', { names: blocked.join(sep) })));
+    kids.push(h('div', { class: 'actions' }, cancel));
+  } else {
+    var bm = sw.partner, ex = h('div', { class: 'chips', id: 'swapExch' }), n = 0;
+    kids.push(h('p', { class: 'strong' }, t('swapExTitle', { a: names[a], b: names[bm] })));
+    v.schedule.forEach(function (r2, tt) {
+      if (tt === s || r2.indexOf(bm) < 0 || r2.indexOf(a) >= 0 || !P.avail[tt * M + a]) return;
+      var notes = [];
+      var adjA = (tt - 1 !== s && inRow(a, tt - 1)) || (tt + 1 !== s && inRow(a, tt + 1));
+      var adjB = (s - 1 !== tt && inRow(bm, s - 1)) || (s + 1 !== tt && inRow(bm, s + 1));
+      if (adjA || adjB) notes.push(t('swapAdj'));
+      if (pairHit(a, tt, bm) || pairHit(bm, s, a)) notes.push(t('swapPair'));
+      ex.appendChild(h('button', { type: 'button', class: 'exch' + (notes.length ? ' warnc' : ''), 'data-slot': String(tt) },
+        t('swapExBtn', { b: names[bm], slot: fmt(v.slotKeys[tt]) }) + noteText(notes)));
+      n++;
+    });
+    kids.push(n ? ex : h('p', { class: 'hint', id: 'swapExNone' }, t('swapExNone', { a: names[a], b: names[bm] })));
+    kids.push(h('p', { class: 'strong' }, t('swapRepTitle', { a: names[a], b: names[bm] })));
+    kids.push(h('div', { class: 'actions' }, h('button', { type: 'button', class: 'btn quiet', id: 'swapReplace' }, t('swapRepBtn', { slot: slotName, b: names[bm] }))));
+    kids.push(h('div', { class: 'actions' }, [h('button', { type: 'button', class: 'btn quiet', id: 'swapBack' }, t('swapBack')), cancel]));
+  }
+  return h('tr', { class: 'swap-row noprint' }, h('td', { colspan: '2' }, kids));
+}
+// 長い表は最初は折りたたむ（要約と注意を先に見られるように）。作成時と復元時だけ決め、あとは利用者の操作に任せる
+function setFolds(nSlots, nMembers, per) {
+  $('byDateBox').open = nSlots * Math.max(1, Math.ceil(per / 3)) <= 40;
+  $('byPersonBox').open = nMembers <= 30;
+}
+function renderAll(full) {
+  var c = ctx();
+  if (full) { applyI18n(); renderWeekdays(); renderMembers(); }
+  renderMemberMeta(c);
+  renderSlots(c);
+  renderUnavail(c, true);
+  renderPairs(c);
+  renderErrors();
+  renderMake(c);
+  renderResult(c);
+}
+// 入力が、前に表を作ったときの状態に戻ったら、そのときの表をそのまま出す（作り直さない）。いまの表は「戻せる表」に回す
+function recallResult(c) {
+  if (!state.result || state.result.sig === c.sig) return false;
+  for (var i = state.history.length - 1; i >= 0; i--) {
+    if (state.history[i].sig !== c.sig) continue;
+    var hit = state.history.splice(i, 1)[0];
+    pushHistory(state.result);
+    state.result = hit;
+    return true;
+  }
+  return false;
+}
+// 入力が変わったとき。前の当番表は消さない（入力と合わなくなった表は隠し、「直す」で引き継ぐ）
+function changed(what) {
+  what = what || {};
+  ui.example = null; ui.swap = null; ui.errors = [];
+  hideConfirms();
+  ['copyMsg', 'clearMsg', 'anotherMsg', 'makeMsg'].forEach(function (id) { setMsg(id, ''); });
+  var c = ctx(), recalled = recallResult(c);
+  persist();
+  if (what.members) renderMembers();
+  renderMemberMeta(c);
+  if (!what.light) { renderSlots(c); renderPairs(c); }
+  renderUnavail(c, !what.light);
+  renderErrors();
+  renderMake(c);
+  renderResult(c);
+  if (recalled) setMsg('anotherMsg', t('recalled'), '');
+}
+
+/* ----- 操作: メンバー ----- */
+// 名前を1文字打つたびに、その場で反映する。部品は作り直さない（文字と属性だけ）。
+// 名前欄からフォーカスが外れたとき（change）には何も書き換えない。押している途中の部品が消えると、その1回のタップが届かなくなるため
+function renamed() {
+  var open = document.querySelectorAll('.confirm:not([hidden])').length > 0;
+  ui.swap = null;
+  if (open) hideConfirms();
+  if (ui.errors.length) { ui.errors = []; renderErrors(); }
+  setMsg('copyMsg', '');
+  var c = ctx();
+  persist();
+  renderMemberMeta(c);
+  patchNames(c);
+  renderResult(c, true);
+}
+function closeExample() {
+  if (!ui.example) return;
+  ui.example = null;
+  renderResult(ctx());
+}
+function cutName(n) { return n.length > LIMITS.maxName ? n.slice(0, LIMITS.maxName) : n; }
+function lostText(lost) {
+  return lost.map(function (x) { return t('ppLostItem', { name: x.name, x: x.x, pairs: x.pairs }); }).join(t('txListSep'));
+}
+// 名簿を丸ごと入れ直すとき: 同じ名前の人は ID を引き継ぐ（× と組が残る）。引き継げない人を数える
+function planReplace(names) {
+  var pool = {}, list = [], keep = 0, used = {}, keys = getKeys();
+  state.members.forEach(function (m) { var n = nameOf(m); if (!n) return; (pool[n] = pool[n] || []).push(m.id); });
+  names.forEach(function (n) {
+    var id = pool[n] && pool[n].length ? pool[n].shift() : null;
+    if (id != null) { keep++; used[id] = 1; }
+    list.push({ id: id, name: n });
+  });
+  var lost = [];
+  state.members.forEach(function (m) {
+    if (used[m.id]) return;
+    var x = countX(m.id, keys), pc = pairCount(m.id);
+    if (x || pc) lost.push({ name: nameOf(m) || t('noName'), x: x, pairs: pc });
+  });
+  return { list: list, keep: keep, lost: lost };
+}
+function startPaste(mode) {
+  var text = $('pasteBox').value, base = parsePaste(text, 'lines');
+  setMsg('pasteMsg', '');
+  if (!base.names.length) { hideConfirms(); setMsg('pasteMsg', t('pasteEmpty'), 'bad'); return; }
+  var have = {};
+  state.members.forEach(function (m) { have[nameOf(m)] = 1; });
+  var dupAdd = mode === 'add' && base.names.some(function (n) { return have[cutName(n)]; });
+  if (mode === 'add' && !base.hasDelims && !base.long.length && !dupAdd) { applyPaste('add', base.names); return; }
+  hideConfirms();
+  ui.paste = { mode: mode, text: text, split: base.hasDelims ? null : 'lines', hasDelims: base.hasDelims };
+  renderPastePreview(true);
+}
+function renderPastePreview(focus) {
+  var box = $('pastePreview'), p = ui.paste, sep = t('txListSep');
+  box.textContent = '';
+  box.hidden = !p;
+  if (!p) return;
+  var shown = parsePaste(p.text, p.split || 'lines'), names = shown.names.map(cutName), kids = [], blocked = false;
+  if (p.hasDelims) {
+    var nL = parsePaste(p.text, 'lines').names.length, nA = parsePaste(p.text, 'all').names.length;
+    var mk = function (val, id, label) {
+      var rb = h('input', { type: 'radio', name: 'ppSplit', id: id, value: val });
+      rb.checked = p.split === val;
+      rb.addEventListener('change', function () { p.split = val; renderPastePreview(false); try { $(id).focus(); } catch (e) { /* 無視 */ } });
+      return h('label', null, [rb, h('span', null, label)]);
+    };
+    kids.push(h('fieldset', null, [h('legend', null, t('ppSplitLegend')),
+      h('div', { class: 'seg' }, [mk('lines', 'ppLines', t('ppLines', { p: pT(nL) })), mk('all', 'ppAll', t('ppAll', { p: pT(nA) }))])]));
+    if (!p.split) { blocked = true; kids.push(h('p', { class: 'hint', id: 'ppPick' }, t('ppPick'))); }
+  }
+  kids.push(h('p', { class: 'strong', id: 'ppHead' }, t('ppHead', { p: pT(names.length) })));
+  kids.push(h('p', { id: 'ppNames' }, names.slice(0, 60).join(sep) + (names.length > 60 ? sep + t('moreItems', { n: names.length - 60 }) : '')));
+  if (shown.long.length) kids.push(h('p', { class: 'alert warn', id: 'ppLong' }, t('ppLong', { n: shown.long.length, list: shown.long.map(function (n) { return cutName(n) + '…'; }).join(sep) })));
+  var plan = null;
+  if (p.mode === 'replace') {
+    plan = planReplace(names);
+    kids.push(h('p', { id: 'ppReplace' }, t('ppReplace', { old: pT(state.members.length), neu: pT(names.length), keep: pT(plan.keep) })));
+    if (plan.lost.length) kids.push(h('p', { class: 'alert warn', id: 'ppLost' }, t('ppLost', { list: lostText(plan.lost) })));
+    if (names.length > LIMITS.maxMembers) { blocked = true; kids.push(h('p', { class: 'alert bad', id: 'ppMax' }, t('pasteTooMany', { a: 0, b: names.length }))); }
+  } else {
+    var have = {}, dup = [];
+    state.members.forEach(function (m) { have[nameOf(m)] = 1; });
+    names.forEach(function (n) { if (have[n] && dup.indexOf(n) < 0) dup.push(n); });
+    if (dup.length) kids.push(h('p', { class: 'alert warn', id: 'ppDup' }, t('ppDupAdd', { n: dup.length, list: dup.slice(0, 10).join(sep) })));
+    if (state.members.length + names.length > LIMITS.maxMembers) { blocked = true; kids.push(h('p', { class: 'alert bad', id: 'ppMax' }, t('pasteTooMany', { a: state.members.length, b: names.length }))); }
+  }
+  var ok = h('button', { type: 'button', class: 'btn primary yes', id: 'ppOk' }, t(p.mode === 'replace' ? 'ppOkReplace' : 'ppOkAdd'));
+  ok.disabled = blocked;
+  ok.addEventListener('click', function () {
+    var mode = p.mode;
+    hideConfirms();
+    applyPaste(mode, names, plan);
+  });
+  var no = h('button', { type: 'button', class: 'btn quiet no' }, t('cancel'));
+  no.addEventListener('click', hideConfirms);
+  kids.push(h('div', { class: 'actions' }, [ok, no]));
+  kids.forEach(function (k) { box.appendChild(k); });
+  if (focus) {
+    box.setAttribute('tabindex', '-1');
+    try { box.focus({ preventScroll: true }); box.scrollIntoView({ block: 'nearest' }); } catch (e) { /* 古いブラウザ */ }
+  }
+}
+function applyPaste(mode, rawNames, plan) {
+  var names = rawNames.map(cutName);
+  if (mode === 'add') {
+    if (state.members.length + names.length > LIMITS.maxMembers) { setMsg('pasteMsg', t('pasteTooMany', { a: state.members.length, b: names.length }), 'bad'); return; }
+    names.forEach(function (n) { state.members.push({ id: state.nextId++, name: n }); });
+    $('pasteBox').value = '';
+    changed({ members: true });
+    setMsg('pasteMsg', t('pasteAdded', { p: pT(names.length) }), 'ok');
+    return;
+  }
+  plan = plan || planReplace(names);
+  if (names.length > LIMITS.maxMembers) { setMsg('pasteMsg', t('pasteTooMany', { a: 0, b: names.length }), 'bad'); return; }
+  var keepId = {};
+  var next = plan.list.map(function (it) {
+    if (it.id != null) { keepId[it.id] = 1; return { id: it.id, name: it.name }; }
+    return { id: state.nextId++, name: it.name };
+  });
+  state.members.forEach(function (m) { if (!keepId[m.id]) delete state.unavail[m.id]; });
+  var alive = {};
+  next.forEach(function (m) { alive[m.id] = 1; });
+  ['apart', 'together'].forEach(function (kind) { state[kind] = state[kind].filter(function (p) { return alive[p[0]] && alive[p[1]]; }); });
+  state.members = next;
+  $('pasteBox').value = '';
+  changed({ members: true });
+  setMsg('pasteMsg', t('pasteReplaced', { p: pT(names.length), keep: pT(plan.keep) }) + (plan.lost.length ? ' ' + t('pasteLostDone', { list: lostText(plan.lost) }) : ''), plan.lost.length ? '' : 'ok');
+}
+function removeMember(id) {
+  state.members = state.members.filter(function (m) { return m.id !== id; });
+  delete state.unavail[id];
+  ['apart', 'together'].forEach(function (kind) { state[kind] = state[kind].filter(function (p) { return p[0] !== id && p[1] !== id; }); });
+  changed({ members: true });
+}
+function askDeleteMember(id) {
+  var m = memberById(id);
+  if (!m) return;
+  var x = countX(id, getKeys()), pc = pairCount(id), duty = 0;
+  if (state.result) state.result.rows.forEach(function (row) { if (row.indexOf(id) >= 0) duty++; });
+  if (!x && !pc && !duty) { removeMember(id); return; }
+  hideConfirms();
+  var li = $('memberList').querySelector('li[data-id="' + id + '"]'), box = $('memberConfirm'), nm = nameOf(m) || t('noName');
+  if (li) li.appendChild(box);
+  askConfirm(box, (x || pc ? t('askDelMember', { name: nm, x: x, pairs: pc }) : t('askDelPlain', { name: nm })) + (duty ? (state.lang === 'en' ? ' ' : '') + t('askDelDuty', { c: cT(duty) }) : ''),
+    t('delYes'), function () { removeMember(id); });
+}
+function totalX() {
+  var n = 0, keys = getKeys();
+  state.members.forEach(function (m) { n += countX(m.id, keys); });
+  return n;
+}
+
+/* ----- 操作: 日程・× ----- */
+function toggleX(id, key) {
+  if (!state.unavail[id]) state.unavail[id] = {};
+  if (state.unavail[id][key]) delete state.unavail[id][key]; else state.unavail[id][key] = 1;
+  if (!Object.keys(state.unavail[id]).length) delete state.unavail[id];
+  changed({ light: true });
+  var on = isX(id, key), cell = $('matrixDetails').open ? $('matrix').querySelector('button.cell[data-id="' + id + '"][data-key="' + key + '"]') : null;
+  if (cell) {
+    cell.setAttribute('aria-pressed', on ? 'true' : 'false');
+    cell.textContent = on ? '×' : '';
+    var m = memberById(id);
+    cell.setAttribute('aria-label', t('cellAria', { name: m ? nameOf(m) : '', slot: fmt(key) }) + (on ? ' ×' : ''));
+  }
+}
+function addDates(list) {
+  var have = {}, added = [], over = false;
+  state.dates.forEach(function (d) { have[d] = 1; });
+  list.forEach(function (d) {
+    if (have[d]) return;
+    if (state.dates.length >= LIMITS.maxSlots) { over = true; return; }
+    have[d] = 1; state.dates.push(d); added.push(d);
+  });
+  state.dates.sort();
+  return { added: added, over: over };
+}
+function byWeekday(dates) {
+  var cnt = [0, 0, 0, 0, 0, 0, 0], out = [], en = state.lang === 'en';
+  dates.forEach(function (d) { cnt[parseYmd(d).getUTCDay()]++; });
+  [1, 2, 3, 4, 5, 6, 0].forEach(function (w) { if (cnt[w]) out.push(en ? WD.en[w] + ' ' + cnt[w] : WD.ja[w] + '曜 ' + cnt[w] + '日'); });
+  return out.join(t('txListSep'));
+}
+function xOnKey(key) {
+  var n = 0;
+  state.members.forEach(function (m) { if (isX(m.id, key)) n++; });
+  return n;
+}
+function removeDate(key) {
+  state.dates = state.dates.filter(function (d) { return d !== key; });
+  Object.keys(state.unavail).forEach(function (id) {
+    delete state.unavail[id][key];
+    if (!Object.keys(state.unavail[id]).length) delete state.unavail[id];
+  });
+  setMsg('dateMsg', '');
+  changed();
+}
+
+/* ----- 操作: 当番表を作る・直す ----- */
+function pushHistory(r) {
+  if (!r) return;
+  state.history.push(clone(r));
+  while (state.history.length > LIMITS.maxHistory) state.history.shift();
+}
+function packResult(c, schedule, locksIdx, handed, changes) {
+  var ids = c.members.map(function (m) { return m.id; });
+  return {
+    keys: c.keys.slice(), ids: ids, perSlot: state.perSlot,
+    rows: schedule.map(function (row) { return row.map(function (i) { return ids[i]; }); }),
+    locks: (locksIdx || []).map(function (l) { return [ids[l[0]], c.keys[l[1]]]; }),
+    handed: handed || 0, sig: c.sig, changes: changes || null
+  };
+}
+// 前の表を、いまの入力（人・回）の番号に写す。いなくなった人・回は落とす
+function mapPrev(prev, c) {
+  var byKey = {}, seats = 0;
+  prev.keys.forEach(function (k, i) { byKey[k] = prev.rows[i]; });
+  var schedule = c.keys.map(function (k) {
+    var row = [];
+    (byKey[k] || []).forEach(function (id) { if (c.mi[id] !== undefined) { row.push(c.mi[id]); seats++; } });
+    return row;
+  });
+  var locked = [];
+  prev.locks.forEach(function (l) { if (c.mi[l[0]] !== undefined && c.ki[l[1]] !== undefined) locked.push([c.mi[l[0]], c.ki[l[1]]]); });
+  return { schedule: schedule, locked: locked, seats: seats };
+}
+function resultDiff(r) {
+  var cnt = {}, mn = Infinity, mx = -Infinity;
+  r.ids.forEach(function (id) { cnt[id] = 0; });
+  r.rows.forEach(function (row) { row.forEach(function (id) { cnt[id]++; }); });
+  r.ids.forEach(function (id) { if (cnt[id] < mn) mn = cnt[id]; if (cnt[id] > mx) mx = cnt[id]; });
+  return r.ids.length ? mx - mn : 0;
+}
+// 条件の違反と回数の差で比べて、a が b より悪くないか。「別の案」「最初から作り直す」で、いまの表よりそろっていない表を出さないために使う
+function notWorse(a, b, per) {
+  var key = function (x) { return [x.unavailableViolations.length, x.shortageTotal, x.pairViolations.length, per >= 2 ? x.togetherMisses.length : 0, x.diff]; };
+  var ka = key(a), kb = key(b);
+  for (var i = 0; i < ka.length; i++) if (ka[i] !== kb[i]) return ka[i] < kb[i];
+  return true;
+}
+function showResult() {
+  try { $('result').scrollIntoView({ block: 'start' }); $('h-result').focus({ preventScroll: true }); } catch (e) { /* 古いブラウザ */ }
+}
+// kind: 'auto' = 表がなければ新しく作る。入力を変えた後なら、前の表をもとに変更を最小にして直す
+//       'fresh' = 最初から作り直す
+function makeRoster(kind) {
+  ui.example = null; ui.swap = null;
+  hideConfirms();
+  var c = ctx();
+  ui.errors = validate(c);
+  ['makeMsg', 'anotherMsg', 'copyMsg'].forEach(function (id) { setMsg(id, ''); });
+  if (ui.errors.length) { renderAll(); try { $('inputErrors').scrollIntoView({ block: 'center' }); } catch (e) { /* 古いブラウザ */ } return false; }
+  var prev = state.result, st = statusOf(c);
+  if (kind === 'auto' && st === 'current') { renderAll(); setMsg('makeMsg', t('alreadyCurrent'), 'ok'); showResult(); return true; }
+  var next = null;
+  if (kind === 'auto' && prev) {
+    var pv = mapPrev(prev, c);
+    if (pv.seats > 0) {
+      var r = reassign(c.problem, { schedule: pv.schedule, locked: pv.locked }, { seed: state.seed, targetDiff: resultDiff(prev) });
+      var ids = c.members.map(function (m) { return m.id; }), per = {}, list = [];
+      r.changes.forEach(function (ch) {
+        ch.removed.forEach(function (m) { (per[m] = per[m] || { out: [], 'in': [] }).out.push(c.keys[ch.slot]); });
+        ch.added.forEach(function (m) { (per[m] = per[m] || { out: [], 'in': [] })['in'].push(c.keys[ch.slot]); });
+      });
+      r.changedMembers.forEach(function (m) { list.push({ id: ids[m], out: per[m].out, 'in': per[m]['in'] }); });
+      // 「最初から作り直す」とどれだけ良くなるかを、係に正直に知らせる
+      var fb = assign(c.problem, { seed: state.seed + 1 }).breakdown, nb = r.breakdown, hint = null;   // 「最初から作り直す」が次に使う種で試す
+      var fbOk = fb.unavailableViolations.length <= nb.unavailableViolations.length && fb.shortageTotal <= nb.shortageTotal && fb.pairViolations.length <= nb.pairViolations.length && fb.togetherMisses.length <= nb.togetherMisses.length;
+      if (fbOk) {
+        var hd = fb.diff < nb.diff ? [nb.diff, fb.diff] : null, hc = fb.consecutive < nb.consecutive && fb.diff <= nb.diff ? [nb.consecutive, fb.consecutive] : null;
+        if (hd || hc) hint = { diff: hd, consec: hc };
+      }
+      // fresh: 作り直しを実際に試した結果。差の理由（「これ以上そろえられない」と言ってよいか）に使う
+      var changes = { list: list, dropped: r.droppedLocks.map(function (l) { return [ids[l[0]], c.keys[l[1]]]; }), kept: r.locked.length, hint: hint, fresh: { ok: fbOk, diff: fb.diff } };
+      next = packResult(c, r.schedule, r.locked, prev.handed, changes);
+    }
+  }
+  if (!next) {
+    var made = null;
+    if (kind === 'fresh' && prev) {
+      // 乱数の種を変えて作る（6通りまで試す）。いまの表が入力と合っているときは「別の案」と同じ決まりで選ぶ:
+      // いまの表と同じ表・いまの表よりそろっていない表は採用しない。無ければ、表も「戻せる表」も変えずに知らせる（検品03 軽2・軽4）
+      var base = st === 'current' ? currentView(c) : null, cur = base ? JSON.stringify(base.schedule) : '';
+      for (var k = 1; k <= 6 && !made; k++) {
+        var cand = assign(c.problem, { seed: state.seed + k });
+        if (!base || (JSON.stringify(cand.schedule) !== cur && notWorse(cand.breakdown, base.breakdown, state.perSlot))) { made = cand; state.seed += k; }
+      }
+      if (!made) { renderAll(); setMsg('anotherMsg', t('anotherSame'), ''); showResult(); return false; }
+    } else made = assign(c.problem, { seed: state.seed });
+    next = packResult(c, made.schedule, [], 0, null);
+  }
+  if (prev) pushHistory(prev);
+  state.result = next;
+  persist();
+  setFolds(c.keys.length, c.members.length, state.perSlot);
+  renderAll();
+  if (kind === 'fresh' && prev) setMsg('anotherMsg', t('freshDone'), 'ok');
+  showResult();
+  return true;
+}
+function anotherPlan() {
+  var c = ctx();
+  if (statusOf(c) !== 'current') return;
+  var v = currentView(c), cur = JSON.stringify(v.schedule), found = null, seed = state.seed;
+  for (var i = 0; i < 12 && !found; i++) {
+    seed++;
+    var r = assign(c.problem, { seed: seed });
+    if (JSON.stringify(r.schedule) !== cur && notWorse(r.breakdown, v.breakdown, state.perSlot)) found = r;   // いまの表よりそろっていない案は出さない
+  }
+  ui.swap = null;
+  if (!found) { setMsg('anotherMsg', t('anotherSame'), ''); return; }
+  pushHistory(state.result);
+  state.seed = seed;
+  state.result = packResult(c, found.schedule, [], 0, null);
+  persist();
+  renderAll();
+  setMsg('anotherMsg', t('anotherDone'), 'ok');
+}
+function undo() {
+  if (!state.history.length) return;
+  state.result = state.history.pop();
+  ui.swap = null;
+  hideConfirms();
+  persist();
+  renderAll();
+  if (statusOf(ctx()) === 'current') setMsg('anotherMsg', t('undoDone'), 'ok');
+  else { setMsg('makeMsg', t('undoStale'), ''); try { $('makeBtn').scrollIntoView({ block: 'center' }); } catch (e) { /* 古いブラウザ */ } }
+}
+// 手で入れ替える。入れ替えた枠は「手で決めた枠」として覚え、作り直しても引き継ぐ
+function manualChange(s, a, bm, t2) {
+  var c = ctx();
+  if (statusOf(c) !== 'current') return;
+  var v = currentView(c), P = normalizeProblem(c.problem), M = P.M;
+  if (v.schedule[s].indexOf(a) < 0 || v.schedule[s].indexOf(bm) >= 0 || !P.avail[s * M + bm]) return;
+  if (t2 != null && (v.schedule[t2].indexOf(bm) < 0 || v.schedule[t2].indexOf(a) >= 0 || !P.avail[t2 * M + a])) return;
+  pushHistory(state.result);
+  var r = state.result, A = r.ids[a], B = r.ids[bm], kS = r.keys[s];
+  var put = function (si, from, to) { var row = r.rows[si]; row[row.indexOf(from)] = to; };
+  var unlock = function (id, key) { r.locks = r.locks.filter(function (l) { return !(l[0] === id && l[1] === key); }); };
+  put(s, A, B); unlock(A, kS); unlock(B, kS); r.locks.push([B, kS]);
+  if (t2 != null) {
+    var kT = r.keys[t2];
+    put(t2, B, A); unlock(B, kT); unlock(A, kT); r.locks.push([A, kT]);
+  } else r.handed = (r.handed || 0) + 1;
+  r.changes = null;
+  ui.swap = null;
+  persist();
+  renderAll();
+  setMsg('anotherMsg', t('manualDone'), 'ok');
+}
+
+/* ----- 操作: 配るもの ----- */
+function copyOut(kind) {
+  if (shareBlocked()) return;
+  var c = ctx(), v = currentView(c);
+  if (!v) return;
+  ui.outKind = kind;
+  var text = buildTexts(v, state.lang)[kind];
+  var out = $('outText');
+  out.value = text;
+  var fail = function () {
+    setMsg('copyMsg', t('copyFail'), 'bad');
+    try { out.focus(); out.select(); out.setSelectionRange(0, text.length); } catch (e) { /* 選択できない環境 */ }
+  };
+  var ok = function () { setMsg('copyMsg', t('copied'), 'ok'); };
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fail);
+    else fail();
+  } catch (e) { fail(); }
+}
+function clearAll() {
+  var lang = state.lang;
+  state = defaultState();
+  state.lang = lang;
+  ui.selMember = null; ui.swap = null; ui.errors = []; ui.outKind = 'byDate'; ui.example = null; ui.paste = null; ui.weekdays = [];
+  try { window.localStorage.removeItem(KEY); } catch (e) { /* 保存が使えない環境 */ }
+  hideConfirms();
+  ['pasteMsg', 'autoMsg', 'dateMsg', 'pairMsg', 'copyMsg', 'makeMsg', 'anotherMsg'].forEach(function (id) { setMsg(id, ''); });
+  ['pasteBox', 'outText', 'startDate', 'endDate', 'oneDate'].forEach(function (id) { $(id).value = ''; });
+  syncInputs();
+  renderAll(true);
+  setMsg('clearMsg', t('cleared'), 'ok');
+}
+
+function bind() {
+  var setLang = function (lang) {
+    state.lang = lang;
+    hideConfirms();
+    if (ui.example) ui.example = buildExample();
+    ['pasteMsg', 'autoMsg', 'dateMsg', 'pairMsg', 'copyMsg', 'makeMsg', 'anotherMsg', 'clearMsg'].forEach(function (id) { setMsg(id, ''); });
+    ui.errors = [];
+    persist();
+    renderAll(true);
+  };
+  $('langJa').addEventListener('click', function () { setLang('ja'); });
+  $('langEn').addEventListener('click', function () { setLang('en'); });
+
+  // 例: 見るだけ。入力にも保存にも触れない
+  $('exampleBtn').addEventListener('click', function () {
+    hideConfirms();
+    ui.example = buildExample();
+    ui.swap = null; ui.outKind = 'byDate'; ui.errors = [];
+    renderErrors();
+    $('byDateBox').open = true; $('byPersonBox').open = true;
+    renderResult(ctx());
+    showResult();
+  });
+  $('exampleClose').addEventListener('click', function () {
+    closeExample();
+    try { $('exampleBtn').focus(); } catch (e) { /* 古いブラウザ */ }
+  });
+  // 入力欄を操作したら、例は閉じる（その操作は、そのまま利用者の入力に入る）
+  ['input', 'change'].forEach(function (ev) { $('inputs').addEventListener(ev, closeExample, true); });
+
+  $('pasteAdd').addEventListener('click', function () { startPaste('add'); });
+  $('pasteReplace').addEventListener('click', function () { startPaste('replace'); });
+  $('memberList').addEventListener('input', function (e) {
+    if (!e.target.classList || !e.target.classList.contains('mname')) return;
+    clearPick();
+    var m = memberById(+e.target.getAttribute('data-id'));
+    if (!m) return;
+    var before = nameOf(m);
+    m.name = e.target.value.slice(0, LIMITS.maxName);
+    var after = nameOf(m);
+    if (before === after) { persist(); return; }                    // 空白だけの違い。画面は変えない
+    if ((before === '') !== (after === '')) { changed(); return; }  // 空欄 ⇔ 名前あり: 人数が変わるので、全体を描き直す（打った時点で）
+    renamed();
+  });
+  // 文字の変換（日本語入力など）を始めたら、どの入力欄でも × の欄の選択を外す
+  document.addEventListener('compositionstart', clearPick);
+  $('memberList').addEventListener('click', function (e) {
+    var btn = e.target.closest('button.mdel');
+    if (!btn) return;
+    askDeleteMember(+btn.getAttribute('data-id'));
+  });
+  $('addMember').addEventListener('click', function () {
+    if (state.members.length >= LIMITS.maxMembers) { setMsg('autoMsg', t('memberMax'), 'bad'); return; }
+    var id = state.nextId++;
+    state.members.push({ id: id, name: '' });
+    changed({ members: true });
+    var inp = $('memberList').querySelector('input.mname[data-id="' + id + '"]');
+    if (inp) inp.focus();
+  });
+  $('autoFill').addEventListener('click', function () {
+    var n = parseInt($('autoCount').value, 10);
+    hideConfirms();
+    if (!(n >= LIMITS.minMembers && n <= LIMITS.maxMembers)) { setMsg('autoMsg', t('autoBad'), 'bad'); return; }
+    var apply = function () {
+      state.members = [];
+      for (var i = 1; i <= n; i++) state.members.push({ id: state.nextId++, name: t('memberName', { i: i }) });
+      state.unavail = {}; state.apart = []; state.together = [];
+      changed({ members: true });
+      setMsg('autoMsg', t('autoDone', { n: n }), 'ok');
+    };
+    setMsg('autoMsg', '');
+    if (!state.members.length) { apply(); return; }
+    askConfirm($('autoConfirm'), t('askAuto', { m: state.members.length, x: totalX(), pairs: state.apart.length + state.together.length, n: n }), t('autoYes'), apply);
+  });
+
+  $('modeDates').addEventListener('change', function () { state.mode = 'dates'; changed(); });
+  $('modeCount').addEventListener('change', function () { state.mode = 'count'; changed(); });
+  $('wdBox').addEventListener('change', function (e) {
+    if (!e.target.classList.contains('wd')) return;
+    var d = +e.target.value, i = ui.weekdays.indexOf(d);
+    if (e.target.checked && i < 0) ui.weekdays.push(d);
+    if (!e.target.checked && i >= 0) ui.weekdays.splice(i, 1);
+  });
+  $('genDates').addEventListener('click', function () {
+    var g = generateDates($('startDate').value, $('endDate').value, ui.weekdays, LIMITS.maxSlots + 1);
+    if (g.error) { setMsg('dateMsg', t(g.error === 'invalid' ? 'dInvalid' : g.error === 'order' ? 'dOrder' : 'dNoWeekday'), 'bad'); return; }
+    if (!g.dates.length) { setMsg('dateMsg', t('dNone'), 'bad'); return; }
+    var r = addDates(g.dates);
+    changed();
+    if (r.over || g.truncated) setMsg('dateMsg', t('dMax'), 'bad');
+    else if (!r.added.length) setMsg('dateMsg', t('dAllDup'), '');
+    else setMsg('dateMsg', t(r.added.length < g.dates.length ? 'dAddedDup' : 'dAdded', { n: r.added.length, by: byWeekday(r.added) }), 'ok');
+  });
+  $('addDate').addEventListener('click', function () {
+    var v = $('oneDate').value;
+    if (!parseYmd(v)) { setMsg('dateMsg', t('dOneInvalid'), 'bad'); return; }
+    var r = addDates([v]);
+    changed();
+    if (r.over) setMsg('dateMsg', t('dMax'), 'bad');
+    else if (!r.added.length) setMsg('dateMsg', t('dAllDup'), '');
+    else setMsg('dateMsg', t('dAddedOne'), 'ok');
+  });
+  $('dateList').addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-key]');
+    if (!btn) return;
+    var k = btn.getAttribute('data-key'), x = xOnKey(k);
+    if (!x) { removeDate(k); return; }
+    hideConfirms();
+    askConfirm($('dateConfirm'), t('askDelDate', { slot: fmt(k), x: x }), t('delYes'), function () { removeDate(k); });
+  });
+  $('clearDates').addEventListener('click', function () {
+    var x = 0;
+    state.dates.forEach(function (k) { x += xOnKey(k); });
+    hideConfirms();
+    askConfirm($('dateConfirm'), t('askClearDates', { n: state.dates.length, x: x }), t('clearDatesYes'), function () {
+      var gone = {};
+      state.dates.forEach(function (k) { gone[k] = 1; });
+      Object.keys(state.unavail).forEach(function (id) {
+        Object.keys(state.unavail[id]).forEach(function (k) { if (gone[k]) delete state.unavail[id][k]; });
+        if (!Object.keys(state.unavail[id]).length) delete state.unavail[id];
+      });
+      state.dates = [];
+      setMsg('dateMsg', '');
+      changed();
+    });
+  });
+  $('rounds').addEventListener('input', function () { var n = parseInt(this.value, 10); state.rounds = isNaN(n) ? 0 : n; changed(); });
+
+  $('perSlot').addEventListener('input', function () { var n = parseInt(this.value, 10); state.perSlot = isNaN(n) ? 0 : n; changed(); });
+  $('perMinus').addEventListener('click', function () { state.perSlot = Math.max(1, Math.min(LIMITS.maxPer, (state.perSlot || 1) - 1)); $('perSlot').value = state.perSlot; changed(); });
+  $('perPlus').addEventListener('click', function () { state.perSlot = Math.max(1, Math.min(LIMITS.maxPer, (state.perSlot || 0) + 1)); $('perSlot').value = state.perSlot; changed(); });
+
+  $('unavailMembers').addEventListener('click', function (e) {
+    var btn = e.target.closest('button.pick');
+    if (!btn) return;
+    closeExample();
+    ui.selMember = +btn.getAttribute('data-id');
+    renderUnavail(ctx(), false);
+    var again = $('unavailMembers').querySelector('button.pick[data-id="' + ui.selMember + '"]');
+    if (again) again.focus();
+  });
+  $('unavailDates').addEventListener('click', function (e) {
+    var btn = e.target.closest('button.tog');
+    if (!btn || ui.selMember == null) return;
+    var key = btn.getAttribute('data-key');
+    toggleX(ui.selMember, key);
+    var again = $('unavailDates').querySelector('button.tog[data-key="' + key + '"]');
+    if (again) again.focus();
+  });
+  $('matrixDetails').addEventListener('toggle', function () { if (this.open) renderMatrix(ctx()); });
+  $('matrix').addEventListener('click', function (e) {
+    var btn = e.target.closest('button.cell');
+    if (!btn) return;
+    toggleX(+btn.getAttribute('data-id'), btn.getAttribute('data-key'));
+  });
+
+  $('addPair').addEventListener('click', function () {
+    var c = ctx(), kind = $('pairType').value === 'together' ? 'together' : 'apart', other = kind === 'apart' ? 'together' : 'apart';
+    var a = +$('pairA').value, b = +$('pairB').value;
+    if (c.members.length < 2) { setMsg('pairMsg', t('pairNeed'), 'bad'); return; }
+    if (c.mi[a] === undefined || c.mi[b] === undefined || a === b) { setMsg('pairMsg', t('pairSame'), 'bad'); return; }
+    var same = function (p) { return (p[0] === a && p[1] === b) || (p[0] === b && p[1] === a); };
+    if (state[kind].some(same)) { setMsg('pairMsg', t('pairDup'), 'bad'); return; }
+    if (state[other].some(same)) { setMsg('pairMsg', t('pairOpp'), 'bad'); return; }
+    if (state[kind].length >= LIMITS.maxPairs) { setMsg('pairMsg', t('pairMax'), 'bad'); return; }
+    state[kind].push([a, b]);
+    changed();
+    setMsg('pairMsg', kind === 'together' && state.perSlot < 2 ? t('pairSolo') : '', '');
+  });
+  $('pairList').addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-i]');
+    if (!btn) return;
+    var kind = btn.getAttribute('data-kind') === 'together' ? 'together' : 'apart';
+    state[kind].splice(+btn.getAttribute('data-i'), 1);
+    setMsg('pairMsg', '');
+    changed();
+  });
+
+  $('makeBtn').addEventListener('click', function () { makeRoster('auto'); });
+  $('staleFix').addEventListener('click', function () { makeRoster('auto'); });
+  $('freshBtn').addEventListener('click', function () {
+    var n = manualCount(state.result);
+    hideConfirms();
+    if (n) askConfirm($('makeConfirm'), t('askLoseManual', { n: n }), t('freshYes'), function () { makeRoster('fresh'); });
+    else makeRoster('fresh');
+  });
+  $('anotherBtn').addEventListener('click', function () {
+    var n = manualCount(state.result);
+    hideConfirms();
+    if (n) askConfirm($('resultConfirm'), t('askLoseManual', { n: n }), t('anotherYes'), anotherPlan);
+    else anotherPlan();
+  });
+  $('undoBtn').addEventListener('click', undo);
+  $('toExport').addEventListener('click', function () {
+    try { $('exportBox').scrollIntoView({ block: 'start' }); $('copyByDate').focus({ preventScroll: true }); } catch (e) { /* 古いブラウザ */ }
+  });
+
+  $('scheduleTable').addEventListener('click', function (e) {
+    if (ui.example) return;
+    var c = ctx();
+    if (statusOf(c) !== 'current') return;
+    var p = e.target.closest('button.person'), cand = e.target.closest('button.cand'), exch = e.target.closest('button.exch');
+    var redraw = function () {
+      renderResult(c);
+      var tt = $('swapTitle');
+      if (tt) { try { tt.focus({ preventScroll: true }); tt.closest('tr').scrollIntoView({ block: 'nearest' }); } catch (e2) { /* 古いブラウザ */ } }
+    };
+    if (p) {
+      var s = +p.getAttribute('data-slot'), m = +p.getAttribute('data-member');
+      ui.swap = ui.swap && ui.swap.slot === s && ui.swap.member === m ? null : { slot: s, member: m, partner: null };
+      setMsg('anotherMsg', '');
+      redraw();
+    } else if (cand && ui.swap) {
+      ui.swap.partner = +cand.getAttribute('data-member');
+      redraw();
+    } else if (exch && ui.swap && ui.swap.partner != null) {
+      manualChange(ui.swap.slot, ui.swap.member, ui.swap.partner, +exch.getAttribute('data-slot'));
+    } else if (e.target.closest('#swapReplace') && ui.swap && ui.swap.partner != null) {
+      manualChange(ui.swap.slot, ui.swap.member, ui.swap.partner, null);
+    } else if (e.target.closest('#swapBack') && ui.swap) {
+      ui.swap.partner = null;
+      redraw();
+    } else if (e.target.closest('#swapCancel')) {
+      ui.swap = null;
+      renderResult(c);
+    }
+  });
+
+  $('rosterTitle').addEventListener('input', function () {
+    state.title = this.value.slice(0, 40);
+    persist();
+    var c = ctx(), v = currentView(c);
+    if (!v || v.isExample) return;
+    $('printTitle').textContent = state.title.trim() || t('txHead');
+    if (dupNames(c.members).length) return;
+    var texts = buildTexts(v, state.lang);
+    $('outText').value = texts[ui.outKind] || texts.byDate;
+  });
+  $('copyByDate').addEventListener('click', function () { copyOut('byDate'); });
+  $('copyByPerson').addEventListener('click', function () { copyOut('byPerson'); });
+  $('copyCsv').addEventListener('click', function () { copyOut('csv'); });
+  $('saveCsv').addEventListener('click', function () {
+    if (shareBlocked()) return;
+    var v = currentView(ctx());
+    if (!v) return;
+    try {
+      var csv = buildTexts(v, state.lang).csv;
+      var url = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+      var a = h('a', { href: url, download: state.lang === 'en' ? 'duty-roster.csv' : 'toubanhyo.csv' });
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      setMsg('copyMsg', t('saved'), 'ok');
+    } catch (e) { setMsg('copyMsg', t('saveFail'), 'bad'); }
+  });
+  var openFolds = function () { $('byDateBox').open = true; $('byPersonBox').open = true; };
+  ['byDateBox', 'byPersonBox'].forEach(function (id) {
+    $(id).addEventListener('toggle', function () { $('foldNote').hidden = $('byDateBox').open && $('byPersonBox').open; });
+  });
+  window.addEventListener('beforeprint', openFolds);
+  $('printBtn').addEventListener('click', function () {
+    if (shareBlocked()) return;
+    openFolds();
+    try { window.print(); } catch (e) { /* 印刷できない環境 */ }
+  });
+
+  $('clearBtn').addEventListener('click', function () {
+    hideConfirms();
+    setMsg('clearMsg', '');
+    askConfirm($('clearConfirm'), t('clearAsk'), t('clearYes'), clearAll);
+  });
+}
+
+function init() {
+  restore();
+  syncInputs();
+  bind();
+  var c = ctx();
+  setFolds(c.keys.length, c.members.length, state.perSlot);
+  renderAll(true);
+}
+
+window.App = {
+  assign: assign, reassign: reassign, evaluate: evaluate, mulberry32: mulberry32,
+  generateDates: generateDates, parsePaste: parsePaste, formatSlot: formatSlot,
+  exampleData: exampleData, describe: describe, buildTexts: buildTexts, csvCell: csvCell,
+  getState: function () { return clone(state); },
+  // いま画面に出ている表（自分の表が出ていないときは null）。テストと確認用
+  getView: function () {
+    var v = currentView(ctx());
+    return v ? clone({ names: v.names, slotKeys: v.slotKeys, perSlot: v.perSlot, schedule: v.schedule, breakdown: v.breakdown, locks: v.locks, isExample: !!v.isExample }) : null;
+  }
+};
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+</body>
+</html>
