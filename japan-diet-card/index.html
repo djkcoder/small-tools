@@ -36,7 +36,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action
 [tabindex="-1"]:focus-visible { outline: none; } /* headings that only receive focus so that screen readers start there */
 [lang="ja"] { font-family: var(--font-ja); }
 .card .lead, .card strong, .step-foods, .bar p, .request-rest p, .go { word-break: auto-phrase; } /* break Japanese between phrases where the browser can */
-.step-q, .step-list, .step-note, .reply, .request-ask, .request-rest li, .todo li, .todo-lead { word-break: keep-all; overflow-wrap: anywhere; } /* these have their break points marked with <wbr> */
+.step-q, .step-list, .step-note, .step-wait, .reply, .answer-said span, .request-ask, .request-rest li, .todo li, .todo-lead { word-break: keep-all; overflow-wrap: anywhere; } /* these have their break points marked with <wbr> */
 .sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .wrap { max-width: 45rem; margin: 0 auto; padding: 1rem 1rem 9rem; }
@@ -184,7 +184,7 @@ footer > * + * { margin-top: 0.625rem; }
    Spaces and least heights here are in px: with larger text, the room goes to the words and not to the gaps. */
 .show { position: fixed; inset: 0; z-index: 20; background: #fff; color: #0d1117; display: flex; flex-direction: column; }
 .view { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
-.bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px max(12px, calc((100% - 640px) / 2)); border-bottom: 1px solid var(--line); }
+.bar { position: relative; flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px max(12px, calc((100% - 640px) / 2)); border-bottom: 1px solid var(--line); }
 .bar p { flex: 1 1 8rem; min-width: 0; font-size: 0.9375rem; font-weight: 700; line-height: 1.35; }
 .bar p:empty { flex: 1 1 0; }
 .bar .btn { flex: none; min-height: 44px; min-width: 2.75rem; padding: 4px 12px; border-color: var(--muted); color: var(--ink); }
@@ -210,12 +210,26 @@ footer > * + * { margin-top: 0.625rem; }
 .step-ask.dark mark { box-shadow: inset 0 -0.45em 0 #42609f; }
 .step-list { margin-top: 4px; padding-left: 1.5em; font-size: 1.125rem; font-weight: 700; line-height: 1.5; }
 .step-note { margin-top: 4px; font-size: 1rem; font-weight: 700; line-height: 1.4; }
+/* “have you checked?” when its two answers do not fit: smaller words, and the three things run on in one paragraph */
+.tight .bar p { flex-basis: 0; }
+.tight .track, .tight .exits-note { display: none; }
+.tight .step-foods { font-size: 0.875rem; line-height: 1.35; }
+.tight .step-q { font-size: 1.0625rem; line-height: 1.35; }
+.tight .step-list { counter-reset: n; padding: 0; font-size: 1rem; line-height: 1.35; }
+.tight .step-list li { counter-increment: n; display: inline; margin-right: 0.5em; }
+.tight .step-list li::before { content: counter(n) ".\a0"; }
+.tight .step-list wbr:first-child { display: none; } /* the number stays with its first word */
 .track { display: inline-flex; gap: 4px; margin-left: 0.625rem; vertical-align: middle; }
 .track i { width: 1.5rem; height: 0.375rem; border-radius: 0.1875rem; background: var(--line); }
 .track i.on { background: var(--indigo); }
 .options { margin-top: 14px; display: grid; gap: 10px; }
 .reply { width: 100%; min-height: 60px; padding: 8px 14px; border: 2px solid var(--indigo); border-radius: 0.875rem; background: #fff; color: #0d1117; font-family: var(--font-ja); font-size: 1.125rem; font-weight: 700; line-height: 1.35; text-align: left; }
-.hold .show button { opacity: 0.35; } /* not ready yet: taps are ignored while this is on */
+.tight .options .reply { padding: 2px 10px; font-size: 1rem; line-height: 1.3; }
+.hold .show button, .reply.wait { opacity: 0.35; } /* not ready yet: taps are ignored while this is on. “wait” = under the last tap, so it takes longer */
+/* why a tap did nothing: over the top bar for a moment, never over the replies. The size is held back so that it stays on two lines. */
+.step-wait { position: absolute; inset: 0; z-index: 1; }
+.step-wait:empty { pointer-events: none; } /* while it is shown, a tap on it must not press the “back” button it hides */
+.step-wait:not(:empty) { display: grid; place-content: center; padding: 4px 12px; background: var(--indigo); color: #fff; font-size: min(1rem, 5vw); line-height: 1.35; text-align: center; text-wrap: balance; word-break: keep-all; }
 .reply.bad { border-color: var(--red); color: var(--red); }
 .exits-note { font-size: 0.875rem; margin-bottom: 6px; line-height: 1.3; }
 .exits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -291,15 +305,27 @@ footer > * + * { margin-top: 0.625rem; }
   .pass { position: static; }
   .exits-note { display: none; }
 }
+@media (max-height: 480px) { /* every pixel keeps “yes, checked” clear of the next screen’s answers */
+  .step-ask { margin-top: 2px; }
+  .options { margin-top: 6px; gap: 5px; }
+  .foot { padding-top: 4px; padding-bottom: calc(4px + env(safe-area-inset-bottom)); }
+}
 @media (max-height: 480px) and (min-width: 560px) { /* a phone on its side: question on the left, answers on the right */
   .ask-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 60rem; align-items: start; }
   .options { margin-top: 0; }
+  /* “have you checked?”: “yes” is under the question, in the left half, and “not yet” is beside the question. See drawStep */
+  .side .ask-cols { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: 6px; }
+  .side .ask-cols > div { display: contents; }
+  .side .step-foods { grid-column: 1 / -1; }
+  .side .step-ask { grid-area: 2 / 1 / auto / span 4; margin: 0; }
+  .side .reply[data-id="check"] { grid-area: 2 / 5 / auto / span 2; }
+  .side .reply[data-id="yes"] { grid-area: 3 / 1 / auto / span 3; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .chip, .btn, .go, .reply, .level, .link { transition: transform 0.12s, background-color 0.15s, border-color 0.15s, color 0.15s, opacity 0.15s; }
   .chip:active, .btn:active, .go:active, .reply:active, .level:active { transform: scale(0.97); }
-  .hold button:active, .hold .level:active { transform: none; }
+  .hold button:active, .hold .level:active, .reply.wait:active { transform: none; }
   .num { transition: background-color 0.2s, color 0.2s; }
   .group-head i { transition: transform 0.2s; }
   .pass.bump .pass-main { animation: bump 0.28s cubic-bezier(0.3, 1.5, 0.5, 1); }
@@ -480,7 +506,7 @@ footer > * + * { margin-top: 0.625rem; }
   </section>
 
   <section class="view" id="view-step" lang="ja" aria-labelledby="step-q" hidden>
-    <div class="bar"><button class="btn" type="button" id="step-back"></button><p><span id="step-count"></span><span class="track" id="step-track" aria-hidden="true"></span></p></div>
+    <div class="bar"><button class="btn" type="button" id="step-back"></button><p><span id="step-count"></span><span class="track" id="step-track" aria-hidden="true"></span></p><p class="step-wait" id="step-wait" role="status"></p></div>
     <div class="scroll" id="step-scroll">
       <div class="ask-cols">
         <div>
@@ -793,7 +819,7 @@ footer > * + * { margin-top: 0.625rem; }
   // Nothing here says or implies that a dish is safe. A reply is the staff's answer; the person decides.
   var NOT_SURE = "This is the staff's answer, not a guarantee.";
   var DECIDE = 'You decide whether to eat it. If you have any doubt, choose another dish.';
-  var CHECKED = 'Checked with the kitchen or a manager?';
+  var CHECKED = 'Checked by the kitchen or a manager?';
   // Three ways out, offered on every screen. Each one ends the questions at once.
   var EXITS = [
     { id: 'check', ja: '確認します。少々お待ちください', en: 'I will check. Please wait a moment.' },
@@ -809,20 +835,21 @@ footer > * + * { margin-top: 0.625rem; }
   function repliesFor(level, count) {
     var many = count > 1, yesEn = many ? 'Yes, at least one of them' : 'Yes', noEn = many ? 'No, none of them' : 'No';
     var outEn = many ? 'Yes, but they can leave them all out' : 'Yes, but they can leave it out', noIf = many ? 'No, if they leave them all out' : 'No, if they leave it out';
-    function three(yes, change, no) { return [{ id: 'yes', bad: true, ja: 'はい、' + (many ? 'どれかが' : '') + yes, en: yesEn }, { id: 'change', ja: change, en: outEn }, { id: 'no', ja: 'いいえ、' + (many ? 'どれも、' : '') + no, en: noEn, enIf: noIf }]; }
-    if (level === 3) return [{ id: 'dish', q: TEXT.askOne[0], key: '入っていますか', label: 'In the dish as an ingredient you can see?', options: three('料理に入っています', many ? '料理から全部抜いて作れます' : '料理から抜いて作れます', '料理に入っていません') }];
-    var made = { id: 'made', q: TEXT.askList[0][0], key: '材料', label: 'In the ingredients?', options: three('材料に入っています', many ? '材料から全部抜いて作れます' : '材料から抜いて作れます', '材料には入っていません') };
+    // The word that tells one question from the next (where) comes right after “yes” or “no”.
+    function three(where, change) { return [{ id: 'yes', bad: true, ja: 'はい、' + where + 'に' + (many ? 'どれかが' : '') + '入っています', en: yesEn }, { id: 'change', ja: change, en: outEn }, { id: 'no', ja: 'いいえ、' + where + 'には' + (many ? 'どれも' : '') + '入っていません', en: noEn, enIf: noIf }]; }
+    if (level === 3) return [{ id: 'dish', q: TEXT.askOne[0], key: '入っていますか', label: 'In the dish as an ingredient you can see?', options: three('料理', many ? '料理から全部抜いて作れます' : '料理から抜いて作れます') }];
+    var made = { id: 'made', q: TEXT.askList[0][0], key: '材料', label: 'In the ingredients?', options: three('材料', many ? '材料から全部抜いて作れます' : '材料から抜いて作れます') };
     var stock = { id: 'stock', q: level === 1 ? TEXT.askList[1][0] : TEXT.askStrict2[0], key: level === 1 ? 'だし・ソース・エキス・調味料' : 'だし・スープ・ソース・エキス・調味料',
-      label: 'In the stock, ' + (level === 1 ? '' : 'soup, ') + 'sauces, extracts or seasonings?', options: three('だし・調味料などに入っています', many ? 'だし・調味料などに、どれも使わずに作れます' : 'だし・調味料などに使わずに作れます', 'だし・調味料などにも入っていません') };
+      label: 'In the stock, ' + (level === 1 ? '' : 'soup, ') + 'sauces, extracts or seasonings?', options: three('だし・調味料など', many ? 'だし・調味料などにも一切使わずに作れます' : 'だし・調味料などにも使わずに作れます') };
     if (level === 2) return [made, stock];
     return [
-      { id: 'checked', q: '次の3つを、厨房か責任者の方に確認しましたか。', key: '厨房か責任者の方', list: ['材料', 'だし・ソース・エキス・調味料', '器具・揚げ油・ゆで湯の共用'], label: CHECKED, options: [
-        { id: 'check', ja: 'まだです。これから確認します', en: 'Not yet. I will check now.' },
-        { id: 'yes', ja: 'はい、3つとも確認しました', en: 'Staff say they checked these with the kitchen or a manager. This page cannot verify it.' } ] },
+      { id: 'checked', q: '次の3つを、厨房か責任者が確認しましたか。', key: '厨房か責任者', list: ['材料', 'だし・ソース・エキス・調味料', '器具・揚げ油・ゆで湯の共用'], label: CHECKED, options: [
+        { id: 'check', ja: 'まだです。確認します', en: 'Not yet. I will check.' },
+        { id: 'yes', ja: 'はい、3つとも確認しました', en: 'Staff say the kitchen or a manager checked these. This page cannot verify it.' } ] },
       made, stock,
       { id: 'shared', q: TEXT.askList[2][0], key: '器具・揚げ油・ゆで湯', label: 'Sharing utensils, frying oil or boiling water?', options: [
         { id: 'yes', bad: true, ja: 'はい、器具・油・湯のどれかが共用です', en: 'Yes, at least one is shared' },
-        { id: 'change', ja: '器具・油・湯を、どれも分けて作れます', en: 'Yes, but they can keep them all separate' },
+        { id: 'change', ja: '器具・油・湯をすべて分けて作れます', en: 'Yes, but they can keep them all separate' },
         { id: 'no', ja: 'いいえ、器具・油・湯はどれも別です', en: 'No, all separate', enIf: 'No, all separate, if they change it' } ] }
     ];
   }
@@ -1178,14 +1205,27 @@ footer > * + * { margin-top: 0.625rem; }
 
   // ---------- full screen: the card, one screen per question, the answer, the request to check ----------
   // views = what is open over the page, bottom to top. Each one has its own history entry, so the phone's Back goes back one screen.
-  var views = [], shown = null, picks = [], wake = null, readyAt = 0, holdTimer = 0;
+  var views = [], shown = null, picks = [], wake = null;
   // After a screen changes, taps are ignored for this long and the buttons are faint: a double tap must never answer the next question unread,
   // or change a choice on the page under a screen that has just closed. performance.now() is used because the device's clock can be set back.
-  var HOLD = 600;
+  // On a question, the replies under the tap that opened it (within FINGER px) wait longer: tapping one spot again and again must not answer the questions one after another.
+  var HOLD = 600, SPOT = 1600, FINGER = 24, readyAt = 0, spotAt = 0, holdTimer = 0, spotTimer = 0, tellTimer = 0, tap = null, spot = null;
   function held() { return performance.now() < readyAt; }
   function hold() {
-    readyAt = performance.now() + HOLD; document.documentElement.classList.add('hold');
+    var t = performance.now(); readyAt = t + HOLD; spotAt = t + SPOT; document.documentElement.classList.add('hold');
     clearTimeout(holdTimer); holdTimer = setTimeout(function () { document.documentElement.classList.remove('hold'); }, HOLD);
+    clearTimeout(spotTimer); spotTimer = setTimeout(function () { spotAt = 0; markSpot(); }, SPOT);
+  }
+  function asking() { return !!views.length && views[views.length - 1].name === 'step'; }
+  function underTap(r) { // r: where a button, or a new tap, is
+    return !!spot && performance.now() < spotAt && spot.x > r.left - FINGER && spot.x < r.right + FINGER && spot.y > r.top - FINGER && spot.y < r.bottom + FINGER;
+  }
+  function markSpot() { document.querySelectorAll('#view-step .reply').forEach(function (b) { b.classList.toggle('wait', underTap(b.getBoundingClientRect())); }); }
+  // Why nothing happened. Shown only after an ignored tap, and not for long.
+  function tell(on) {
+    var box = $('step-wait'); clearTimeout(tellTimer); if (!on) { box.textContent = ''; return; }
+    if (!box.firstChild) phrases(box, '画面が替わりました。読んで、色が濃くなったら押してください。');
+    tellTimer = setTimeout(tell, 3000);
   }
 
   function openView(v) { var pushed = false; try { history.pushState({ card: views.length + 1 }, ''); pushed = true; } catch (e) { /* no history here: the buttons still work */ } v.pushed = pushed; views.push(v); draw('next'); }
@@ -1213,7 +1253,7 @@ footer > * + * { margin-top: 0.625rem; }
     document.body.style.overflow = v ? 'hidden' : '';
     $('page').inert = $('gobar').inert = !!v;
     $('page').style.visibility = $('gobar').style.visibility = v ? 'hidden' : '';
-    hold();
+    spot = tap; tap = null; hold(); tell();
     if (!v) { shown = null; picks = []; stayAwake(false); $('show-btn').focus({ preventScroll: true }); return; }
     ['card', 'step', 'answer', 'request'].forEach(function (n) { var s = $('view-' + n); s.hidden = n !== v.name; s.classList.remove('next', 'back'); if (n === v.name && !was) { void s.offsetWidth; s.classList.add(way); } });
     if (v.name === 'card') { picks = []; (was ? $('show-close') : $('reply-open')).focus({ preventScroll: true }); }
@@ -1228,7 +1268,7 @@ footer > * + * { margin-top: 0.625rem; }
   }
   function foodsLine() { return TEXT.noTitle[0] + '：' + joinNames(shown.list, innerHeight > 640 ? 44 : 18, 'ja', function (m) { return ' ほか' + m + 'つ（カードにあります）'; }); }
   // Staff sentences break between phrases, never inside a word. A break is allowed only in front of these.
-  var PHRASE = /「食べられない|次の3つ|次の2つ|次のこと|厨房か|アレルギーの|材料の分かる|分かる|ご?確認|これから|3つとも|材料|だし・調味料|だし|スープ|ソース|エキス|調味料|器具|揚げ油|ゆで湯|どれか|どれも|どれ|全部|抜いて|使わずに|分けて|作る|作れ|使う|料理|入って|共用|別です|場合に|お答え|教えて|少々|ください|私が|指さした|できません/g;
+  var PHRASE = /「食べられない|次の3つ|次の2つ|次のこと|厨房か|アレルギーの|材料の分かる|分かる|ご?確認|3つとも|材料|だし・調味料|だし|スープ|ソース|エキス|調味料|器具|揚げ油|ゆで湯|どれか|どれも|どれ|全部|すべて|抜いて|一切|使わずに|分けて|作る|作れ|使う|料理|入って|共用|別です|場合に|お答え|教えて|少々|ください|私が|指さした|できません|読んで|色が|押して/g;
   function phrases(box, text) {
     var at = 0; text.replace(PHRASE, function (m, i) { if (m === 'ください' && text.slice(i - 3, i) !== 'お待ち') return m; if (i > at) { box.appendChild(document.createTextNode(text.slice(at, i))); at = i; } box.appendChild(el('wbr')); return m; });
     box.appendChild(document.createTextNode(text.slice(at))); return box;
@@ -1243,13 +1283,22 @@ footer > * + * { margin-top: 0.625rem; }
     return b;
   }
   function drawStep(i) {
-    var box = $('step-options'), gate = shown.replies[i].id === 'checked', next; box.style.rowGap = '';
+    var box = $('step-options'), gate = shown.replies[i].id === 'checked', next; layStep('');
     if (gate) { fillStep(i + 1); next = box.lastChild.getBoundingClientRect().bottom; }
     fillStep(i);
-    // “Yes, we checked” goes lower than every answer on the next screen, as far as there is room: the same spot tapped again must not say “no, it is not in there”.
-    if (gate) { var a = box.firstChild.getBoundingClientRect().bottom, b = box.lastChild.getBoundingClientRect(), room = $('step-scroll').getBoundingClientRect().bottom - b.bottom - 2;
-      box.style.rowGap = b.top - a + Math.max(0, Math.min(next - b.top + 2, room)) + 'px'; }
-    $('step-scroll').scrollTop = 0; markMore(); $('step-q').focus({ preventScroll: true });
+    // “Yes, we checked” stays clear of every answer on the next screen: the same spot tapped again must not say “no, it is not in there”.
+    // On its side, the phone shows it under the question, where the next screen has no button (“side”). Upright, it goes lower than all of them.
+    // Both answers must also be seen without scrolling. When they do not fit, as with large text, the words around them get smaller (“tight”).
+    if (gate) ['side', 'side tight', 'tight'].some(function (way) {
+      layStep(way); var end = $('step-scroll').getBoundingClientRect().bottom - 2, a = box.firstChild.getBoundingClientRect().bottom, b = box.lastChild.getBoundingClientRect(), stacked = box.getClientRects().length;
+      if (stacked) box.style.rowGap = b.top - a + Math.max(0, Math.min(next - b.top + FINGER + 2, end - b.bottom)) + 'px';
+      return b.bottom <= end && (!stacked || next + 2 + b.height <= end);
+    });
+    $('step-scroll').scrollTop = 0; markMore(); markSpot(); $('step-q').focus({ preventScroll: true });
+  }
+  function layStep(way) {
+    ['side', 'tight'].forEach(function (c) { $('view-step').classList.toggle(c, way.indexOf(c) !== -1); });
+    $('step-options').style.rowGap = ''; $('step-foods').textContent = foodsLine();
   }
   function fillStep(i) {
     var steps = shown.replies, s = steps[i], first = steps[0].id === 'checked' ? 1 : 0, total = steps.length - first;
@@ -1259,7 +1308,6 @@ footer > * + * { margin-top: 0.625rem; }
     var track = $('step-track'); track.textContent = ''; track.hidden = total < 2;
     for (var n = 0; n < total; n++) track.appendChild(el('i', n <= i - first ? 'on' : ''));
     $('step-ask').className = 'step-ask' + (i < first ? ' first' : (i - first) % 2 ? ' dark' : ''); // light, dark, light: a new question looks different before it is read
-    $('step-foods').textContent = foodsLine();
     var q = $('step-q'), at = s.q.indexOf(s.key); q.textContent = '';
     phrases(q, s.q.slice(0, at)); q.appendChild(phrases(el('mark'), s.key)); phrases(q, s.q.slice(at + s.key.length));
     var ol = $('step-list'); ol.textContent = ''; ol.hidden = !s.list; (s.list || []).forEach(function (t) { ol.appendChild(phrases(el('li'), t)); });
@@ -1282,7 +1330,7 @@ footer > * + * { margin-top: 0.625rem; }
       if (r.note) d.appendChild(el('dd', 'row-note', r.note)); dl.appendChild(d);
     });
     var said = $('answer-said'); said.textContent = 'Staff tapped: ';
-    a.said.forEach(function (t) { var s = el('span', null, '「' + t + '」'); s.lang = 'ja'; said.appendChild(s); });
+    a.said.forEach(function (t) { var s = phrases(el('span'), '「' + t + '」'); s.lang = 'ja'; said.appendChild(s); });
     // Staff who go to check see, in Japanese, what to ask there.
     var todo = a.kind === 'check', list = $('todo-list'), ask = shown.ask.list.length ? shown.ask.list : [shown.ask.lead];
     $('answer-todo').hidden = !todo; $('answer-hand').textContent = todo ? 'お待ちしています。' : 'お客様にお返しください。'; list.textContent = '';
@@ -1320,9 +1368,12 @@ footer > * + * { margin-top: 0.625rem; }
     applySize(); openView({ name: 'card' }); $('show-scroll').scrollTop = 0; stayAwake(true);
   }
   function buildShow() {
-    document.addEventListener('click', function (e) { if (!held()) return;
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('button'), x = e.clientX, y = e.clientY, early = held();
+      if (!early && asking()) early = b ? b.classList.contains('reply') && underTap(b.getBoundingClientRect()) : underTap({ left: x, right: x, top: y, bottom: y }); // a shaky finger that misses the button counts too
+      if (!early) { tap = b && e.detail ? { x: x, y: y } : null; return; } // no place for a key press
       e.stopPropagation(); e.preventDefault();
-      if (views.length && views[views.length - 1].name === 'step') hold(); // on a question, each ignored tap starts the wait again: quick taps on one spot go no further than one question
+      if (asking()) { hold(); markSpot(); tell(true); } // on a question, each ignored tap starts the wait again: taps on one spot go no further than one question
     }, true); // covers the full screen and the page under it
     $('show-close').addEventListener('click', function () { closeTo(0); });
     $('size-up').addEventListener('click', function () { setSize(state.size + 2); });
@@ -1334,7 +1385,7 @@ footer > * + * { margin-top: 0.625rem; }
     $('answer-ask').addEventListener('click', function () { openView({ name: 'request' }); });
     $('request-open').addEventListener('click', startReply);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && views.length && !held()) goBack(); });
-    ['step', 'answer', 'request'].forEach(function (n) { $(n + '-scroll').addEventListener('scroll', markMore, { passive: true }); });
+    ['step', 'answer', 'request'].forEach(function (n) { $(n + '-scroll').addEventListener('scroll', function () { markMore(); markSpot(); }, { passive: true }); });
     window.addEventListener('resize', markMore);
     window.addEventListener('popstate', onPop);
   }
