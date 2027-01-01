@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://djkcoder.github.io/small-tools/sitemap.xml
+Sitemap: https://onetrickpages.com/sitemap.xml
